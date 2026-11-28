@@ -3,7 +3,7 @@
     "company": "Mozaik Design",
     "scope": "E-commerce (Metorik)",
     "currency": "TRY",
-    "generated": "2026-11-27",
+    "generated": "2026-11-28",
     "source": "Live via Metorik API"
   },
   "months": [
@@ -163,35 +163,35 @@
     },
     {
       "month": "2026-11",
-      "revenue": 2818542.01,
-      "net": 2152617.54,
-      "orders": 105,
-      "average_order_value": 26843.3,
-      "unique_customers": 97,
+      "revenue": 3137614.87,
+      "net": 2427158.04,
+      "orders": 112,
+      "average_order_value": 28014.4,
+      "unique_customers": 102,
       "total_refunds": 237553.2,
-      "new_customers": 79,
+      "new_customers": 81,
       "returning_customers": 8,
       "returning_customers_rate": 0.4,
-      "lost_revenue": 2421257.63,
-      "lost_orders": 40
+      "lost_revenue": 2480423.63,
+      "lost_orders": 41
     }
   ],
   "products": [
+    {
+      "name": "Panton Sandalye",
+      "sku": "",
+      "net_sales": 552216,
+      "net_orders": 19,
+      "gross_items_sold": 29,
+      "in_stock": true,
+      "stock_quantity": 0
+    },
     {
       "name": "Eames Tekli Koltuk & Puf",
       "sku": "",
       "net_sales": 490143,
       "net_orders": 1,
       "gross_items_sold": 1,
-      "in_stock": true,
-      "stock_quantity": 0
-    },
-    {
-      "name": "Panton Sandalye",
-      "sku": "",
-      "net_sales": 473328,
-      "net_orders": 17,
-      "gross_items_sold": 25,
       "in_stock": true,
       "stock_quantity": 0
     },
