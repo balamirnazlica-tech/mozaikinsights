@@ -3,7 +3,7 @@
     "company": "Mozaik Design",
     "scope": "E-commerce (Metorik)",
     "currency": "TRY",
-    "generated": "2026-11-29",
+    "generated": "2026-11-30",
     "source": "Live via Metorik API"
   },
   "months": [
@@ -163,17 +163,17 @@
     },
     {
       "month": "2026-11",
-      "revenue": 3246650.31,
-      "net": 2518409.34,
+      "revenue": 3385328.28,
+      "net": 2631568.59,
       "orders": 116,
-      "average_order_value": 27988.4,
-      "unique_customers": 106,
-      "total_refunds": 237553.2,
-      "new_customers": 84,
-      "returning_customers": 8,
+      "average_order_value": 29183.9,
+      "unique_customers": 107,
+      "total_refunds": 241322.04,
+      "new_customers": 87,
+      "returning_customers": 9,
       "returning_customers_rate": 0.4,
-      "lost_revenue": 2480423.63,
-      "lost_orders": 41
+      "lost_revenue": 2615855.63,
+      "lost_orders": 42
     }
   ],
   "products": [
@@ -216,9 +216,9 @@
     {
       "name": "Bellhop Portatif Aydınlatma",
       "sku": "",
-      "net_sales": 215232,
-      "net_orders": 16,
-      "gross_items_sold": 17,
+      "net_sales": 238773,
+      "net_orders": 17,
+      "gross_items_sold": 19,
       "in_stock": true,
       "stock_quantity": 0
     },
@@ -232,21 +232,21 @@
       "stock_quantity": 0
     },
     {
+      "name": "Hang It All Askılık",
+      "sku": "",
+      "net_sales": 186219,
+      "net_orders": 8,
+      "gross_items_sold": 12,
+      "in_stock": true,
+      "stock_quantity": 0
+    },
+    {
       "name": "Xilos Sehpa",
       "sku": "",
       "net_sales": 170772,
       "net_orders": 1,
       "gross_items_sold": 1,
       "in_stock": false,
-      "stock_quantity": 0
-    },
-    {
-      "name": "Hang It All Askılık",
-      "sku": "",
-      "net_sales": 169290,
-      "net_orders": 7,
-      "gross_items_sold": 11,
-      "in_stock": true,
       "stock_quantity": 0
     },
     {
