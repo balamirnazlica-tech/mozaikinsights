@@ -3,7 +3,7 @@
     "company": "Mozaik Design",
     "scope": "E-commerce (Metorik)",
     "currency": "TRY",
-    "generated": "2026-12-04",
+    "generated": "2026-12-05",
     "source": "Live via Metorik API"
   },
   "months": [
@@ -149,11 +149,11 @@
     },
     {
       "month": "2026-11",
-      "revenue": 3554085.57,
-      "net": 2729285.4,
-      "orders": 123,
-      "average_order_value": 28895,
-      "unique_customers": 112,
+      "revenue": 3686778.69,
+      "net": 2834649.9,
+      "orders": 126,
+      "average_order_value": 29260.1,
+      "unique_customers": 115,
       "total_refunds": 293135.04,
       "new_customers": 88,
       "returning_customers": 9,
@@ -163,36 +163,45 @@
     },
     {
       "month": "2026-12",
-      "revenue": 409648.97,
-      "net": 344876.79,
-      "orders": 11,
-      "average_order_value": 37240.8,
-      "unique_customers": 10,
-      "total_refunds": 0,
-      "new_customers": 8,
-      "returning_customers": 1,
-      "returning_customers_rate": 0,
-      "lost_revenue": 121691.58,
-      "lost_orders": 2
+      "revenue": 1743669.54,
+      "net": 1495344.84,
+      "orders": 20,
+      "average_order_value": 87183.5,
+      "unique_customers": 16,
+      "total_refunds": 2679,
+      "new_customers": 12,
+      "returning_customers": 3,
+      "returning_customers_rate": 0.1,
+      "lost_revenue": 852773.58,
+      "lost_orders": 4
     }
   ],
   "products": [
     {
-      "name": "Panton Sandalye",
+      "name": "Eames Tekli Koltuk & Puf",
       "sku": "",
-      "net_sales": 532494,
-      "net_orders": 16,
-      "gross_items_sold": 28,
+      "net_sales": 1049655,
+      "net_orders": 2,
+      "gross_items_sold": 2,
       "in_stock": true,
       "stock_quantity": 0
     },
     {
-      "name": "Eames Tekli Koltuk & Puf",
+      "name": "Panton Sandalye",
       "sku": "",
-      "net_sales": 490143,
+      "net_sales": 619362,
+      "net_orders": 17,
+      "gross_items_sold": 29,
+      "in_stock": true,
+      "stock_quantity": 0
+    },
+    {
+      "name": "Mirto Bronz Yansımalı Cam Yemek Masası",
+      "sku": "IMT250_C-0124R-0170M-3/1",
+      "net_sales": 332310,
       "net_orders": 1,
       "gross_items_sold": 1,
-      "in_stock": true,
+      "in_stock": false,
       "stock_quantity": 0
     },
     {
@@ -211,6 +220,15 @@
       "net_orders": 1,
       "gross_items_sold": 1,
       "in_stock": true,
+      "stock_quantity": 0
+    },
+    {
+      "name": "Akari UF3-Q Lambader",
+      "sku": "20155701",
+      "net_sales": 192090,
+      "net_orders": 2,
+      "gross_items_sold": 2,
+      "in_stock": false,
       "stock_quantity": 0
     },
     {
@@ -246,24 +264,6 @@
       "net_sales": 135546,
       "net_orders": 2,
       "gross_items_sold": 2,
-      "in_stock": true,
-      "stock_quantity": 1
-    },
-    {
-      "name": "Resting Bear Puf",
-      "sku": "",
-      "net_sales": 123804,
-      "net_orders": 2,
-      "gross_items_sold": 2,
-      "in_stock": false,
-      "stock_quantity": 0
-    },
-    {
-      "name": "Mirto Dış Mekan Masa",
-      "sku": "",
-      "net_sales": 123120,
-      "net_orders": 1,
-      "gross_items_sold": 1,
       "in_stock": true,
       "stock_quantity": 1
     }
