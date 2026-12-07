@@ -270,11 +270,14 @@ function renderMoney(m){
   const sales=m.reduce((s,r)=>s+(r.revenue||0),0);
   const spend=m.reduce((s,r)=>s+(AD_SPEND[r.month]||0),0);
   const haveAll=m.every(r=>AD_SPEND[r.month]!=null);
+  // MER only over months that HAVE ad spend - the running month has sales but no spend yet, and would inflate it.
+  const withAds=m.filter(r=>AD_SPEND[r.month]!=null), noAds=m.filter(r=>AD_SPEND[r.month]==null).map(r=>r.month);
+  const salesA=withAds.reduce((s,r)=>s+(r.revenue||0),0);
   const big=(l,v,sub)=>'<div><div class="text-[11px] uppercase tracking-wide" style="color:#94a3b8">'+l+'</div><div class="text-3xl font-bold kpi-val mt-1" style="color:#fff">'+v+'</div><div class="text-xs mt-1" style="color:#94a3b8">'+sub+'</div></div>';
   document.getElementById('moneyCards').innerHTML=
     big('Sales (online store)',TLk(sales),'real Metorik revenue, selected period')+
-    big('Ad Spend',spend?TLk(spend):'\u2014',spend?('Meta + Google Ads'+(haveAll?'':' \u00b7 ad data starts Jan 2026')):'ad data starts Jan 2026')+
-    big('Return per '+sym()+'1 of ads',spend?sym()+(sales/spend).toFixed(1):'\u2014','MER = sales \u00f7 ad spend');
+    big('Ad Spend',spend?TLk(spend):'\u2014',spend?('Meta + Google Ads'+(haveAll?'':' \u00b7 no ad data yet for '+noAds.join(', '))):'no ad data for this period')+
+    big('Return per '+sym()+'1 of ads',spend?sym()+(salesA/spend).toFixed(1):'\u2014',haveAll?'MER = sales \u00f7 ad spend':'MER over months with ad data only \u00b7 excludes '+noAds.join(', '));
 }
 function renderOverview(){
 const m = fMonths();
