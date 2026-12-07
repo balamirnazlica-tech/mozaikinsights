@@ -68,62 +68,53 @@ footer{color:#475569;font-size:12px;text-align:center;margin-top:20px}
 </div>
 
 <script>
-// Actuals wired from the live Supermetrics pulls (October 2026 = latest COMPLETE month, refreshed 2 Nov 2026).
-// Facebook Organic = unique media viewers (Meta retired the old "page reach" metric — this is its successor).
+// Actuals wired from the live Supermetrics pulls (November 2026 = latest COMPLETE month, refreshed 7 Dec 2026).
+// Facebook Total Reach = unique media viewers INCLUDING PAID (renamed from 'Organic Reach' on 23 Nov 2026).
 // LinkedIn Organic = impressions (LinkedIn doesn't report unique reach for company pages).
-// SOURCE STATUS: Facebook Insights and LinkedIn Pages (ORGANIC page stats) both report NOT_AUTHENTICATED —
-// an expired OAuth token, NOT the old Starter-licence entitlement block, so a free reconnect restores them.
-// Those two rows stay frozen until then. Facebook PAID Reach comes from Meta Ads, which is live and refreshes
-// every run.
-// PLACEMENT SHIFT (Jul 2026 onward): Meta paid reach used to be ~99% Instagram, which is why FB paid reach sat
-// near zero. The "ROI -" campaign restructure moved heavily into Facebook/Threads/WhatsApp placements —
-// Instagram was 95.5% of Meta paid reach in July, 70.2% in August, 65.5% in September and just 50.1% in
-// October, while FB paid reach went 841 (Jun) -> 22,554 (Jul) -> 263,927 (Aug) -> 370,365 (Sep) -> 461,663 (Oct).
-// THREE RANGES ARE NOW STALE and must not have actuals fitted to them: Instagram|Total Reach (floor 1.2M was
-// calibrated when the figure was wrongly believed to be organic), Instagram|Paid Reach (floor 1.3M, not met
-// since June) and Facebook|Paid Reach (stretch 3,500, now off by two orders of magnitude). Recalibrate before
-// reading the chips on those three rows. Instagram|Organic Reach deliberately has no range yet.
+// SOURCE STATUS: every source is connected except LinkedIn Pages (expired token, free reconnect), frozen at June.
+// FOUR RANGES ARE STALE and must not have actuals fitted to them: Instagram|Total Reach, Instagram|Paid Reach,
+// Facebook|Paid Reach and Facebook|Total Reach. Instagram|Organic Reach deliberately has no range yet.
 const ACTUALS = {
   "Instagram|Organic Reach": {
-    "value": 35393,
-    "period": "Oct 2026",
-    "note": "TRUE organic reach, read by hand from Meta Business Suite on 2 Nov 2026 (Insights > Content > Reach breakdown), the only place Meta splits organic from ads. October organic 35,393 against 560,876 from ads - 6.1% of Instagram reach, down from 7.8% in September. This is the first fall of the year and it breaks the steady climb from 20,468 in January to 67,489 in September, so it is worth understanding before any target is set. Not available from the data connection; entered by hand each month. Re-read from Business Suite on 23 Nov 2026 and October is CONFIRMED unchanged at 35,393. November 1-22 reads 30,571 organic against 844,315 from ads - only 3.5% of reach, down from 6.1% in October and 7.8% in September. November is partial, so judge it on pace (about 41,700 for the full month), not on the raw figure.",
+    "value": 38907,
+    "period": "Nov 2026",
+    "note": "TRUE organic Instagram reach, read by hand from Meta Business Suite (Insights > Content > Reach breakdown), the only place Meta splits organic from ads. Not available from the data connection. Read on 7 Dec 2026 for the full month: 38,907 organic against 1,056,969 from ads. October re-read the same day and is confirmed unchanged at 35,393. November is up 10% on October but far below September's 67,489, and organic's SHARE of reach keeps shrinking - 7.8% in September, 6.1% in October, 3.6% in November - because paid reach roughly doubled while organic stood still.",
     "manual": true
   },
   "Instagram|Total Reach": {
-    "value": 581051,
-    "period": "Oct 2026",
-    "note": "NOT organic. Total Instagram profile reach for the full calendar month, read from Meta Business Suite - it includes paid. Do not use the Instagram Insights 'reach' field for this: that is a 28-day rolling window and returned 542,554 for October against the true 581,051. RANGES for this KPI (floor 1.2M) was calibrated when the figure was wrongly believed to be organic and is roughly double the real level - it needs recalibrating and no actual should be fitted to it."
+    "value": 1090883,
+    "period": "Nov 2026",
+    "note": "NOT organic. Total Instagram profile reach for the full calendar month, read from Meta Business Suite - it includes paid (1,056,969 of it from ads). Up from 581,051 in October on much heavier Instagram ad delivery. Do not use the Instagram Insights 'reach' field for this: it is a 28-day rolling window. RANGES for this KPI (floor 1.2M) was calibrated when the figure was wrongly believed to be organic - November happens to land near it only because of paid, so the chip is not meaningful until the range is recalibrated."
   },
   "Instagram|Paid Reach": {
-    "value": 543997,
-    "period": "Oct 2026",
-    "note": "Instagram share of Meta paid reach, from Meta Ads. Instagram's share of total Meta paid reach keeps falling as budget moves to Facebook, Threads and WhatsApp: 95.5% in July, 70.2% in August, 65.5% in September, 50.1% in October. RANGES (floor 1.3M) has not been met since June and needs recalibrating against the new placement mix."
+    "value": 987376,
+    "period": "Nov 2026",
+    "note": "Instagram share of Meta paid reach, from Meta Ads, full November. Instagram took 70.9% of Meta paid reach in November (987,376 of Instagram, Facebook 344,141, WhatsApp 37,679, Threads 24,170), back up from 50.1% in October - the placement mix now moves every month. RANGES (floor 1.3M) has not been met since June and needs recalibrating against the new placement mix."
   },
   "Facebook|Paid Reach": {
-    "value": 461663,
-    "period": "Oct 2026",
-    "note": "Facebook share of Meta paid reach, from Meta Ads. Still climbing since the 'ROI -' restructure: 22,554 in July, 263,927 in August, 370,365 in September, 461,663 in October. RANGES (floor 1,000, stretch 3,500) was set when this was a few thousand a month and is now off by more than two orders of magnitude - it needs recalibrating."
+    "value": 344141,
+    "period": "Nov 2026",
+    "note": "Facebook share of Meta paid reach, from Meta Ads, full November. Down from 461,663 in October as budget moved back to Instagram (22,554 in July, 263,927 in August, 370,365 in September). RANGES (floor 1,000, stretch 3,500) was set when this was a few thousand a month and is off by two orders of magnitude - it needs recalibrating."
   },
   "Facebook|Total Reach": {
-    "value": 501241,
-    "period": "Oct 2026",
-    "note": "RENAMED from 'Organic Reach' on 23 Nov 2026 - it never was organic. The field is page_total_media_view_unique, TOTAL unique media viewers, which INCLUDES PAID. Harmless until June, when Facebook paid reach was under 3,400 a month; now October's 501,241 sits against 461,663 of Facebook paid reach from Meta Ads, so it is almost entirely ads. True Facebook organic reach is no longer measurable anywhere: Meta removed Reach from the Facebook Business Suite screen in favour of Views, and the API has no page-level organic-unique field. Series: Jul 58,474 - Aug 467,069 - Sep 691,086 - Oct 501,241. RANGES (floor 430,000) was calibrated against Jan-Jun, when the figure really was organic, so it is now measuring a different thing and needs recalibrating."
+    "value": 314946,
+    "period": "Nov 2026",
+    "note": "RENAMED from 'Organic Reach' on 23 Nov 2026 - it never was organic. The field is page_total_media_view_unique, total unique media viewers, which INCLUDES PAID: November reads 314,946 here against 344,141 of Facebook paid reach from Meta Ads, so it is essentially all ads. Down from 501,241 in October (re-pulled 7 Dec 2026 and matched exactly). True Facebook organic reach is no longer obtainable anywhere. RANGES (floor 430,000) was calibrated when this genuinely was organic and needs recalibrating."
   },
   "LinkedIn|Organic Reach": {
     "value": 5782,
     "period": "Jun 2026",
-    "note": "FROZEN at June - LinkedIn Pages still reports NOT_AUTHENTICATED as of 23 Nov 2026, same as Facebook Insights. An expired OAuth token rather than a licence block, so a free reconnect restores it."
+    "note": "FROZEN at June - LinkedIn Pages still reports NOT_AUTHENTICATED as of 7 Dec 2026. An expired OAuth token rather than a licence block, so a free reconnect at hub.supermetrics.com/token-management restores it. It is the last data source still down."
   },
   "Google|Branded Search Volume": {
-    "value": 30762,
-    "period": "Oct 2026",
-    "note": "Branded impressions in Search Console, brand keywords mozaik / mozaik design / mozaikdesign / mozaik istanbul. The '(unknown)' bucket is discarded. Up from 25,155 in September. Note that non-branded impressions jumped 3.6x in October to 765,433 on clicks up only 22%, which is not reflected here."
+    "value": 24657,
+    "period": "Nov 2026",
+    "note": "Branded impressions in Search Console, brand keywords mozaik / mozaik design / mozaikdesign / mozaik istanbul. The '(unknown)' bucket is discarded. Down from 30,762 in October and just under September's 25,155; branded clicks 2,361 against 2,675 in October. Non-branded impressions settled at 281,430 after October's one-off 765,433."
   },
   "Google|Direct Traffic": {
-    "value": 4713,
-    "period": "Oct 2026",
-    "note": "GA4 Direct sessions, filtered to country Turkiye on every month to keep automated traffic out. Down from 6,558 in September."
+    "value": 4127,
+    "period": "Nov 2026",
+    "note": "GA4 Direct sessions, filtered to country Turkiye on every month to keep automated traffic out. Down from 4,713 in October and 6,558 in September, while total Turkiye sessions climbed from 110,451 to 147,747 on the back of paid - direct keeps drifting down as paid grows."
   }
 };
 
@@ -143,7 +134,7 @@ const KPIS = [
 {"channel":"Instagram","kpi":"Organic Reach","source":"Meta Business Suite (manual)","status":"Live"},
 {"channel":"Instagram","kpi":"Total Reach","source":"Instagram Insights (Supermetrics)","status":"Live"},
 {"channel":"Instagram","kpi":"Paid Reach","source":"Meta Ads (Supermetrics)","status":"Live"},
-{"channel":"Facebook","kpi":"Organic Reach","source":"Facebook Insights (Supermetrics)","status":"Live"},
+{"channel":"Facebook","kpi":"Total Reach","source":"Facebook Insights (Supermetrics)","status":"Live"},
 {"channel":"Facebook","kpi":"Paid Reach","source":"Meta Ads (Supermetrics)","status":"Live"},
 {"channel":"LinkedIn","kpi":"Organic Reach","source":"LinkedIn Pages (Supermetrics)","status":"Live"},
 {"channel":"LinkedIn","kpi":"Paid Reach","source":"LinkedIn Ads (Supermetrics)","status":"Connect"},
