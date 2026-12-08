@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="../assets/style.css?v=11">
 <script src="/assets/auth.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="./data.js?v=20261207"></script>
+<script src="./data.js?v=20261208"></script>
 <style>
 :root{--mk-bg:#F4F5F7;--mk-surface:#fff;--mk-surface-2:#EEF0F3;--mk-line:#E1E4E9;--mk-ink:#0F172A;--mk-ink-2:#475569;--mk-muted:#7C8494;
   --mk-accent:#0F172A;--mk-brass:#9A6B1E;--mk-brass-soft:#F5EBD6;--mk-good:#1E7A46;--mk-good-soft:#E3F2E8;--mk-warn:#A2620A;--mk-warn-soft:#FBF0DA;--mk-bad:#B42318;--mk-bad-soft:#FBE4E1;
@@ -176,6 +176,7 @@ body.col-resizing{cursor:col-resize;user-select:none}
       <button data-t="funnel" role="tab">Funnel</button>
       <button data-t="brand" role="tab">Brand</button>
       <button data-t="outlet" role="tab">Outlet</button>
+      <button data-t="katalog" role="tab">Katalog</button>
       <button data-t="saha" role="tab">Saha</button>
     </div>
   </header>
@@ -295,6 +296,20 @@ body.col-resizing{cursor:col-resize;user-select:none}
     <details class="notes"><summary>What this tab measures</summary><div class="body"><p id="outletNote"></p></div></details>
   </section>
 
+  <!-- KATALOG -->
+  <section class="panel" data-p="katalog" hidden>
+    <div class="tiles" id="katRow"></div>
+    <div class="mkcard" id="katEmpty" hidden>
+      <h3>Nothing to show yet</h3>
+      <p class="meta">Analytics went on to the showroom catalogue on 8 December 2026. The first unlocks appear here the day after someone uses it. The weeks before that were never measured, and that cannot be recovered.</p>
+    </div>
+    <div class="grid g-2" id="katCharts">
+      <div class="mkcard"><h3>Unlocks per day</h3><p class="meta">Someone getting past the password &middot; GA4 catalogue_unlock</p><canvas id="cKatDaily" style="max-height:300px"></canvas></div>
+      <div class="mkcard"><h3>Which tabs get opened</h3><p class="meta">Katalog &middot; G&uuml;ncel Stok &middot; Hal&#x131; &middot; Ayd&#x131;nlatma</p><canvas id="cKatPages" style="max-height:300px"></canvas></div>
+    </div>
+    <details class="notes"><summary>What this tab measures</summary><div class="body"><p id="katNote"></p></div></details>
+  </section>
+
   <!-- SAHA (sales-facing, Turkish) -->
   <section class="panel" data-p="saha" hidden>
     <div class="sahaband">
@@ -338,7 +353,7 @@ body.col-resizing{cursor:col-resize;user-select:none}
 (function(){
 'use strict';
 function setPeriod(t){const e=document.getElementById('mkCtxPer'); if(e) e.textContent=t?'\u00b7 '+t:'';}
-const M=window.MKT, DATA=M.DATA, OUTLET=M.OUTLET, G=M.GOOGLE, SITE=M.SITE_TRAFFIC;
+const M=window.MKT, DATA=M.DATA, OUTLET=M.OUTLET, G=M.GOOGLE, SITE=M.SITE_TRAFFIC, KAT=M.KATALOG||{daily:[],pages:[],meta:{},benchmark:{}};
 /* ig_reach rows: paid (Meta Ads) · ads/total/organic (Business Suite). organic is TRUE organic. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const PMON={'01':'Jan','02':'Feb','03':'Mar','04':'Apr','05':'May','06':'Jun','07':'Jul','08':'Aug','09':'Sep','10':'Oct','11':'Nov','12':'Dec'};
@@ -781,11 +796,44 @@ function renderSaha(){
       plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+trNum(c.parsed.y)}}}}});
 }
 
+/* ============ katalog ============ */
+function renderKatalog(){
+  const rows=(KAT.daily||[]), pg=(KAT.pages||[]), b=KAT.benchmark||{}, mt=KAT.meta||{};
+  const live=rows.length>0, dash='\u2014';
+  const unlocks=rows.reduce((s,r)=>s+(+r.unlocks||0),0);
+  const people=live?Math.max.apply(null,rows.map(r=>+r.users||0)):0;
+  const remembered=rows.reduce((s,r)=>s+(+r.remembered||0),0);
+  setPeriod(live?(rows[0].date+' \u2192 '+rows[rows.length-1].date):'measurement started '+(mt.since||''));
+  $('#katRow').innerHTML=
+    tile('Unlocks', live?trNum(unlocks):dash, null, live?(rows.length+' days measured'):('measuring since '+(mt.since||'')),
+         'Times someone got past the password. Nothing counts before that, so this is staff use rather than passing traffic.')+
+    tile('People', live?trNum(people):dash, null, live?'distinct users':'first rows land the day after someone opens it',
+         'Distinct GA4 users who unlocked the catalogue in this window.')+
+    tile('Per day', live?(unlocks/rows.length).toFixed(1):dash, null, live?'average unlocks':dash,
+         'Average unlocks per measured day.')+
+    tile('Remembered', (live&&unlocks)?(Math.round(remembered/unlocks*100)+'%'):dash, null, 'opened without typing',
+         'Share of unlocks where the device already had the password saved. Rising means the team has it set up and keeps coming back.')+
+    tile('Target', trNum(b.sessions||0), null, (b.name||'')+' \u00b7 '+(b.days||30)+' days',
+         'The lighting catalogue runs the same password gate for a similar audience. A fair mark for the showroom catalogue to reach.');
+  const note=$('#katNote');
+  if(note) note.textContent=(mt.note||'')+' Measurement began '+(mt.since||dash)+'.';
+  const empty=$('#katEmpty'); if(empty) empty.hidden=live;
+  const ch=$('#katCharts'); if(ch) ch.hidden=!live;
+  if(!live) return;
+  chart('cKatDaily',{type:'line',data:{labels:rows.map(r=>String(r.date).slice(5)),datasets:[
+    {label:'Unlocks',data:rows.map(r=>+r.unlocks||0),borderColor:'#bf1d2f',backgroundColor:'rgba(191,29,47,.12)',fill:true,tension:.3},
+    {label:'People',data:rows.map(r=>+r.users||0),borderColor:'#686b82',tension:.3}
+  ]},options:{scales:{y:{beginAtZero:true}}}});
+  if(pg.length) chart('cKatPages',{type:'bar',data:{labels:pg.map(r=>r.page),datasets:[
+    {label:'Unlocks',data:pg.map(r=>+r.unlocks||0),backgroundColor:'#bf1d2f'}
+  ]},options:{indexAxis:'y',scales:{x:{beginAtZero:true}}}});
+}
+
 /* ============ shell ============ */
-function render(){renderPartial();({pulse:renderPulse,budget:renderBudget,funnel:renderFunnel,brand:renderBrand,outlet:renderOutlet,saha:renderSaha}[state.tab])();}
+function render(){renderPartial();({pulse:renderPulse,budget:renderBudget,funnel:renderFunnel,brand:renderBrand,outlet:renderOutlet,katalog:renderKatalog,saha:renderSaha}[state.tab])();}
 function show(t){state.tab=t;$$('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.panel').forEach(p=>p.hidden=p.dataset.p!==t);
-  const pulse=t==='pulse'||t==='saha';$('#filter').classList.toggle('dates-off',pulse||(t==='budget'&&isWeek()));$('#fnote').textContent='';
-  const CTX={pulse:'Is marketing working?',budget:'Where should the money go?',funnel:'Where is demand leaking?',brand:'Is the brand growing?',outlet:'Is the catalogue handing people to sales?',saha:'Pazarlama sahaya ne gönderiyor?'};
+  const pulse=t==='pulse'||t==='saha'||t==='katalog';$('#filter').classList.toggle('dates-off',pulse||(t==='budget'&&isWeek()));$('#fnote').textContent='';
+  const CTX={pulse:'Is marketing working?',budget:'Where should the money go?',funnel:'Where is demand leaking?',brand:'Is the brand growing?',outlet:'Is the catalogue handing people to sales?',katalog:'Is the team using the showroom catalogue?',saha:'Pazarlama sahaya ne gönderiyor?'};
   $('#mkCtx').innerHTML=CTX[t]+' <span id="mkCtxPer"></span>';
   const PILL={pulse:'Pulse · last full month',saha:'Saha · son tam hafta'};const fp=$('#fpill'); if(fp){const x=PILL[t]; fp.hidden=!x; if(x)fp.textContent=x;}try{history.replaceState(null,'','?tab='+t)}catch(e){} render();}
 function gridCols(card){const g=card.parentElement; if(!g||!g.classList.contains('grid'))return 1;
@@ -869,7 +917,7 @@ function init(){
   $$('#tabbar button').forEach(b=>b.onclick=()=>show(b.dataset.t));
   setupCards();
   const l3=$('#rangeSeg button[data-r="l3"]'); if(l3) l3.classList.add('on');
-  const t=new URLSearchParams(location.search).get('tab'); show(['pulse','budget','funnel','brand','outlet','saha'].includes(t)?t:'pulse');
+  const t=new URLSearchParams(location.search).get('tab'); show(['pulse','budget','funnel','brand','outlet','katalog','saha'].includes(t)?t:'pulse');
 }
 init();
 })();
