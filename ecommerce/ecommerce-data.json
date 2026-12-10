@@ -3,7 +3,7 @@
     "company": "Mozaik Design",
     "scope": "E-commerce (Metorik)",
     "currency": "TRY",
-    "generated": "2026-12-08",
+    "generated": "2026-12-10",
     "source": "Live via Metorik API"
   },
   "months": [
@@ -163,17 +163,17 @@
     },
     {
       "month": "2026-12",
-      "revenue": 1980195.94,
-      "net": 1699976.55,
-      "orders": 35,
-      "average_order_value": 56577,
-      "unique_customers": 29,
+      "revenue": 2424859.67,
+      "net": 2062868.19,
+      "orders": 40,
+      "average_order_value": 60621.5,
+      "unique_customers": 34,
       "total_refunds": 2679,
-      "new_customers": 19,
+      "new_customers": 25,
       "returning_customers": 5,
       "returning_customers_rate": 0.2,
-      "lost_revenue": 1078291.23,
-      "lost_orders": 7
+      "lost_revenue": 1957523.07,
+      "lost_orders": 19
     }
   ],
   "products": [
@@ -189,9 +189,9 @@
     {
       "name": "Panton Sandalye",
       "sku": "",
-      "net_sales": 639084,
-      "net_orders": 18,
-      "gross_items_sold": 30,
+      "net_sales": 777138,
+      "net_orders": 20,
+      "gross_items_sold": 37,
       "in_stock": true,
       "stock_quantity": 0
     },
@@ -232,6 +232,15 @@
       "stock_quantity": 0
     },
     {
+      "name": "Akari 15A Sarkıt",
+      "sku": "20150501",
+      "net_sales": 175560,
+      "net_orders": 2,
+      "gross_items_sold": 2,
+      "in_stock": true,
+      "stock_quantity": 3
+    },
+    {
       "name": "Hang It All Askılık",
       "sku": "",
       "net_sales": 152361,
@@ -257,15 +266,6 @@
       "gross_items_sold": 1,
       "in_stock": true,
       "stock_quantity": 2
-    },
-    {
-      "name": "Usm Haller Servis",
-      "sku": "",
-      "net_sales": 135546,
-      "net_orders": 2,
-      "gross_items_sold": 2,
-      "in_stock": true,
-      "stock_quantity": 1
     }
   ],
   "subscriptions": {
