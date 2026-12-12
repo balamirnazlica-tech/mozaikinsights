@@ -3,7 +3,7 @@
     "company": "Mozaik Design",
     "scope": "E-commerce (Metorik)",
     "currency": "TRY",
-    "generated": "2026-12-11",
+    "generated": "2026-12-12",
     "source": "Live via Metorik API"
   },
   "months": [
@@ -163,17 +163,17 @@
     },
     {
       "month": "2026-12",
-      "revenue": 2596336.64,
-      "net": 2166192.09,
-      "orders": 47,
-      "average_order_value": 55241.2,
-      "unique_customers": 39,
+      "revenue": 2953777.85,
+      "net": 2443747.89,
+      "orders": 51,
+      "average_order_value": 57917.2,
+      "unique_customers": 42,
       "total_refunds": 42693,
-      "new_customers": 26,
+      "new_customers": 28,
       "returning_customers": 6,
       "returning_customers_rate": 0.3,
-      "lost_revenue": 2035389.63,
-      "lost_orders": 22
+      "lost_revenue": 2087100.03,
+      "lost_orders": 23
     }
   ],
   "products": [
@@ -232,6 +232,15 @@
       "stock_quantity": 0
     },
     {
+      "name": "Wassily Chair",
+      "sku": "50LBXL80",
+      "net_sales": 182172,
+      "net_orders": 1,
+      "gross_items_sold": 1,
+      "in_stock": true,
+      "stock_quantity": 1
+    },
+    {
       "name": "Akari 15A Sarkıt",
       "sku": "20150501",
       "net_sales": 175560,
@@ -257,15 +266,6 @@
       "gross_items_sold": 2,
       "in_stock": true,
       "stock_quantity": 0
-    },
-    {
-      "name": "PH 3½-2½ Lambader",
-      "sku": "",
-      "net_sales": 143925,
-      "net_orders": 1,
-      "gross_items_sold": 1,
-      "in_stock": true,
-      "stock_quantity": 2
     }
   ],
   "subscriptions": {
