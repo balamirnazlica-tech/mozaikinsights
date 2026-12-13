@@ -14,10 +14,24 @@ KATALOG: {
     property: "Mozaik Showroom Catalogue",
     measurement_id: "G-CF4VK1D089",
     since: "2026-12-08",
-    note: "catalogue_unlock = a successful unlock. Nothing is recorded before the password is accepted, and nothing was recorded at all before 8 Dec 2026."
+    note: "catalogue_unlock = a successful unlock. Nothing is recorded before the password is accepted, and nothing was recorded at all before 8 Dec 2026. Loaded from GA4 property 568224454 on 13 Dec 2026, complete days 8-12 Dec. 23 distinct people unlocked it; 18 failed password attempts from 10 people, 15 of them on 9 Dec. 8 and 9 Dec probably include setup testing. Whether a device had the password saved, and which tab was opened, are sent as event details but are not registered as custom dimensions in GA4, so 'Remembered' cannot be read yet; tab use below comes from the page the unlock happened on.",
+    users_total: 23,
+    failed_total: 18,
+    through: "2026-12-12"
   },
-  daily: [],
-  pages: [],
+  daily: [
+    {date:"2026-12-08", unlocks:4, users:1, failed:1},
+    {date:"2026-12-09", unlocks:40, users:10, failed:15},
+    {date:"2026-12-10", unlocks:91, users:15, failed:1},
+    {date:"2026-12-11", unlocks:32, users:7, failed:1},
+    {date:"2026-12-12", unlocks:10, users:2, failed:0}
+  ],
+  pages: [
+    {page:"Katalog", unlocks:77},
+    {page:"Güncel Stok", unlocks:42},
+    {page:"Halı", unlocks:38},
+    {page:"Aydınlatma", unlocks:20}
+  ],
   benchmark: { name: "Lighting catalogue", host: "mozaiklighting.com", days: 30, sessions: 374, users: 234, avg_seconds: 616 }
 }
 };

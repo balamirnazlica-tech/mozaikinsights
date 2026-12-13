@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="../assets/style.css?v=11">
 <script src="/assets/auth.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="./data.js?v=20261209"></script>
+<script src="./data.js?v=20261213"></script>
 <style>
 :root{--mk-bg:#F4F5F7;--mk-surface:#fff;--mk-surface-2:#EEF0F3;--mk-line:#E1E4E9;--mk-ink:#0F172A;--mk-ink-2:#475569;--mk-muted:#7C8494;
   --mk-accent:#0F172A;--mk-brass:#9A6B1E;--mk-brass-soft:#F5EBD6;--mk-good:#1E7A46;--mk-good-soft:#E3F2E8;--mk-warn:#A2620A;--mk-warn-soft:#FBF0DA;--mk-bad:#B42318;--mk-bad-soft:#FBE4E1;
@@ -801,8 +801,8 @@ function renderKatalog(){
   const rows=(KAT.daily||[]), pg=(KAT.pages||[]), b=KAT.benchmark||{}, mt=KAT.meta||{};
   const live=rows.length>0, dash='\u2014';
   const unlocks=rows.reduce((s,r)=>s+(+r.unlocks||0),0);
-  const people=live?Math.max.apply(null,rows.map(r=>+r.users||0)):0;
-  const remembered=rows.reduce((s,r)=>s+(+r.remembered||0),0);
+  const people=live?(+mt.users_total||Math.max.apply(null,rows.map(r=>+r.users||0))):0;
+  const remembered=rows.reduce((s,r)=>s+(+r.remembered||0),0), hasRem=rows.some(r=>r.remembered!=null);
   setPeriod(live?(rows[0].date+' \u2192 '+rows[rows.length-1].date):'measurement started '+(mt.since||''));
   $('#katRow').innerHTML=
     tile('Unlocks', live?trNum(unlocks):dash, null, live?(rows.length+' days measured'):('measuring since '+(mt.since||'')),
@@ -811,7 +811,7 @@ function renderKatalog(){
          'Distinct GA4 users who unlocked the catalogue in this window.')+
     tile('Per day', live?(unlocks/rows.length).toFixed(1):dash, null, live?'average unlocks':dash,
          'Average unlocks per measured day.')+
-    tile('Remembered', (live&&unlocks)?(Math.round(remembered/unlocks*100)+'%'):dash, null, 'opened without typing',
+    tile('Remembered', (live&&unlocks&&hasRem)?(Math.round(remembered/unlocks*100)+'%'):dash, null, hasRem?'opened without typing':'not readable yet',
          'Share of unlocks where the device already had the password saved. Rising means the team has it set up and keeps coming back.')+
     tile('Target', trNum(b.sessions||0), null, (b.name||'')+' \u00b7 '+(b.days||30)+' days',
          'The lighting catalogue runs the same password gate for a similar audience. A fair mark for the showroom catalogue to reach.');
