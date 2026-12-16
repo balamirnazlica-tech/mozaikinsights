@@ -163,17 +163,17 @@
     },
     {
       "month": "2026-12",
-      "revenue": 3686616.14,
-      "net": 2969350.59,
-      "orders": 56,
-      "average_order_value": 65832.4,
-      "unique_customers": 46,
+      "revenue": 3741868.63,
+      "net": 3014946.03,
+      "orders": 60,
+      "average_order_value": 62364.5,
+      "unique_customers": 49,
       "total_refunds": 178934.4,
       "new_customers": 36,
       "returning_customers": 7,
       "returning_customers_rate": 0.3,
-      "lost_revenue": 2110903.23,
-      "lost_orders": 25
+      "lost_revenue": 2634046.95,
+      "lost_orders": 26
     }
   ],
   "products": [
