@@ -3,7 +3,7 @@
     "company": "Mozaik Design",
     "scope": "E-commerce (Metorik)",
     "currency": "TRY",
-    "generated": "2026-12-18",
+    "generated": "2026-12-19",
     "source": "Live via Metorik API"
   },
   "months": [
@@ -163,17 +163,17 @@
     },
     {
       "month": "2026-12",
-      "revenue": 4359268.31,
-      "net": 3564671.13,
+      "revenue": 4360813.21,
+      "net": 3565658.37,
       "orders": 68,
-      "average_order_value": 64106.9,
+      "average_order_value": 64129.6,
       "unique_customers": 55,
       "total_refunds": 178934.4,
-      "new_customers": 40,
+      "new_customers": 42,
       "returning_customers": 8,
       "returning_customers_rate": 0.4,
-      "lost_revenue": 2669238.75,
-      "lost_orders": 29
+      "lost_revenue": 3216926.67,
+      "lost_orders": 31
     }
   ],
   "products": [
