@@ -3,7 +3,7 @@
     "company": "Mozaik Design",
     "scope": "E-commerce (Metorik)",
     "currency": "TRY",
-    "generated": "2026-12-22",
+    "generated": "2026-12-23",
     "source": "Live via Metorik API"
   },
   "months": [
@@ -163,17 +163,17 @@
     },
     {
       "month": "2026-12",
-      "revenue": 4507024.4,
-      "net": 3683817.09,
-      "orders": 79,
-      "average_order_value": 57050.9,
-      "unique_customers": 66,
+      "revenue": 4559973.12,
+      "net": 3729893.04,
+      "orders": 83,
+      "average_order_value": 54939.4,
+      "unique_customers": 69,
       "total_refunds": 178934.4,
-      "new_customers": 47,
-      "returning_customers": 8,
+      "new_customers": 50,
+      "returning_customers": 9,
       "returning_customers_rate": 0.4,
-      "lost_revenue": 3238620.87,
-      "lost_orders": 32
+      "lost_revenue": 3251411.67,
+      "lost_orders": 33
     }
   ],
   "products": [
@@ -189,9 +189,9 @@
     {
       "name": "Panton Sandalye",
       "sku": "",
-      "net_sales": 796860,
-      "net_orders": 21,
-      "gross_items_sold": 38,
+      "net_sales": 816582,
+      "net_orders": 22,
+      "gross_items_sold": 39,
       "in_stock": true,
       "stock_quantity": 0
     },
