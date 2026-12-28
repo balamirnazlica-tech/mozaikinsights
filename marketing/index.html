@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="../assets/style.css?v=11">
 <script src="/assets/auth.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="./data.js?v=20261227"></script>
+<script src="./data.js?v=20261228"></script>
 <style>
 :root{--mk-bg:#F4F5F7;--mk-surface:#fff;--mk-surface-2:#EEF0F3;--mk-line:#E1E4E9;--mk-ink:#0F172A;--mk-ink-2:#475569;--mk-muted:#7C8494;
   --mk-accent:#0F172A;--mk-brass:#9A6B1E;--mk-brass-soft:#F5EBD6;--mk-good:#1E7A46;--mk-good-soft:#E3F2E8;--mk-warn:#A2620A;--mk-warn-soft:#FBF0DA;--mk-bad:#B42318;--mk-bad-soft:#FBE4E1;
@@ -200,10 +200,10 @@ body.col-resizing{cursor:col-resize;user-select:none}
   </div>
     <div class="tiles" id="pulseRow"></div>
     <div class="insight">
-      <div class="l">This month in one line</div>
+      <div class="l" id="pulseLineHead">Last full month in one line</div>
       <p class="oneline" id="pulseLine">—</p>
     </div>
-    <div class="mkcard"><h3>Revenue vs ad spend</h3><p class="meta">Monthly · store revenue (Metorik), total ad spend, and return per ₺1 of ads</p><canvas id="cPulse" style="max-height:340px"></canvas>
+    <div class="mkcard"><h3>Revenue vs ad spend</h3><p class="meta">Monthly · store revenue (Metorik), total ad spend, and return per ₺1 of ads · the month in progress is the lighter last bar, “so far”, never compared</p><canvas id="cPulse" style="max-height:340px"></canvas>
       <details class="notes"><summary>How each tile is built</summary><div class="body">
         <p><b>Revenue</b> — total online store revenue from Metorik. The sub-line is the share Meta's pixel claims; the pixel over-credits, so read it as an upper bound.</p>
         <p><b>Sessions</b> — GA4, mozaikdesign.com, Türkiye-only (bot traffic from other countries excluded).</p>
@@ -458,13 +458,17 @@ function renderPulse(){
   if(roas!=null&&roasP!=null){const d=delta(roas,roasP).d; parts.push('Return per lira '+(d<=-25?'fell hard':d<0?'slipped':d>=25?'improved strongly':'held')+' ('+roasP.toFixed(1)+'x → '+roas.toFixed(1)+'x).');}
   if(cvr!=null&&cvrP!=null){const d=delta(cvr,cvrP).d; parts.push('Conversion '+(d>=0?'improved':'weakened')+', so this is '+(d>=0?'a media-buying question, not a website one.':'a website question as much as a media one.'));}
   $('#pulseLine').textContent=parts.join(' ')||'—';
+  const plh=$('#pulseLineHead'); if(plh) plh.textContent=mLabel(Mn)+' — last full month — in one line';
   /* chart: 12 months rev vs spend + MER */
-  const ms12=CMONTHS.slice(-12);
-  const revs=ms12.map(m=>ecomRow(m)?ecomRow(m).revenue:null), spends=ms12.map(m=>sum(paid([m]),'spend'));
-  chart('cPulse',{data:{labels:ms12.map(monShort),datasets:[
-    {type:'bar',label:'Store revenue',data:revs.map(v=>v==null?null:conv(v)),backgroundColor:C.ink,borderRadius:4,order:2,yAxisID:'y'},
-    {type:'bar',label:'Ad spend',data:spends.map(conv),backgroundColor:C.soft,borderRadius:4,order:3,yAxisID:'y'},
-    {type:'line',label:'Return per ₺1',data:ms12.map((m,i)=>revs[i]!=null&&spends[i]?revs[i]/spends[i]:null),borderColor:C.brass,backgroundColor:C.brass,borderWidth:2,pointRadius:3,tension:.3,order:1,yAxisID:'y2'}]},
+  /* month in progress: appended as a lighter "so far" bar, never compared (see PARTIAL MONTH STRIP) */
+  const pm=(typeof PMONTH!=='undefined'&&PMONTH&&PDAYS)?PMONTH:null;
+  const ms12=CMONTHS.slice(pm?-11:-12).concat(pm?[pm]:[]); const isP=i=>pm&&i===ms12.length-1;
+  const revs=ms12.map(m=>ecomRow(m)?ecomRow(m).revenue:null), spends=ms12.map((m,i)=>isP(i)?partialSpend():sum(paid([m]),'spend'));
+  const labels=ms12.map((m,i)=>isP(i)?monShort(m)+' 1–'+PDAYS+' (so far)':monShort(m));
+  chart('cPulse',{data:{labels:labels,datasets:[
+    {type:'bar',label:'Store revenue',data:revs.map(v=>v==null?null:conv(v)),backgroundColor:ms12.map((m,i)=>isP(i)?'rgba(15,23,42,0.38)':C.ink),borderRadius:4,order:2,yAxisID:'y'},
+    {type:'bar',label:'Ad spend',data:spends.map(conv),backgroundColor:ms12.map((m,i)=>isP(i)?'rgba(203,213,225,0.5)':C.soft),borderRadius:4,order:3,yAxisID:'y'},
+    {type:'line',label:'Return per ₺1',data:ms12.map((m,i)=>revs[i]!=null&&spends[i]?revs[i]/spends[i]:null),borderColor:C.brass,backgroundColor:C.brass,borderWidth:2,pointRadius:3,tension:.3,order:1,yAxisID:'y2',segment:{borderDash:c=>pm&&c.p1DataIndex===ms12.length-1?[5,4]:undefined}}]},
     options:{scales:{y:{ticks:{callback:v=>TLk(unconv(v))}},y2:{position:'right',grid:{display:false},ticks:{callback:v=>v+'x'}}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.dataset.yAxisID==='y2'?c.parsed.y.toFixed(1)+'x':TL(unconv(c.parsed.y)))}}}}});
 }
 
@@ -705,11 +709,16 @@ function renderOutlet(){
 const PMONTH=(DATA.meta.months||[]).filter(m=>m>LCM).sort().pop()||null;
 const PDAYS=(()=>{const c=String(DATA.meta.monthly_cutoff||DATA.meta.generated||'');return c.slice(0,7)===PMONTH?+c.slice(8,10):null;})();
 const PMONTH_TR={'01':'Ocak','02':'Şubat','03':'Mart','04':'Nisan','05':'Mayıs','06':'Haziran','07':'Temmuz','08':'Ağustos','09':'Eylül','10':'Ekim','11':'Kasım','12':'Aralık'};
+/* Ad spend for the month in progress = its complete weeks in DATA.paid + the days after the last complete
+   Sunday (DATA.meta.partial_spend.tail). Matches AD_SPEND on the ecommerce page. Days before the month's first
+   Monday stay in the previous month, because each week belongs to the month its Monday falls in. */
+function partialSpend(){if(!PMONTH)return 0;const t=DATA.meta.partial_spend;
+  return sum(DATA.paid.filter(r=>r.month===PMONTH),'spend')+((t&&t.month===PMONTH)?(t.tail||0):0);}
 function renderPartial(){
   const box=$('#mkPartial'); if(!box) return;
   if(!PMONTH||!PDAYS){box.hidden=true;return;}
   const a=tr(PMONTH); const o=(OUTLET.traffic||[]).find(r=>r.month===PMONTH);
-  const sp=sum(DATA.paid.filter(r=>r.month===PMONTH),'spend');
+  const sp=partialSpend();
   if(!a&&!o&&!sp){box.hidden=true;return;}
   const dim=new Date(+PMONTH.slice(0,4),+PMONTH.slice(5,7),0).getDate();
   const tr_=(PMONTH_TR[PMONTH.slice(5,7)]||monShort(PMONTH));
@@ -721,7 +730,7 @@ function renderPartial(){
     (a?it('Sessions',compact(a.sessions)):'')+
     (a?it('Online orders',num(a.transactions)):'')+
     (a?it('Online revenue',TLk(a.revenue)):'')+
-    (sp?it('Ad spend',TLk(sp)):'')+
+    (sp?it('Ad spend'+((DATA.meta.partial_spend&&DATA.meta.partial_spend.month===PMONTH&&DATA.meta.partial_spend.from)?' · '+(+DATA.meta.partial_spend.from.slice(8))+'–'+PDAYS:''),TLk(sp)):'')+
     (o?it('Catalogue visits',compact(o.sessions)):'');
 }
 
