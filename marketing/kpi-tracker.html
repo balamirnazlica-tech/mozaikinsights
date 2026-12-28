@@ -78,45 +78,45 @@ footer{color:#475569;font-size:12px;text-align:center;margin-top:20px}
 // Facebook|Paid Reach and Facebook|Total Reach. Instagram|Organic Reach deliberately has no range yet.
 const ACTUALS = {
   "Instagram|Organic Reach": {
-    "value": 47310,
-    "period": "Dec 2026 (1-26, partial)",
-    "note": "TRUE organic Instagram reach from Meta Business Suite (Reach breakdown), 1-26 December - PARTIAL MONTH, read 27 Dec 2026. Already above November's full-month 38,907 and the second-best month of 2026 after September's 67,489. Organic is still only 2.3% of total reach (2,038,078) because ads deliver the rest. Will move again when December closes.",
+    "value": 48215,
+    "period": "Dec 2026 (1-27, partial)",
+    "note": "TRUE organic Instagram reach from Meta Business Suite (Reach breakdown), 1-27 December - PARTIAL MONTH, read 28 Dec 2026. Already above November's full-month 38,907 and the second-best month of 2026 after September's 67,489. Organic is still only 2.3% of total reach (2,104,817) because ads deliver the rest. Will move again when December closes.",
     "manual": true
   },
   "Instagram|Total Reach": {
-    "value": 2038078,
-    "period": "Dec 2026 (1-26, partial)",
-    "note": "NOT organic. Total Instagram reach 1-26 December from Meta Business Suite - PARTIAL MONTH; 2,022,518 of it from ads. Already almost double November's full-month 1,090,883 on heavy Instagram ad delivery. RANGES (floor 1.2M) was calibrated when this was believed to be organic, so the chip is not meaningful until the range is recalibrated."
+    "value": 2104817,
+    "period": "Dec 2026 (1-27, partial)",
+    "note": "NOT organic. Total Instagram reach 1-27 December from Meta Business Suite - PARTIAL MONTH; 2,086,116 of it from ads. Already almost double November's full-month 1,090,883 on heavy Instagram ad delivery. RANGES (floor 1.2M) was calibrated when this was believed to be organic, so the chip is not meaningful until the range is recalibrated."
   },
   "Instagram|Paid Reach": {
-    "value": 1886464,
-    "period": "Dec 2026 (1-26, partial)",
-    "note": "Instagram share of Meta paid reach, from Meta Ads, 1-26 December - PARTIAL MONTH. Instagram took 54.2% of Meta paid reach (Instagram 1,886,464, Facebook 1,297,676, WhatsApp 237,818, Threads 58,191), down from 70.9% in November. RANGES (floor 1.3M) predates the current placement mix and needs recalibrating."
+    "value": 1920422,
+    "period": "Dec 2026 (1-27, partial)",
+    "note": "Instagram share of Meta paid reach, from Meta Ads, 1-27 December - PARTIAL MONTH. Instagram took 52.9% of Meta paid reach (Instagram 1,920,422, Facebook 1,406,569, WhatsApp 240,319, Threads 61,396), down from 70.9% in November. RANGES (floor 1.3M) predates the current placement mix and needs recalibrating."
   },
   "Facebook|Paid Reach": {
-    "value": 1297676,
-    "period": "Dec 2026 (1-26, partial)",
-    "note": "Facebook share of Meta paid reach, from Meta Ads, 1-26 December - PARTIAL MONTH. Nearly four times November's full-month 344,141 as budget shifted toward Facebook placements. RANGES (floor 1,000, stretch 3,500) is off by orders of magnitude and needs recalibrating."
+    "value": 1406569,
+    "period": "Dec 2026 (1-27, partial)",
+    "note": "Facebook share of Meta paid reach, from Meta Ads, 1-27 December - PARTIAL MONTH. Four times November's full-month 344,141 as budget shifted toward Facebook placements. RANGES (floor 1,000, stretch 3,500) is off by orders of magnitude and needs recalibrating."
   },
   "Facebook|Total Reach": {
     "value": 314946,
     "period": "Nov 2026",
-    "note": "RENAMED from 'Organic Reach' on 23 Nov 2026 - it never was organic. The field is page_total_media_view_unique, total unique media viewers, which INCLUDES PAID: November reads 314,946 here against 344,141 of Facebook paid reach from Meta Ads, so it is essentially all ads. Down from 501,241 in October (re-pulled 7 Dec 2026 and matched exactly). True Facebook organic reach is no longer obtainable anywhere. RANGES (floor 430,000) was calibrated when this genuinely was organic and needs recalibrating."
+    "note": "RENAMED from 'Organic Reach' on 23 Nov 2026 - it never was organic. The field is page_total_media_view_unique, total unique media viewers, which INCLUDES PAID: November reads 314,946 here against 344,141 of Facebook paid reach from Meta Ads, so it is essentially all ads. Down from 501,241 in October (November re-pulled 28 Dec 2026 and matched exactly). True Facebook organic reach is no longer obtainable anywhere. RANGES (floor 430,000) was calibrated when this genuinely was organic and needs recalibrating."
   },
   "LinkedIn|Organic Reach": {
     "value": 5782,
     "period": "Jun 2026",
-    "note": "FROZEN at June - LinkedIn Pages still reports NOT_AUTHENTICATED as of 7 Dec 2026. An expired OAuth token rather than a licence block, so a free reconnect at hub.supermetrics.com/token-management restores it. It is the last data source still down."
+    "note": "FROZEN at June - LinkedIn Pages still reports NOT_AUTHENTICATED as of 28 Dec 2026. An expired OAuth token rather than a licence block, so a free reconnect at hub.supermetrics.com/token-management restores it. It is the last data source still down."
   },
   "Google|Branded Search Volume": {
-    "value": 23583,
-    "period": "Dec 2026 (1-26, partial)",
-    "note": "Branded impressions in Search Console, 1-26 December - PARTIAL MONTH; brand keywords mozaik / mozaik design / mozaikdesign / mozaik istanbul, '(unknown)' bucket discarded. Already close to November's full-month 24,657 with five days left; branded clicks 2,189 (November 2,361). Below the 25,000 floor today, but likely to pass it by month end - read the chip with that in mind."
+    "value": 24197,
+    "period": "Dec 2026 (1-27, partial)",
+    "note": "Branded impressions in Search Console, 1-27 December - PARTIAL MONTH; brand keywords mozaik / mozaik design / mozaikdesign / mozaik istanbul, '(unknown)' bucket discarded. Already close to November's full-month 24,657 with four days left; branded clicks 2,275 (November 2,361). Below the 25,000 floor today, but likely to pass it by month end - read the chip with that in mind."
   },
   "Google|Direct Traffic": {
-    "value": 3632,
-    "period": "Dec 2026 (1-26, partial)",
-    "note": "GA4 Direct sessions from Turkiye, 1-26 December - PARTIAL MONTH. Already above the 3,600 floor and approaching November's full-month 4,127. Total Turkiye sessions reached 179,388 in 1-26 December (November 147,747), driven by paid social."
+    "value": 3765,
+    "period": "Dec 2026 (1-27, partial)",
+    "note": "GA4 Direct sessions from Turkiye, 1-27 December - PARTIAL MONTH. Above the 3,600 floor and approaching November's full-month 4,127. Total Turkiye sessions reached 187,465 in 1-27 December (November 147,747), driven by paid social."
   }
 };
 
