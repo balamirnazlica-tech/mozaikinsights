@@ -3,7 +3,7 @@
     "company": "Mozaik Design",
     "scope": "E-commerce (Metorik)",
     "currency": "TRY",
-    "generated": "2026-12-27",
+    "generated": "2026-12-28",
     "source": "Live via Metorik API"
   },
   "months": [
@@ -163,26 +163,26 @@
     },
     {
       "month": "2026-12",
-      "revenue": 4734671.48,
-      "net": 3818110.04,
-      "orders": 102,
-      "average_order_value": 46418.3,
-      "unique_customers": 87,
+      "revenue": 5810579.54,
+      "net": 4707197.75,
+      "orders": 111,
+      "average_order_value": 52347.6,
+      "unique_customers": 95,
       "total_refunds": 230106.91,
-      "new_customers": 65,
+      "new_customers": 68,
       "returning_customers": 10,
       "returning_customers_rate": 0.4,
-      "lost_revenue": 5494605.63,
-      "lost_orders": 44
+      "lost_revenue": 6017749.35,
+      "lost_orders": 45
     }
   ],
   "products": [
     {
       "name": "Eames Tekli Koltuk & Puf",
       "sku": "",
-      "net_sales": 1525240.2,
-      "net_orders": 3,
-      "gross_items_sold": 3,
+      "net_sales": 2000825.4,
+      "net_orders": 4,
+      "gross_items_sold": 4,
       "in_stock": true,
       "stock_quantity": 0
     },
@@ -203,6 +203,15 @@
       "gross_items_sold": 1,
       "in_stock": false,
       "stock_quantity": 0
+    },
+    {
+      "name": "Wassily Chair",
+      "sku": "50LRXBL-0001",
+      "net_sales": 351348,
+      "net_orders": 1,
+      "gross_items_sold": 2,
+      "in_stock": true,
+      "stock_quantity": 2
     },
     {
       "name": "Mirto Bronz Yansımalı Cam Yemek Masası",
@@ -257,15 +266,6 @@
       "gross_items_sold": 2,
       "in_stock": true,
       "stock_quantity": 3
-    },
-    {
-      "name": "Bellhop Portatif Aydınlatma",
-      "sku": "",
-      "net_sales": 153016.5,
-      "net_orders": 11,
-      "gross_items_sold": 13,
-      "in_stock": true,
-      "stock_quantity": 0
     }
   ],
   "subscriptions": {
