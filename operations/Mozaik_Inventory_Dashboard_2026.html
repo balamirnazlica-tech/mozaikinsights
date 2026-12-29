@@ -6,109 +6,111 @@
 <title>Mozaik Design - Inventory Intelligence Dashboard 2026</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Inter',sans-serif;background:#0a0b10;color:#e0e0e0;min-height:100vh}
+@import url('https: //fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+*{margin: 0;padding: 0;box-sizing: border-box}
+body{font-family: 'Inter',sans-serif;background: #0b1220;color: #d8deeb;min-height: 100vh}
 
-.header{background:linear-gradient(135deg,#0f1221 0%,#1a1035 50%,#0f1221 100%);padding:24px 36px;border-bottom:1px solid rgba(139,92,246,0.15);position:relative;overflow:hidden}
-.header::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 30% 50%,rgba(124,58,237,0.08),transparent 70%);pointer-events:none}
-.header h1{font-size:26px;font-weight:800;background:linear-gradient(135deg,#c084fc,#818cf8,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative;z-index:1}
-.header p{color:#6b7280;margin-top:3px;font-size:13px;position:relative;z-index:1}
-.header .stamp{position:absolute;right:36px;top:50%;transform:translateY(-50%);background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.2);border-radius:10px;padding:8px 16px;font-size:12px;color:#a78bfa;z-index:1}
+.header{background: linear-gradient(135deg,#141e34 0%,#1e2b48 50%,#141e34 100%);padding: 24px 36px;border-bottom: 1px solid rgba(139,92,246,0.15);position: relative;overflow: hidden}
+.header::after{content: '';position: absolute;top: 0;left: 0;right: 0;bottom: 0;background: radial-gradient(ellipse at 30% 50%,rgba(124,58,237,0.08),transparent 70%);pointer-events: none}
+.header h1{font-size: 26px;font-weight: 800;background: linear-gradient(135deg,#c084fc,#818cf8,#60a5fa);-webkit-background-clip: text;-webkit-text-fill-color: transparent;position: relative;z-index: 1}
+.header p{color: #b9c2d6;margin-top: 3px;font-size: 13px;position: relative;z-index: 1}
+.header .stamp{position: absolute;right: 36px;top: 50%;transform: translateY(-50%);background: rgba(124,58,237,0.1);border: 1px solid rgba(124,58,237,0.2);border-radius: 10px;padding: 8px 16px;font-size: 12px;color: #a78bfa;z-index: 1}
 
-.nav{display:flex;gap:4px;padding:10px 36px;background:#0d0e16;border-bottom:1px solid rgba(255,255,255,0.05);flex-wrap:wrap;position:sticky;top:0;z-index:100}
-.nav button{padding:7px 14px;border:1px solid rgba(255,255,255,0.07);background:transparent;color:#6b7280;border-radius:7px;cursor:pointer;font-size:12px;font-weight:500;transition:all 0.2s;white-space:nowrap}
-.nav button:hover{border-color:rgba(139,92,246,0.4);color:#a78bfa;background:rgba(139,92,246,0.05)}
-.nav button.active{background:linear-gradient(135deg,#7c3aed,#6366f1);color:white;border-color:transparent;box-shadow:0 2px 12px rgba(124,58,237,0.3)}
+.nav{display: flex;gap: 4px;padding: 10px 36px;background: #0e1627;border-bottom: 1px solid rgba(35,51,82,0.05);flex-wrap: wrap;position: sticky;top: 0;z-index: 100}
+.nav button{padding: 7px 14px;border: 1px solid rgba(35,51,82,0.07);background: transparent;color: #b9c2d6;border-radius: 7px;cursor: pointer;font-size: 12px;font-weight: 500;transition: all 0.2s;white-space: nowrap}
+.nav button:hover{border-color: rgba(139,92,246,0.4);color: #a78bfa;background: rgba(139,92,246,0.05)}
+.nav button.active{background: linear-gradient(135deg,#7c3aed,#6366f1);color: #c1c9dc;border-color: transparent;box-shadow: 0 2px 12px rgba(124,58,237,0.3)}
 
-.dash{padding:20px 36px;max-width:1680px;margin:0 auto}
-.section{display:none}.section.active{display:block}
+.dash{padding: 20px 36px;max-width: 1680px;margin: 0 auto}
+.section{display: none}.section.active{display: block}
 
-.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:22px}
-.kpi{background:linear-gradient(145deg,#12141f,#161929);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:18px;position:relative;overflow:hidden;transition:transform 0.2s}
-.kpi:hover{transform:translateY(-2px)}
-.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
-.kpi.v::before{background:linear-gradient(90deg,#7c3aed,#a78bfa)}.kpi.b::before{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
-.kpi.g::before{background:linear-gradient(90deg,#10b981,#34d399)}.kpi.o::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
-.kpi.r::before{background:linear-gradient(90deg,#ef4444,#f87171)}.kpi.p::before{background:linear-gradient(90deg,#ec4899,#f472b6)}
-.kpi.c::before{background:linear-gradient(90deg,#06b6d4,#22d3ee)}.kpi.y::before{background:linear-gradient(90deg,#eab308,#fde047)}
-.kpi .label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#4b5563;margin-bottom:6px;font-weight:600}
-.kpi .value{font-size:28px;font-weight:900;line-height:1}
-.kpi.v .value{color:#a78bfa}.kpi.b .value{color:#60a5fa}.kpi.g .value{color:#34d399}.kpi.o .value{color:#fbbf24}
-.kpi.r .value{color:#f87171}.kpi.p .value{color:#f472b6}.kpi.c .value{color:#22d3ee}.kpi.y .value{color:#fde047}
-.kpi .sub{font-size:10px;color:#4b5563;margin-top:4px}
+.kpi-row{display: grid;grid-template-columns: repeat(auto-fit,minmax(180px,1fr));gap: 12px;margin-bottom: 22px}
+.kpi{background: linear-gradient(145deg,#18223a,#1b2741);border: 1px solid rgba(35,51,82,0.05);border-radius: 12px;padding: 18px;position: relative;overflow: hidden;transition: transform 0.2s}
+.kpi:hover{transform: translateY(-2px)}
+.kpi::before{content: '';position: absolute;top: 0;left: 0;right: 0;height: 2px}
+.kpi.v::before{background: linear-gradient(90deg,#7c3aed,#a78bfa)}.kpi.b::before{background: linear-gradient(90deg,#3b82f6,#60a5fa)}
+.kpi.g::before{background: linear-gradient(90deg,#10b981,#34d399)}.kpi.o::before{background: linear-gradient(90deg,#f59e0b,#fbbf24)}
+.kpi.r::before{background: linear-gradient(90deg,#ef4444,#f87171)}.kpi.p::before{background: linear-gradient(90deg,#ec4899,#f472b6)}
+.kpi.c::before{background: linear-gradient(90deg,#06b6d4,#22d3ee)}.kpi.y::before{background: linear-gradient(90deg,#eab308,#fde047)}
+.kpi .label{font-size: 10px;text-transform: uppercase;letter-spacing: 1.2px;color: #aab4cc;margin-bottom: 6px;font-weight: 600}
+.kpi .value{font-size: 28px;font-weight: 900;line-height: 1}
+.kpi.v .value{color: #a78bfa}.kpi.b .value{color: #60a5fa}.kpi.g .value{color: #34d399}.kpi.o .value{color: #fbbf24}
+.kpi.r .value{color: #f87171}.kpi.p .value{color: #f472b6}.kpi.c .value{color: #22d3ee}.kpi.y .value{color: #fde047}
+.kpi .sub{font-size: 10px;color: #aab4cc;margin-top: 4px}
 
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
-.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:18px}
-.g23{display:grid;grid-template-columns:2fr 3fr;gap:16px;margin-bottom:18px}
-.g32{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-bottom:18px}
-@media(max-width:1100px){.g2,.g3,.g23,.g32{grid-template-columns:1fr}}
+.g2{display: grid;grid-template-columns: 1fr 1fr;gap: 16px;margin-bottom: 18px}
+.g3{display: grid;grid-template-columns: 1fr 1fr 1fr;gap: 16px;margin-bottom: 18px}
+.g23{display: grid;grid-template-columns: 2fr 3fr;gap: 16px;margin-bottom: 18px}
+.g32{display: grid;grid-template-columns: 3fr 2fr;gap: 16px;margin-bottom: 18px}
+@media(max-width:1100px){.g2,.g3,.g23,.g32{grid-template-columns: 1fr}}
 
-.card{background:linear-gradient(145deg,#12141f,#161929);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:20px;overflow:hidden}
-.card h3{font-size:14px;font-weight:600;margin-bottom:14px;color:#c4b5fd;display:flex;align-items:center;gap:8px}
-.card h3 .icon{font-size:16px}
-.card canvas{max-height:300px}
+.card{background: linear-gradient(145deg,#18223a,#1b2741);border: 1px solid rgba(35,51,82,0.05);border-radius: 12px;padding: 20px;overflow: hidden}
+.card h3{font-size: 14px;font-weight: 600;margin-bottom: 14px;color: #c4b5fd;display: flex;align-items: center;gap: 8px}
+.card h3 .icon{font-size: 16px}
+.card canvas{max-height: 300px}
 
-table{width:100%;border-collapse:collapse}
-table th{text-align:left;padding:8px 10px;font-size:10px;text-transform:uppercase;letter-spacing:0.7px;color:#4b5563;border-bottom:1px solid rgba(255,255,255,0.06);font-weight:700;position:sticky;top:0;background:#12141f}
-table td{padding:7px 10px;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.03)}
-table tr:hover td{background:rgba(124,58,237,0.04)}
-.mono{font-family:'JetBrains Mono',monospace;font-size:11px;color:#6b7280}
+table{width: 100%;border-collapse: collapse}
+table th{text-align: left;padding: 8px 10px;font-size: 10px;text-transform: uppercase;letter-spacing: 0.7px;color: #aab4cc;border-bottom: 1px solid rgba(35,51,82,0.06);font-weight: 700;position: sticky;top: 0;background: #18223a}
+table td{padding: 7px 10px;font-size: 12px;border-bottom: 1px solid rgba(35,51,82,0.03)}
+table tr:hover td{background: rgba(124,58,237,0.04)}
+.mono{font-family: 'JetBrains Mono',monospace;font-size: 11px;color: #b9c2d6}
 
-.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700}
-.badge.low{background:rgba(239,68,68,0.12);color:#f87171}.badge.med{background:rgba(245,158,11,0.12);color:#fbbf24}
-.badge.high{background:rgba(16,185,129,0.12);color:#34d399}.badge.info{background:rgba(99,102,241,0.12);color:#818cf8}
-.badge.pink{background:rgba(236,72,153,0.12);color:#f472b6}
+.badge{display: inline-block;padding: 2px 7px;border-radius: 4px;font-size: 10px;font-weight: 700}
+.badge.low{background: rgba(239,68,68,0.12);color: #f87171}.badge.med{background: rgba(245,158,11,0.12);color: #fbbf24}
+.badge.high{background: rgba(16,185,129,0.12);color: #34d399}.badge.info{background: rgba(99,102,241,0.12);color: #818cf8}
+.badge.pink{background: rgba(236,72,153,0.12);color: #f472b6}
 
-.bar-h{margin-top:6px}
-.bar-row{display:flex;align-items:center;margin-bottom:5px;gap:6px}
-.bar-label{width:120px;font-size:11px;color:#9ca3af;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
-.bar-track{flex:1;height:20px;background:rgba(255,255,255,0.03);border-radius:3px;overflow:hidden}
-.bar-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:6px;font-size:10px;font-weight:700;color:white;min-width:28px;transition:width 0.6s ease}
-.bf-v{background:linear-gradient(90deg,#7c3aed,#a78bfa)}.bf-b{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
-.bf-g{background:linear-gradient(90deg,#10b981,#34d399)}.bf-o{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
-.bf-r{background:linear-gradient(90deg,#ef4444,#f87171)}.bf-p{background:linear-gradient(90deg,#ec4899,#f472b6)}
-.bf-c{background:linear-gradient(90deg,#06b6d4,#22d3ee)}
+.bar-h{margin-top: 6px}
+.bar-row{display: flex;align-items: center;margin-bottom: 5px;gap: 6px}
+.bar-label{width: 120px;font-size: 11px;color: #c9d0e1;text-align: right;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;flex-shrink: 0}
+.bar-track{flex: 1;height: 20px;background: rgba(36,51,85,0.03);border-radius: 3px;overflow: hidden}
+.bar-fill{height: 100%;border-radius: 3px;display: flex;align-items: center;padding-left: 6px;font-size: 10px;font-weight: 700;color: #c1c9dc;min-width: 28px;transition: width 0.6s ease}
+.bf-v{background: linear-gradient(90deg,#7c3aed,#a78bfa)}.bf-b{background: linear-gradient(90deg,#3b82f6,#60a5fa)}
+.bf-g{background: linear-gradient(90deg,#10b981,#34d399)}.bf-o{background: linear-gradient(90deg,#f59e0b,#fbbf24)}
+.bf-r{background: linear-gradient(90deg,#ef4444,#f87171)}.bf-p{background: linear-gradient(90deg,#ec4899,#f472b6)}
+.bf-c{background: linear-gradient(90deg,#06b6d4,#22d3ee)}
 
-.search{width:100%;padding:10px 14px;background:#0f1019;border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:white;font-size:13px;margin-bottom:12px}
-.search:focus{outline:none;border-color:#7c3aed;box-shadow:0 0 0 2px rgba(124,58,237,0.15)}
-.search::placeholder{color:#374151}
+.search{width: 100%;padding: 10px 14px;background: #111a2d;border: 1px solid rgba(35,51,82,0.08);border-radius: 8px;color: #c1c9dc;font-size: 13px;margin-bottom: 12px}
+.search:focus{outline: none;border-color: #7c3aed;box-shadow: 0 0 0 2px rgba(124,58,237,0.15)}
+.search::placeholder{color: #9aa6c2}
 
-.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.pcard{background:linear-gradient(145deg,#12141f,#161929);border:1px solid rgba(255,255,255,0.05);border-radius:10px;padding:16px;transition:all 0.2s;cursor:default}
-.pcard:hover{border-color:rgba(124,58,237,0.3);transform:translateY(-2px);box-shadow:0 4px 20px rgba(124,58,237,0.1)}
-.pcard .brand{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#7c3aed;margin-bottom:4px;font-weight:700}
-.pcard .pname{font-size:13px;font-weight:600;color:#e5e7eb;margin-bottom:3px;line-height:1.3}
-.pcard .pcode{font-size:10px;color:#4b5563;margin-bottom:8px;font-family:monospace}
-.pcard .pqty{font-size:22px;font-weight:900}
-.pcard .pqty.ok{color:#34d399}.pcard .pqty.warn{color:#fbbf24}.pcard .pqty.crit{color:#f87171}
-.pcard .pcat{font-size:10px;color:#6b7280;margin-top:3px}
+.catalog-grid{display: grid;grid-template-columns: repeat(auto-fill,minmax(260px,1fr));gap: 12px}
+.pcard{background: linear-gradient(145deg,#18223a,#1b2741);border: 1px solid rgba(35,51,82,0.05);border-radius: 10px;padding: 16px;transition: all 0.2s;cursor: default}
+.pcard:hover{border-color: rgba(124,58,237,0.3);transform: translateY(-2px);box-shadow: 0 4px 20px rgba(124,58,237,0.1)}
+.pcard .brand{font-size: 10px;text-transform: uppercase;letter-spacing: 1.2px;color: #9863f1;margin-bottom: 4px;font-weight: 700}
+.pcard .pname{font-size: 13px;font-weight: 600;color: #e8ecf5;margin-bottom: 3px;line-height: 1.3}
+.pcard .pcode{font-size: 10px;color: #aab4cc;margin-bottom: 8px;font-family: monospace}
+.pcard .pqty{font-size: 22px;font-weight: 900}
+.pcard .pqty.ok{color: #34d399}.pcard .pqty.warn{color: #fbbf24}.pcard .pqty.crit{color: #f87171}
+.pcard .pcat{font-size: 10px;color: #b9c2d6;margin-top: 3px}
 
-.alert{padding:12px 16px;border-radius:8px;margin-bottom:8px;display:flex;align-items:center;gap:10px;font-size:12px}
-.alert.danger{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15)}
-.alert.warning{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.15)}
-.alert.info{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.15)}
-.alert.success{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.15)}
-.alert strong{color:#fbbf24}
+.alert{padding: 12px 16px;border-radius: 8px;margin-bottom: 8px;display: flex;align-items: center;gap: 10px;font-size: 12px}
+.alert.danger{background: rgba(239,68,68,0.08);border: 1px solid rgba(239,68,68,0.15)}
+.alert.warning{background: rgba(245,158,11,0.08);border: 1px solid rgba(245,158,11,0.15)}
+.alert.info{background: rgba(59,130,246,0.08);border: 1px solid rgba(59,130,246,0.15)}
+.alert.success{background: rgba(16,185,129,0.08);border: 1px solid rgba(16,185,129,0.15)}
+.alert strong{color: #fbbf24}
 
-.scroll{max-height:380px;overflow-y:auto}
-.scroll::-webkit-scrollbar{width:5px}.scroll::-webkit-scrollbar-track{background:transparent}.scroll::-webkit-scrollbar-thumb{background:#1f2937;border-radius:3px}
+.scroll{max-height: 380px;overflow-y: auto}
+.scroll::-webkit-scrollbar{width: 5px}.scroll::-webkit-scrollbar-track{background: transparent}.scroll::-webkit-scrollbar-thumb{background: #212f4e;border-radius: 3px}
 
-.sec-title{font-size:18px;font-weight:700;margin-bottom:16px;color:#e5e7eb;display:flex;align-items:center;gap:8px}
-.sec-title .dot{width:8px;height:8px;border-radius:50%}
+.sec-title{font-size: 18px;font-weight: 700;margin-bottom: 16px;color: #e8ecf5;display: flex;align-items: center;gap: 8px}
+.sec-title .dot{width: 8px;height: 8px;border-radius: 50%}
 
-.expand-btn{padding:4px 10px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#9ca3af;border-radius:5px;cursor:pointer;font-size:11px;margin-top:8px;transition:all 0.2s}
-.expand-btn:hover{border-color:#7c3aed;color:#a78bfa}
+.expand-btn{padding: 4px 10px;border: 1px solid rgba(35,51,82,0.1);background: transparent;color: #c9d0e1;border-radius: 5px;cursor: pointer;font-size: 11px;margin-top: 8px;transition: all 0.2s}
+.expand-btn:hover{border-color: #7c3aed;color: #a78bfa}
 
-.detail-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
-.detail-chip{font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(99,102,241,0.1);color:#818cf8}
+.detail-row{display: flex;gap: 4px;flex-wrap: wrap;margin-top: 4px}
+.detail-chip{font-size: 9px;padding: 1px 5px;border-radius: 3px;background: rgba(99,102,241,0.1);color: #818cf8}
 
-.heatmap-row{display:flex;gap:2px;margin-bottom:2px;align-items:center}
-.heatmap-label{width:100px;font-size:10px;color:#9ca3af;text-align:right;padding-right:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
-.heatmap-cell{height:28px;min-width:60px;flex:1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:white;transition:transform 0.2s}
-.heatmap-cell:hover{transform:scale(1.05)}
-.heatmap-header{font-size:9px;color:#6b7280;text-align:center;font-weight:600}
+.heatmap-row{display: flex;gap: 2px;margin-bottom: 2px;align-items: center}
+.heatmap-label{width: 100px;font-size: 10px;color: #c9d0e1;text-align: right;padding-right: 6px;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;flex-shrink: 0}
+.heatmap-cell{height: 28px;min-width: 60px;flex: 1;border-radius: 3px;display: flex;align-items: center;justify-content: center;font-size: 9px;font-weight: 700;color: #c1c9dc;transition: transform 0.2s}
+.heatmap-cell:hover{transform: scale(1.05)}
+.heatmap-header{font-size: 9px;color: #b9c2d6;text-align: center;font-weight: 600}
 </style>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
+<script src="/assets/auth.js"></script>
 </head>
 <body>
 <div class="header">
@@ -197,7 +199,7 @@ const renders={};
   const el=document.getElementById('sec-overview');
   const totalAll=D.warehouse.total_qty+D.subasi.total_qty+D.showroom.total_qty+D.transit.total_qty+D.customer_goods.total_qty+D.reserved.total_qty;
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#a78bfa"></div>Executive Overview</div>
+  <div class="sec-title"><div class="dot" style="background: #a78bfa"></div>Executive Overview</div>
   <div class="kpi-row">
     <div class="kpi v"><div class="label">Oto Sanayi Depot</div><div class="value">${fmt(D.warehouse.total_qty)}</div><div class="sub">${D.warehouse.total_items} line items</div></div>
     <div class="kpi b"><div class="label">Subaşı Depot</div><div class="value">${fmt(D.subasi.total_qty)}</div><div class="sub">${D.subasi.total_items} line items</div></div>
@@ -220,7 +222,7 @@ const renders={};
   <div class="g2">
     <div class="card"><h3><span class="icon">⚠️</span>Key Alerts</h3><div id="ov-alerts"></div></div>
     <div class="card"><h3><span class="icon">🏨</span>Maxx Royal Summary</h3>
-      <div class="kpi-row" style="margin-bottom:12px"><div class="kpi o" style="text-align:center"><div class="label">Maxx Royal Items</div><div class="value">${fmt(D.maxx_royal.total_qty)}</div><div class="sub">${D.maxx_royal.total_items} products</div></div></div>
+      <div class="kpi-row" style="margin-bottom: 12px"><div class="kpi o" style="text-align: center"><div class="label">Maxx Royal Items</div><div class="value">${fmt(D.maxx_royal.total_qty)}</div><div class="sub">${D.maxx_royal.total_items} products</div></div></div>
       <div class="bar-h" id="ov-maxx-bars"></div>
     </div>
   </div>`;
@@ -249,7 +251,7 @@ const renders={};
 renders.warehouse=function(){
   const el=document.getElementById('sec-warehouse');
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#a78bfa"></div>Warehouse Stock Analysis</div>
+  <div class="sec-title"><div class="dot" style="background: #a78bfa"></div>Warehouse Stock Analysis</div>
   <div class="kpi-row">
     <div class="kpi v"><div class="label">Oto Sanayi Total</div><div class="value">${fmt(D.warehouse.total_qty)}</div><div class="sub">${D.warehouse.total_items} items &bull; ${D.warehouse.brand_count} brands</div></div>
     <div class="kpi b"><div class="label">Subaşı Total</div><div class="value">${fmt(D.subasi.total_qty)}</div><div class="sub">${D.subasi.total_items} items</div></div>
@@ -264,7 +266,7 @@ renders.warehouse=function(){
     <div class="card"><h3>Oto Sanayi — All Brands</h3><div class="scroll" id="wh-tbl"></div></div>
     <div class="card"><h3>Subaşı — All Brands</h3><div class="scroll" id="sub-tbl"></div></div>
   </div>
-  <div class="card" style="margin-bottom:18px"><h3>Warehouse Zones / Addresses (Oto Sanayi)</h3><div class="g2"><canvas id="wh-zones"></canvas><div class="scroll" id="zone-tbl"></div></div></div>`;
+  <div class="card" style="margin-bottom: 18px"><h3>Warehouse Zones / Addresses (Oto Sanayi)</h3><div class="g2"><canvas id="wh-zones"></canvas><div class="scroll" id="zone-tbl"></div></div></div>`;
 
   const wb=D.warehouse.brands.filter(b=>!['Unknown','Other'].includes(b.name)).slice(0,12);
   pie('wh-pie',wb.map(b=>b.name),wb.map(b=>b.qty));
@@ -285,7 +287,7 @@ renders.categories=function(){
   const sCats=D.subasi.categories;
   const srCats=D.showroom.categories;
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#10b981"></div>Product Category Analysis</div>
+  <div class="sec-title"><div class="dot" style="background: #10b981"></div>Product Category Analysis</div>
   <div class="g2">
     <div class="card"><h3>Oto Sanayi — Categories</h3><canvas id="cat-wh"></canvas></div>
     <div class="card"><h3>Subaşı — Categories</h3><canvas id="cat-sub"></canvas></div>
@@ -298,7 +300,7 @@ renders.categories=function(){
     <div class="card"><h3>Transit — Categories</h3><canvas id="cat-tr"></canvas></div>
     <div class="card"><h3>Delivered — Categories</h3><canvas id="cat-dl"></canvas></div>
   </div>
-  <div class="card" style="margin-bottom:18px"><h3>Brand × Category Heatmap (Top Brands in Oto Sanayi)</h3><div id="heatmap" style="overflow-x:auto"></div></div>`;
+  <div class="card" style="margin-bottom: 18px"><h3>Brand × Category Heatmap (Top Brands in Oto Sanayi)</h3><div id="heatmap" style="overflow-x: auto"></div></div>`;
 
   function catPie(id,cats){
     const c=cats.filter(x=>x.name!=='Other').slice(0,12);
@@ -313,7 +315,7 @@ renders.categories=function(){
   const allCats=new Set();
   brandNames.forEach(b=>Object.keys(matrix[b]).forEach(c=>allCats.add(c)));
   const catList=[...allCats].filter(c=>c!=='Other').sort();
-  let hm='<div style="margin-left:106px;display:flex;gap:2px;margin-bottom:4px">'+catList.map(c=>`<div class="heatmap-header" style="min-width:60px;flex:1">${c.substring(0,12)}</div>`).join('')+'</div>';
+  let hm='<div style="margin-left: 106px;display: flex;gap: 2px;margin-bottom: 4px">'+catList.map(c=>`<div class="heatmap-header" style="min-width: 60px;flex: 1">${c.substring(0,12)}</div>`).join('')+'</div>';
   brandNames.forEach(b=>{
     hm+=`<div class="heatmap-row"><div class="heatmap-label">${b}</div>`;
     catList.forEach(c=>{
@@ -332,7 +334,7 @@ renders.categories=function(){
 renders.transit=function(){
   const el=document.getElementById('sec-transit');
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#f59e0b"></div>In Transit — Incoming Shipments</div>
+  <div class="sec-title"><div class="dot" style="background: #f59e0b"></div>In Transit — Incoming Shipments</div>
   <div class="kpi-row">
     <div class="kpi o"><div class="label">Total In Transit</div><div class="value">${fmt(D.transit.total_qty)}</div></div>
     <div class="kpi b"><div class="label">Shipment Lines</div><div class="value">${fmt(D.transit.total_items)}</div></div>
@@ -347,7 +349,7 @@ renders.transit=function(){
     <div class="card"><h3>By Customer/Project Destination</h3><div class="scroll" id="tr-cust-tbl"></div></div>
     <div class="card"><h3>Transit Shipment Details (Top 150)</h3>
       <input type="text" class="search" id="tr-search" placeholder="Search transit items...">
-      <div class="scroll" id="tr-items-tbl" style="max-height:320px"></div>
+      <div class="scroll" id="tr-items-tbl" style="max-height: 320px"></div>
     </div>
   </div>`;
 
@@ -370,7 +372,7 @@ renders.transit=function(){
 renders.customers=function(){
   const el=document.getElementById('sec-customers');
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#ef4444"></div>Customer Goods & Reservations</div>
+  <div class="sec-title"><div class="dot" style="background: #ef4444"></div>Customer Goods & Reservations</div>
   <div class="kpi-row">
     <div class="kpi r"><div class="label">Customer Goods in Depot</div><div class="value">${fmt(D.customer_goods.total_qty)}</div></div>
     <div class="kpi p"><div class="label">Reserved Items</div><div class="value">${fmt(D.reserved.total_qty)}</div></div>
@@ -381,17 +383,17 @@ renders.customers=function(){
     <div class="card"><h3>Top Customers (Goods in Depot)</h3><canvas id="cu-clients"></canvas></div>
     <div class="card"><h3>Brand Mix in Customer Goods</h3><canvas id="cu-brands"></canvas></div>
   </div>
-  <div class="card" style="margin-bottom:18px"><h3>Customer Detail — Goods in Depot with Brand Breakdown</h3>
+  <div class="card" style="margin-bottom: 18px"><h3>Customer Detail — Goods in Depot with Brand Breakdown</h3>
     <input type="text" class="search" id="cu-search" placeholder="Search customers...">
-    <div class="scroll" id="cu-detail-tbl" style="max-height:500px"></div>
+    <div class="scroll" id="cu-detail-tbl" style="max-height: 500px"></div>
   </div>
   <div class="g2">
     <div class="card"><h3>Customer Goods — Category Breakdown</h3><canvas id="cu-cats"></canvas></div>
-    <div class="card"><h3>Reserved Items — Full Detail</h3><div class="scroll" id="cu-res-tbl" style="max-height:400px"></div></div>
+    <div class="card"><h3>Reserved Items — Full Detail</h3><div class="scroll" id="cu-res-tbl" style="max-height: 400px"></div></div>
   </div>
-  <div class="card" style="margin-bottom:18px"><h3>Customer Goods — Full Item List</h3>
+  <div class="card" style="margin-bottom: 18px"><h3>Customer Goods — Full Item List</h3>
     <input type="text" class="search" id="cu-item-search" placeholder="Search by product, brand, customer, code...">
-    <div class="scroll" id="cu-items-tbl" style="max-height:400px"></div>
+    <div class="scroll" id="cu-items-tbl" style="max-height: 400px"></div>
   </div>`;
 
   const cc=D.customer_goods.customers.slice(0,14);
@@ -434,7 +436,7 @@ renders.customers=function(){
 renders.showroom=function(){
   const el=document.getElementById('sec-showroom');
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#34d399"></div>Showroom Inventory</div>
+  <div class="sec-title"><div class="dot" style="background: #34d399"></div>Showroom Inventory</div>
   <div class="kpi-row">
     <div class="kpi g"><div class="label">Total Showroom Stock</div><div class="value">${fmt(D.showroom.total_qty)}</div></div>
     <div class="kpi v"><div class="label">Top Brand</div><div class="value">${D.showroom.brands[0].name}</div><div class="sub">${fmt(D.showroom.brands[0].qty)} units</div></div>
@@ -447,7 +449,7 @@ renders.showroom=function(){
     <div class="card"><h3>All Showroom Brands</h3><div class="scroll" id="sr-brand-tbl"></div></div>
     <div class="card"><h3>Showroom Items (Top by Qty)</h3>
       <input type="text" class="search" id="sr-search" placeholder="Search showroom items...">
-      <div class="scroll" id="sr-items-tbl" style="max-height:350px"></div>
+      <div class="scroll" id="sr-items-tbl" style="max-height: 350px"></div>
     </div>
   </div>`;
 
@@ -471,7 +473,7 @@ renders.showroom=function(){
 renders.lighting=function(){
   const el=document.getElementById('sec-lighting');
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#fbbf24"></div>Lighting Inventory (Aydınlatma)</div>
+  <div class="sec-title"><div class="dot" style="background: #fbbf24"></div>Lighting Inventory (Aydınlatma)</div>
   <div class="kpi-row">
     <div class="kpi o"><div class="label">Total Lighting Items</div><div class="value">${fmt(D.lighting.total_qty)}</div></div>
     <div class="kpi b"><div class="label">Product Lines</div><div class="value">${fmt(D.lighting.total_items)}</div></div>
@@ -481,9 +483,9 @@ renders.lighting=function(){
     <div class="card"><h3>Top Lighting Brands</h3><canvas id="lt-brands"></canvas></div>
     <div class="card"><h3>Lighting — Destinations/PO</h3><div class="scroll" id="lt-dest-tbl"></div></div>
   </div>
-  <div class="card" style="margin-bottom:18px"><h3>Lighting Product Inventory</h3>
+  <div class="card" style="margin-bottom: 18px"><h3>Lighting Product Inventory</h3>
     <input type="text" class="search" id="lt-search" placeholder="Search lighting products by name, brand, code...">
-    <div class="scroll" id="lt-items-tbl" style="max-height:500px"></div>
+    <div class="scroll" id="lt-items-tbl" style="max-height: 500px"></div>
   </div>`;
 
   const lb=D.lighting.brands.slice(0,15);
@@ -503,7 +505,7 @@ renders.lighting=function(){
 renders.maxx=function(){
   const el=document.getElementById('sec-maxx');
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#f59e0b"></div>Maxx Royal Hotel — Dedicated Inventory</div>
+  <div class="sec-title"><div class="dot" style="background: #f59e0b"></div>Maxx Royal Hotel — Dedicated Inventory</div>
   <div class="kpi-row">
     <div class="kpi o"><div class="label">Total Maxx Royal Items</div><div class="value">${fmt(D.maxx_royal.total_qty)}</div></div>
     <div class="kpi v"><div class="label">Product Lines</div><div class="value">${fmt(D.maxx_royal.total_items)}</div></div>
@@ -513,9 +515,9 @@ renders.maxx=function(){
     <div class="card"><h3>Brand Distribution</h3><canvas id="mx-brands"></canvas></div>
     <div class="card"><h3>Category Breakdown</h3><canvas id="mx-cats"></canvas></div>
   </div>
-  <div class="card" style="margin-bottom:18px"><h3>Maxx Royal — Full Product List</h3>
+  <div class="card" style="margin-bottom: 18px"><h3>Maxx Royal — Full Product List</h3>
     <input type="text" class="search" id="mx-search" placeholder="Search Maxx Royal products...">
-    <div class="scroll" id="mx-items-tbl" style="max-height:500px"></div>
+    <div class="scroll" id="mx-items-tbl" style="max-height: 500px"></div>
   </div>`;
 
   const mb=D.maxx_royal.brands.slice(0,10);
@@ -536,10 +538,10 @@ renders.maxx=function(){
 renders.brands=function(){
   const el=document.getElementById('sec-brands');
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#818cf8"></div>Brand Intelligence — Cross-Location Analysis</div>
-  <p style="color:#6b7280;font-size:12px;margin-bottom:16px">Showing brands with 20+ total items across all locations</p>
+  <div class="sec-title"><div class="dot" style="background: #818cf8"></div>Brand Intelligence — Cross-Location Analysis</div>
+  <p style="color: #c1c9dc;font-size: 12px;margin-bottom: 16px">Showing brands with 20+ total items across all locations</p>
   <input type="text" class="search" id="bi-search" placeholder="Search brands...">
-  <div class="card" style="margin-bottom:18px"><div class="scroll" id="bi-tbl" style="max-height:600px"></div></div>
+  <div class="card" style="margin-bottom: 18px"><div class="scroll" id="bi-tbl" style="max-height: 600px"></div></div>
   <div class="g2">
     <div class="card"><h3>Top 15 Brands — Stacked by Location</h3><canvas id="bi-stacked"></canvas></div>
     <div class="card"><h3>Top Brands — Delivery vs. Current Stock</h3><canvas id="bi-del-vs-stock"></canvas></div>
@@ -598,17 +600,17 @@ renders.brands=function(){
 renders.alerts=function(){
   const el=document.getElementById('sec-alerts');
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#ef4444"></div>Alerts, Warnings & Low Stock</div>
+  <div class="sec-title"><div class="dot" style="background: #ef4444"></div>Alerts, Warnings & Low Stock</div>
   <div class="kpi-row">
     <div class="kpi r"><div class="label">Critical Low Stock (≤2)</div><div class="value">${fmt(D.low_stock_count)}</div><div class="sub">Branded products in main warehouse</div></div>
     <div class="kpi o"><div class="label">Incoming Transit</div><div class="value">${fmt(D.transit.total_qty)}</div><div class="sub">Items on the way</div></div>
     <div class="kpi p"><div class="label">Pending Reservations</div><div class="value">${fmt(D.reserved.total_qty)}</div></div>
     <div class="kpi b"><div class="label">Customer Goods Held</div><div class="value">${fmt(D.customer_goods.total_qty)}</div></div>
   </div>
-  <div id="alert-msgs" style="margin-bottom:18px"></div>
+  <div id="alert-msgs" style="margin-bottom: 18px"></div>
   <div class="card"><h3>Low Stock Products (≤2 Units)</h3>
     <input type="text" class="search" id="ls-search" placeholder="Search low stock by name, brand, code...">
-    <div class="scroll" id="ls-tbl" style="max-height:600px"></div>
+    <div class="scroll" id="ls-tbl" style="max-height: 600px"></div>
   </div>`;
 
   const am=document.getElementById('alert-msgs');
@@ -639,7 +641,7 @@ renders.alerts=function(){
 renders.deliveries=function(){
   const el=document.getElementById('sec-deliveries');
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#34d399"></div>Delivery History (TESLİM EDİLEN)</div>
+  <div class="sec-title"><div class="dot" style="background: #34d399"></div>Delivery History (TESLİM EDİLEN)</div>
   <div class="kpi-row">
     <div class="kpi g"><div class="label">Total Delivered</div><div class="value">${fmt(D.delivered.total_qty)}</div></div>
     <div class="kpi v"><div class="label">Top Brand Delivered</div><div class="value">${D.delivered.brands[0].name}</div><div class="sub">${fmt(D.delivered.brands[0].qty)} units</div></div>
@@ -649,8 +651,8 @@ renders.deliveries=function(){
     <div class="card"><h3>Deliveries by Category</h3><canvas id="dl-cats"></canvas></div>
   </div>
   <div class="g2">
-    <div class="card"><h3>Top Delivery Destinations / Customers</h3><div class="scroll" id="dl-cust-tbl" style="max-height:500px"></div></div>
-    <div class="card"><h3>All Delivery Brands</h3><div class="scroll" id="dl-brand-tbl" style="max-height:500px"></div></div>
+    <div class="card"><h3>Top Delivery Destinations / Customers</h3><div class="scroll" id="dl-cust-tbl" style="max-height: 500px"></div></div>
+    <div class="card"><h3>All Delivery Brands</h3><div class="scroll" id="dl-brand-tbl" style="max-height: 500px"></div></div>
   </div>`;
 
   const db=D.delivered.brands.slice(0,18);
@@ -666,16 +668,16 @@ renders.deliveries=function(){
 renders.catalog=function(){
   const el=document.getElementById('sec-catalog');
   el.innerHTML=`
-  <div class="sec-title"><div class="dot" style="background:#a78bfa"></div>Visual Product Catalog (Top 150 by Qty)</div>
+  <div class="sec-title"><div class="dot" style="background: #a78bfa"></div>Visual Product Catalog (Top 150 by Qty)</div>
   <input type="text" class="search" id="cat-search" placeholder="Search products by name, brand, code, or category...">
-  <div style="margin-bottom:12px;display:flex;gap:6px;flex-wrap:wrap" id="cat-filters"></div>
+  <div style="margin-bottom: 12px;display: flex;gap: 6px;flex-wrap: wrap" id="cat-filters"></div>
   <div class="catalog-grid" id="cat-grid"></div>`;
 
   // Category filter chips
   const allCats=[...new Set(D.catalog.map(p=>p.cat))].sort();
   let activeFilter='';
   const filterEl=document.getElementById('cat-filters');
-  filterEl.innerHTML='<button class="expand-btn" style="background:rgba(124,58,237,0.15);border-color:rgba(124,58,237,0.3);color:#a78bfa" onclick="this.parentElement.dataset.filter=\'\';renderCat()">All</button>'+allCats.map(c=>`<button class="expand-btn" onclick="this.parentElement.dataset.filter='${c}';renderCat()">${c}</button>`).join('');
+  filterEl.innerHTML='<button class="expand-btn" style="background: rgba(124,58,237,0.15);border-color: rgba(124,58,237,0.3);color: #a78bfa" onclick="this.parentElement.dataset.filter=\'\';renderCat()">All</button>'+allCats.map(c=>`<button class="expand-btn" onclick="this.parentElement.dataset.filter='${c}';renderCat()">${c}</button>`).join('');
 
   window.renderCat=function(searchVal){
     const catFilter=filterEl.dataset.filter||'';
@@ -691,8 +693,8 @@ renders.catalog=function(){
         <div class="brand">${p.brand}</div>
         <div class="pname">${p.name}</div>
         <div class="pcode">${p.code}</div>
-        <div style="display:flex;justify-content:space-between;align-items:baseline">
-          <div class="pqty ${cls}">${fmt(p.qty)}<span style="font-size:11px;color:#4b5563"> units</span></div>
+        <div style="display: flex;justify-content: space-between;align-items: baseline">
+          <div class="pqty ${cls}">${fmt(p.qty)}<span style="font-size: 11px;color: #c1c9dc"> units</span></div>
           ${stockBadge}
         </div>
         <div class="pcat">${p.cat}${p.intl?' &bull; '+p.intl.substring(0,30):''}</div>
