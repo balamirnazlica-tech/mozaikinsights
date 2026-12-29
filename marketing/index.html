@@ -726,11 +726,11 @@ function renderPartial(){
   box.hidden=false;
   $('#mkPartialHead').textContent=monShort(PMONTH)+' so far · 1–'+PDAYS+' '+tr_;
   $('#mkPartialSub').textContent=PDAYS+' of '+dim+' days — month still running, so nothing below is compared against it.';
-  const it=(k,n)=>'<div class="pi"><span class="k">'+k+'</span><span class="n">'+n+'</span></div>';
+  const it=(k,n,t)=>'<div class="pi"'+(t?' title="'+t+'"':'')+'><span class="k">'+k+'</span><span class="n">'+n+'</span></div>';
   $('#mkPartialRow').innerHTML=
     (a?it('Sessions',compact(a.sessions)):'')+
-    (a?it('Online orders',num(a.transactions)):'')+
-    (a?it('Online revenue',TLk(a.revenue)):'')+
+    (a?it('Online orders · GA4',num(a.transactions),'GA4 purchase events on mozaikdesign.com, Türkiye-only. Not Metorik: GA4 undercounts the store, so this sits below the Metorik order count used in the chart below.'):'')+
+    (a?it('Online revenue · GA4',TLk(a.revenue),'GA4 purchase revenue, Türkiye-only — not Metorik. GA4 undercounts (ad blockers, consent, cross-device), so this sits below the Metorik revenue in the Revenue vs ad spend chart below.'):'')+
     (sp?it('Ad spend'+((DATA.meta.partial_spend&&DATA.meta.partial_spend.month===PMONTH&&DATA.meta.partial_spend.from)?' · '+(+DATA.meta.partial_spend.from.slice(8))+'–'+PDAYS:''),TLk(sp)):'')+
     (o?it('Catalogue visits',compact(o.sessions)):'');
 }
