@@ -1,0 +1,1159 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme: dark;box-sizing: border-box;padding-top: env(safe-area-inset-top,0px);padding-bottom: env(safe-area-inset-bottom,0px)}html{scroll-padding-top: env(safe-area-inset-top,0px)}body{margin: 0;padding: 0;font: 14px -apple-system,BlinkMacSystemFont,sans-serif;background: #243355;color: #e8ecf5}img{max-width: 100%}[hidden]:not([hidden=until-found i]){display: none!important}</style><title>Sinal Product Plumbing</title><link rel="stylesheet" href="/assets/theme.css?v=1">
+<script src="/assets/auth.js"></script>
+</head><body>
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/product/">Product</a></div>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one blueprint sheet. Tracer chips → full-width P&ID drawing → trace log + spec sheet → reference tables. Single deliberate blueprint look. */
+:root{
+  color-scheme: dark;
+  --bp: #0f3b6b; --bp-deep: #0a2c52; --node: #6384a6; --node-hi: #5a84b2;
+  --grid: rgba(24,34,58,.055); --grid2: rgba(35,51,82,.11);
+  --ink: #9aa6c2; --ink-dim: #a9c6e8; --ink-faint: #7399c4; --pipe: #0b1220;
+  --ai: #7fe0ff; --gate: #ffd27a; --leak: #ff9e8c; --ok: #9fe6b4; --heart: #ff7f93; --brain: #c7b3ff;
+  --f-display: 'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-mono: 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --f-body: 'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing: border-box}
+html,body{background: var(--bp);color: var(--ink)}
+body{
+  font-family: var(--f-body);font-size: 15px;line-height: 1.55;
+  background-color: var(--bp);
+  background-image: linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size: 100px 100px,100px 100px,20px 20px,20px 20px;
+}
+.wrap{max-width: 1500px;margin: 0 auto;padding-inline: 16px;padding-block: 28px 60px;display: grid;grid-template-columns: minmax(0,1fr);gap: 28px}
+a{color: var(--ai)}
+h1,h2,h3{font-family: var(--f-display);font-weight: 600;letter-spacing: .02em;text-wrap: balance;margin: 0}
+h1{font-size: clamp(34px,5vw,56px);line-height: 1;text-transform: uppercase}
+h2{font-size: 26px;text-transform: uppercase;letter-spacing: .05em}
+h3{font-size: 19px}
+.eyebrow{font-family: var(--f-mono);font-size: 12px;letter-spacing: .14em;text-transform: uppercase;color: var(--ink-faint)}
+.lede{max-width: 68ch;color: var(--ink-dim);margin: 0}
+.head{display: grid;gap: 12px;border-bottom: 1px solid var(--grid2);padding-bottom: 20px}
+.meta{display: flex;flex-wrap: wrap;gap: 8px 20px;font-family: var(--f-mono);font-size: 12px;color: var(--ink-faint)}
+.meta b{color: var(--ink-dim);font-weight: 500}
+
+.traces{display: flex;flex-wrap: wrap;gap: 8px;align-items: center}
+.traces .eyebrow{margin-right: 6px}
+.chip{font-family: var(--f-mono);font-size: 12.5px;color: var(--ink);background: var(--bp-deep);border: 1px solid var(--ink-faint);
+  padding: 7px 12px;border-radius: 2px;cursor: pointer;letter-spacing: .02em}
+.chip:hover{border-color: var(--ink)}
+.chip[aria-pressed="true"]{background: var(--ai);color: var(--bp-deep);border-color: var(--ai)}
+.chip:focus-visible,.node:focus-visible{outline: 2px solid var(--gate);outline-offset: 2px}
+
+.sheet{border: 1.5px solid var(--ink-dim);background: rgba(10,44,82,.45);padding: 6px;position: relative}
+.sheet::before{content: "";position: absolute;inset: 3px;border: 1px solid var(--grid2);pointer-events: none}
+.scroll{overflow-x: auto;-webkit-overflow-scrolling: touch}
+svg#plan{display: block;width: 100%;min-width: 1100px;height: auto}
+.hint{font-family: var(--f-mono);font-size: 11.5px;color: var(--ink-faint);margin: 6px 4px 0}
+
+/* SVG classes */
+.casing{fill: none;stroke: var(--bp);stroke-width: 10;stroke-linecap: square;stroke-linejoin: miter}
+.pipe{fill: none;stroke: var(--pipe);stroke-width: 5.5;stroke-linejoin: miter}
+.pipe.ai{stroke: var(--ai)}
+.bore{fill: none;stroke: var(--bp);stroke-width: 2;stroke-linejoin: miter}
+.sig{fill: none;stroke: var(--ink-dim);stroke-width: 1.3;stroke-dasharray: 6 4}
+.sig.ai{stroke: var(--ai)}
+.flow{fill: none;stroke: var(--gate);stroke-width: 2.4;stroke-dasharray: 9 9;opacity: 0}
+.pg.hot .flow{opacity: 1;animation: run 0.9s linear infinite}
+@keyframes run{to{stroke-dashoffset: -18}}
+.dim .pg:not(.hot){opacity: .28}
+.dim .node:not(.hot){opacity: .42}
+.dim .plabel:not(.hot){opacity: .3}
+.pg,.node,.plabel{transition: opacity .25s}
+.node{cursor: pointer}
+.node .body{fill: var(--node);stroke: var(--pipe);stroke-width: 1.4}
+.node.ext .body{fill: var(--bp-deep);stroke-dasharray: 5 3}
+.node.tank .body{fill: var(--node)}
+.node:hover .body,.node.sel .body{fill: var(--node-hi)}
+.node.sel .body{stroke: var(--gate);stroke-width: 2.2}
+.node.hot .body{stroke: var(--gate)}
+.node.pump .body{fill: var(--bp-deep);stroke: var(--ai);stroke-width: 2}
+.node.pump .mark{fill: none;stroke: var(--ai);stroke-width: 1.6}
+.node.valve .body{fill: var(--bp-deep);stroke: var(--gate);stroke-width: 1.8}
+.node.valve.sel .body,.node.pump.sel .body{fill: var(--node-hi)}
+.tick{stroke: var(--ink-dim);stroke-width: 1}
+.t-tag{font-family: var(--f-mono);font-size: 9.5px;fill: var(--ink-faint);letter-spacing: .08em}
+.t-name{font-family: var(--f-display);font-size: 16px;font-weight: 600;fill: var(--ink);letter-spacing: .02em}
+.t-sub{font-family: var(--f-mono);font-size: 9.5px;fill: var(--ink-dim)}
+.t-vl{font-family: var(--f-mono);font-size: 10px;fill: var(--ink)}
+.t-pump{fill: var(--ai)} .t-valve{fill: var(--gate)}
+.organ{cursor: pointer}
+.organ .ring{fill: var(--bp-deep);stroke-width: 1.6}
+.organ.heart .ring{stroke: var(--heart)} .organ.brain .ring{stroke: var(--brain)}
+.organ.heart .ico{fill: rgba(255,127,147,.18);stroke: var(--heart);stroke-width: 1.6;stroke-linejoin: round}
+.organ.brain .ico{fill: rgba(199,179,255,.14);stroke: var(--brain);stroke-width: 1.4;stroke-linejoin: round;stroke-linecap: round}
+.organ.brain .fold{fill: none;stroke: var(--brain);stroke-width: 1.1;stroke-linecap: round}
+.organ .on{font-family: var(--f-display);font-size: 15px;font-weight: 700;letter-spacing: .14em}
+.organ.heart .on{fill: var(--heart)} .organ.brain .on{fill: var(--brain)}
+.organ .os{font-family: var(--f-mono);font-size: 9.5px;fill: var(--ink-dim)}
+.organ.sel .ring{stroke-width: 2.6}
+.leader{fill: none;stroke-width: 1.2;stroke-dasharray: 3 3}
+.beat{transform-box: fill-box;transform-origin: center;animation: beat 1.3s ease-in-out infinite}
+@keyframes beat{0%,100%{transform: scale(1)}12%{transform: scale(1.14)}24%{transform: scale(.98)}36%{transform: scale(1.08)}}
+.think{animation: think 3.2s ease-in-out infinite}
+@keyframes think{0%,100%{opacity: .75}50%{opacity: 1}}
+.dim .organ{opacity: .45} .dim .organ.hot{opacity: 1}
+.organs{display: grid;grid-template-columns: repeat(auto-fit,minmax(320px,1fr));gap: 16px}
+.organcard{border: 1px solid var(--ink-faint);background: rgba(10,44,82,.6);padding: 18px 20px;display: grid;gap: 10px;align-content: start}
+.organcard.h{border-top: 3px solid var(--heart)} .organcard.b{border-top: 3px solid var(--brain)}
+.organcard h3{font-size: 24px;display: flex;gap: 10px;align-items: center}
+.organcard.h h3{color: var(--heart)} .organcard.b h3{color: var(--brain)}
+.organcard p{margin: 0;color: var(--ink-dim)}
+.organcard ul{margin: 0;padding-left: 18px;color: var(--ink-dim)}
+.organcard b{color: var(--ink);font-weight: 600}
+.organcard .verdict{color: var(--ink)}
+.plabel{font-family: var(--f-mono);font-size: 10.5px;fill: var(--ink-dim);paint-order: stroke;stroke: var(--bp);stroke-width: 4px;stroke-linejoin: round}
+.zone{font-family: var(--f-mono);font-size: 11px;letter-spacing: .16em;fill: var(--ink-faint)}
+.frame{fill: none;stroke: var(--ink-faint);stroke-width: 1;stroke-dasharray: 2 4}
+.bub rect{fill: var(--bp-deep);stroke-width: 1.4}
+.bub.n rect{stroke: var(--ink-dim)} .bub.w rect{stroke: var(--gate)} .bub.r rect{stroke: var(--leak)} .bub.g rect{stroke: var(--ok)}
+.bub .k{font-family: var(--f-mono);font-size: 8.5px;letter-spacing: .08em;fill: var(--ink-faint)}
+.bub .v{font-family: var(--f-mono);font-size: 11px;font-weight: 500;fill: var(--ink)}
+.bub.r .v{fill: var(--leak)} .bub.w .v{fill: var(--gate)} .bub.g .v{fill: var(--ok)}
+.tb rect{fill: var(--bp-deep);stroke: var(--ink-dim);stroke-width: 1.2}
+.tb line{stroke: var(--ink-faint);stroke-width: 1}
+.tb .big{font-family: var(--f-display);font-size: 22px;font-weight: 700;fill: var(--ink);letter-spacing: .06em}
+.tb .k{font-family: var(--f-mono);font-size: 8.5px;fill: var(--ink-faint);letter-spacing: .1em}
+.tb .v{font-family: var(--f-mono);font-size: 11px;fill: var(--ink)}
+.lg text{font-family: var(--f-mono);font-size: 10px;fill: var(--ink-dim)}
+
+/* Panels */
+.duo{display: grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap: 20px}
+@media (max-width:860px){.duo{grid-template-columns: minmax(0,1fr)}}
+.panel{border: 1px solid var(--ink-faint);background: rgba(10,44,82,.6);padding: 18px 20px;display: grid;gap: 12px;align-content: start;min-width: 0}
+.panel h3{display: flex;gap: 10px;align-items: baseline;flex-wrap: wrap}
+.tagpill{font-family: var(--f-mono);font-size: 11px;padding: 2px 7px;border: 1px solid currentColor;border-radius: 2px;letter-spacing: .06em}
+.k-ai{color: var(--ai)} .k-gate{color: var(--gate)} .k-leak{color: var(--leak)} .k-ok{color: var(--ok)} .k-dim{color: var(--ink-dim)}
+ol.steps{margin: 0;padding: 0;list-style: none;counter-reset: s;display: grid;gap: 8px}
+ol.steps li{counter-increment: s;display: grid;grid-template-columns: 30px minmax(0,1fr);gap: 8px;color: var(--ink-dim)}
+ol.steps li::before{content: counter(s,decimal-leading-zero);font-family: var(--f-mono);font-size: 12px;color: var(--gate);padding-top: 2px}
+ol.steps b{color: var(--ink);font-weight: 600}
+dl.spec{margin: 0;display: grid;grid-template-columns: 110px minmax(0,1fr);gap: 8px 14px}
+dl.spec dt{font-family: var(--f-mono);font-size: 11px;letter-spacing: .1em;text-transform: uppercase;color: var(--ink-faint);padding-top: 3px}
+dl.spec dd{margin: 0;color: var(--ink-dim)}
+dl.spec dd b{color: var(--ink);font-weight: 600}
+@media (max-width:520px){dl.spec{grid-template-columns: minmax(0,1fr)} dl.spec dt{padding-top: 6px}}
+.btnlist{display: grid;gap: 6px;margin: 0;padding: 0;list-style: none}
+.btnlist li{display: grid;grid-template-columns: auto minmax(0,1fr);gap: 10px;align-items: baseline}
+.kbd{font-family: var(--f-mono);font-size: 11.5px;color: var(--bp-deep);background: var(--pipe);padding: 1px 7px;border-radius: 2px;white-space: nowrap}
+
+section.block{display: grid;gap: 14px}
+.tablewrap{overflow-x: auto;border: 1px solid var(--ink-faint)}
+table{border-collapse: collapse;width: 100%;min-width: 760px;font-size: 14px}
+th,td{text-align: left;vertical-align: top;padding: 10px 12px;border-bottom: 1px solid var(--grid2)}
+th{font-family: var(--f-mono);font-size: 11px;letter-spacing: .12em;text-transform: uppercase;color: var(--ink-faint);font-weight: 500;background: var(--bp-deep)}
+td{color: var(--ink-dim)} td:first-child{white-space: nowrap}
+td .where{display: block;font-family: var(--f-mono);font-size: 11px;color: var(--ink-faint);margin-top: 2px}
+
+.gauges{display: grid;grid-template-columns: repeat(auto-fill,minmax(230px,1fr));gap: 12px}
+.gauge{border: 1px solid var(--ink-faint);background: rgba(10,44,82,.6);padding: 14px 16px;display: grid;gap: 4px}
+.gauge .n{font-family: var(--f-display);font-size: 34px;font-weight: 600;line-height: 1;font-variant-numeric: tabular-nums}
+.gauge .l{font-family: var(--f-mono);font-size: 11px;letter-spacing: .1em;text-transform: uppercase;color: var(--ink-faint)}
+.gauge p{margin: 0;font-size: 13px;color: var(--ink-dim)}
+.gauge.r{border-color: var(--leak)} .gauge.r .n{color: var(--leak)}
+.gauge.w{border-color: var(--gate)} .gauge.w .n{color: var(--gate)}
+.gauge.g .n{color: var(--ok)}
+
+.leaks{display: grid;grid-template-columns: repeat(auto-fill,minmax(320px,1fr));gap: 14px}
+.leak{border: 1px solid var(--ink-faint);border-left: 4px solid var(--leak);background: rgba(10,44,82,.6);padding: 16px 18px;display: grid;gap: 8px;align-content: start}
+.leak.pos{border-left-color: var(--ok)} .leak.mid{border-left-color: var(--gate)}
+.leak h3{font-size: 20px}
+.leak p{margin: 0;color: var(--ink-dim);font-size: 14px}
+.leak .fix{color: var(--ink)} .leak .fix::before{content: "FIX  ";font-family: var(--f-mono);font-size: 11px;color: var(--gate);letter-spacing: .1em}
+.leak .ev{font-family: var(--f-mono);font-size: 11.5px;color: var(--ink-faint)}
+
+.control{display: grid;grid-template-columns: repeat(auto-fill,minmax(250px,1fr));gap: 14px}
+.control div{border-top: 2px solid var(--gate);padding-top: 8px}
+.control h3{font-size: 17px;text-transform: uppercase;letter-spacing: .06em;color: var(--gate)}
+.control ul{margin: 6px 0 0;padding-left: 18px;color: var(--ink-dim);font-size: 13.5px}
+footer{font-family: var(--f-mono);font-size: 11.5px;color: var(--ink-faint);border-top: 1px solid var(--grid2);padding-top: 14px}
+[hidden]{display: none!important}
+/* ---------- Tabs + "Where it's stuck" status overlay (Rev B, 15 Oct 2026) ---------- */
+:root{--red: #ff4d5e;--red-soft: rgba(255,77,94,.14)}
+.tabs{display: flex;flex-wrap: wrap;gap: 4px;border-bottom: 1.5px solid var(--ink-dim)}
+.tab{font-family: var(--f-display);font-size: 19px;font-weight: 600;letter-spacing: .06em;text-transform: uppercase;color: var(--ink-dim);
+  background: transparent;border: 1.5px solid transparent;border-bottom: 0;margin-bottom: -1.5px;padding: 9px 18px 8px;cursor: pointer;display: flex;gap: 10px;align-items: center}
+.tab .n{font-family: var(--f-mono);font-size: 11px;font-weight: 400;color: var(--ink-faint);letter-spacing: .1em}
+.tab:hover{color: var(--ink)}
+.tab[aria-selected="true"]{color: var(--ink);background: var(--bp-deep);border-color: var(--ink-dim)}
+.tab:focus-visible{outline: 2px solid var(--gate);outline-offset: 2px}
+.tab .dot{width: 9px;height: 9px;border-radius: 50%;background: var(--red);box-shadow: 0 0 10px var(--red);animation: blink 1.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity: .35}50%{opacity: 1}}
+
+.halo,.nhalo{fill: none;stroke: var(--red);opacity: 0;pointer-events: none}
+svg.status .pg[data-st="stuck"] .halo,svg.status .nhalo[data-st="stuck"]{animation: glow 1.5s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity: .2}50%{opacity: 1}}
+svg.status .pg[data-st="stuck"] .pipe{stroke: var(--red)}
+svg.status .pg[data-st="stuck"] .sig{stroke: var(--red)}
+svg.status .pg[data-st="ok"] .flow{opacity: 1;stroke: var(--ok);animation: run .9s linear infinite}
+svg.status .pg[data-st="weak"] .flow{opacity: 1;stroke: var(--gate);stroke-dasharray: 3 15;animation: run 2.8s linear infinite}
+svg.status .pg[data-st="weak"] .sig,svg.status .pg[data-st="ok"] .sig{opacity: .8}
+svg.status .pg[data-st="na"]{opacity: .3}
+svg.status .node[data-st="stuck"] .body{stroke: var(--red);stroke-width: 2.4}
+svg.status .node[data-st="weak"] .body{stroke: var(--gate);stroke-width: 2}
+svg.status .node[data-st="ok"] .body{stroke: var(--ok)}
+svg.status .node[data-st="na"]{opacity: .4}
+svg.status .bub.p8,svg:not(.status) .bub.p15,svg:not(.status) .stopm{display: none}
+svg.status .bub.p15.r rect{animation: glow 1.5s ease-in-out infinite;fill: var(--bp-deep)}
+.bub.p15.r rect{stroke: var(--red)} .bub.p15.r .v{fill: var(--red)}
+.stopm circle{fill: none;stroke: var(--red);stroke-width: 2;transform-box: fill-box;transform-origin: center;animation: ring 1.7s ease-out infinite}
+.stopm circle.core{fill: var(--red);stroke: none;animation: glow 1.5s ease-in-out infinite}
+@keyframes ring{0%{transform: scale(.5);opacity: 1}100%{transform: scale(2.4);opacity: 0}}
+.stopm text{font-family: var(--f-mono);font-size: 10px;font-weight: 500;letter-spacing: .1em;fill: var(--red);paint-order: stroke;stroke: var(--bp);stroke-width: 4px}
+svg.status.focusing .pg:not(.foc){opacity: .15}
+svg.status.focusing .node:not(.foc){opacity: .28}
+svg.status.focusing .nhalo:not(.foc),svg.status.focusing .stopm:not(.foc){opacity: 0}
+svg.status.focusing .bub.p15:not(.foc),svg.status.focusing .plabel:not(.foc){opacity: .25}
+svg.status.focusing .node.foc .body{stroke-width: 3}
+
+.stuckview{display: grid;gap: 28px}
+.tally{display: grid;grid-template-columns: repeat(3,minmax(0,1fr));gap: 12px}
+@media (max-width:620px){.tally{grid-template-columns: minmax(0,1fr)}}
+.tile{border: 1px solid var(--ink-faint);background: rgba(10,44,82,.6);padding: 14px 16px;display: grid;gap: 4px}
+.tile .n{font-family: var(--f-display);font-size: 40px;font-weight: 600;line-height: 1;font-variant-numeric: tabular-nums}
+.tile .l{font-family: var(--f-mono);font-size: 11px;letter-spacing: .12em;text-transform: uppercase;color: var(--ink-faint)}
+.tile p{margin: 0;font-size: 13px;color: var(--ink-dim)}
+.tile.ok .n{color: var(--ok)} .tile.weak .n{color: var(--gate)}
+.tile.stuck{border-color: var(--red);box-shadow: 0 0 0 1px var(--red-soft),0 0 22px var(--red-soft)} .tile.stuck .n{color: var(--red)}
+.st-legend{display: flex;flex-wrap: wrap;gap: 8px 18px;font-family: var(--f-mono);font-size: 11.5px;color: var(--ink-dim)}
+.st-legend span{display: inline-flex;gap: 8px;align-items: center}
+.st-legend i{display: inline-block;width: 26px;height: 5px;border-radius: 1px}
+.st-legend .lk-ok i{background: var(--ok)} .st-legend .lk-weak i{background: var(--gate)}
+.st-legend .lk-stuck i{background: var(--red);box-shadow: 0 0 8px var(--red)} .st-legend .lk-na i{background: var(--ink-faint);opacity: .5}
+.pill{font-family: var(--f-mono);font-size: 10.5px;letter-spacing: .1em;text-transform: uppercase;padding: 2px 7px;border: 1px solid currentColor;border-radius: 2px;white-space: nowrap}
+.pill.ok{color: var(--ok)} .pill.weak{color: var(--gate)} .pill.stuck{color: var(--red)} .pill.na{color: var(--ink-faint)}
+.cards{display: grid;grid-template-columns: repeat(auto-fill,minmax(300px,1fr));gap: 14px}
+.sc{border: 1px solid var(--ink-faint);border-left: 4px solid var(--gate);background: rgba(10,44,82,.6);padding: 14px 16px;display: grid;gap: 7px;align-content: start;cursor: pointer;min-width: 0;text-align: left}
+.sc.stuck{border-left-color: var(--red);animation: cardglow 2.2s ease-in-out infinite}
+@keyframes cardglow{0%,100%{box-shadow: 0 0 0 0 transparent}50%{box-shadow: 0 0 18px 0 var(--red-soft),inset 0 0 0 1px var(--red-soft)}}
+.sc:hover,.sc.on{background: rgba(26,85,148,.55)}
+.sc.on{outline: 2px solid var(--gate);outline-offset: -1px}
+.sc:focus-visible{outline: 2px solid var(--gate);outline-offset: 2px}
+.sc h3{font-size: 19px;display: flex;gap: 8px;align-items: baseline;justify-content: space-between;flex-wrap: wrap}
+.sc p{margin: 0;font-size: 13.5px;color: var(--ink-dim)}
+.sc .ev{color: var(--ink)}
+.sc .blk{font-family: var(--f-mono);font-size: 11.5px;color: var(--ink-faint)}
+.sc .fx::before{content: "FIX  ";font-family: var(--f-mono);font-size: 11px;color: var(--gate);letter-spacing: .1em}
+.sc .where{font-family: var(--f-mono);font-size: 10.5px;color: var(--ink-faint);letter-spacing: .08em}
+.flowing{display: flex;flex-wrap: wrap;gap: 8px}
+.flowing button{font-family: var(--f-mono);font-size: 12px;color: var(--ink);background: var(--bp-deep);border: 1px solid var(--ok);border-radius: 2px;padding: 6px 10px;cursor: pointer}
+.flowing button:hover,.flowing button.on{background: rgba(159,230,180,.14)}
+.flowing button:focus-visible{outline: 2px solid var(--gate);outline-offset: 2px}
+.rootv{border: 1.5px solid var(--red);background: var(--red-soft);padding: 16px 18px;display: grid;gap: 8px}
+.rootv h3{color: var(--red);font-size: 21px}
+.rootv p{margin: 0;color: var(--ink-dim)} .rootv b{color: var(--ink);font-weight: 600}
+td .pill{display: inline-block}
+.sc .was{font-family: var(--f-mono);font-size: 10.5px;letter-spacing: .08em;color: var(--ink-faint)}
+.sc .was b{font-weight: 500} .sc .was .up{color: var(--ok)} .sc .was .dn{color: var(--red)} .sc .was .nw{color: var(--ai)}
+.deltas{display: grid;grid-template-columns: repeat(auto-fill,minmax(200px,1fr));gap: 12px}
+.delta{border: 1px solid var(--ink-faint);background: rgba(10,44,82,.6);padding: 12px 14px;display: grid;gap: 4px}
+.delta .l{font-family: var(--f-mono);font-size: 11px;letter-spacing: .1em;text-transform: uppercase;color: var(--ink-faint)}
+.delta .v{font-family: var(--f-display);font-size: 28px;font-weight: 600;line-height: 1;font-variant-numeric: tabular-nums}
+.delta .v s{font-size: 18px;color: var(--ink-faint);text-decoration: none;margin-right: 6px}
+.delta p{margin: 0;font-size: 12.5px;color: var(--ink-dim)}
+.delta.g .v{color: var(--ok)} .delta.r{border-color: var(--red)} .delta.r .v{color: var(--red)} .delta.w .v{color: var(--gate)}
+.focusnote{border-left: 3px solid var(--ai);padding: 4px 0 4px 14px;color: var(--ink-dim);margin: 0;max-width: 90ch}
+.focusnote b{color: var(--ink);font-weight: 600}
+@media (prefers-reduced-motion:reduce){
+  .tab .dot,.sc.stuck,.stopm circle,.stopm circle.core,svg.status .bub.p15.r rect,svg.status .pg .flow{animation: none!important}
+  svg.status .pg[data-st="stuck"] .halo,svg.status .nhalo[data-st="stuck"]{animation: none;opacity: .75}
+}
+@media (prefers-reduced-motion:reduce){.beat,.think{animation: none}.pg.hot .flow{animation: none;stroke-dasharray: none}*{transition: none!important}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Drawing SN-001 · Rev J · Mozaik workspace</div>
+    <h1>Sinal.ai product plumbing</h1>
+    <p class="lede">Every record in Sinal enters through one of seven inlets, gets pushed along by one of Maya's AI pumps or held at a human valve, and drains into an order, a supplier PO, or a report. Click any component for its spec sheet. Pick a trace to watch one job move through the pipes. The model follows Sinal releases up to 9 Nov 2026; the release log below lists what changed.</p>
+    <div class="meta"><span><b>Surveyed</b> Thu 8 Oct 2026 from the live app, Org Admin and the help center (92 guides)</span><span><b>Mode</b> read-only. Nothing was created, sent or changed</span><span><b>Locations</b> Ortaköy · Ankara · DesignShop · Outlet</span><span><b>Rev J overlay</b> live read-only re-check of the workspace, Sun 27 Dec 2026 (Rev I was 17 Dec, Rev H 7 Dec, Rev G 28 Nov, Rev F 25 Nov, Rev D 11 Nov, Rev C 8 Nov, Rev B 15 Oct)</span><span><b>Rev E model</b> drawing, spec sheets and traces updated for Sinal releases 13 Oct to 9 Nov 2026</span></div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Drawing views">
+    <button class="tab" role="tab" id="tab-plumb" data-mode="plumb" aria-selected="false"><span class="n">SN-001 · E</span>Plumbing</button>
+    <button class="tab" role="tab" id="tab-stuck" data-mode="stuck" aria-selected="false"><span class="dot" aria-hidden="true"></span><span class="n">SN-001 · J</span>Where it's stuck</button>
+  </div>
+
+  <nav class="traces" data-view="plumb" aria-label="Flow traces">
+    <span class="eyebrow">Trace a job</span>
+    <button class="chip" data-trace="heart" id="t-heart">♥ Heartbeat</button>
+    <button class="chip" data-trace="brain" id="t-brain">Brain wiring</button>
+    <button class="chip" data-trace="walkin" id="t-walkin">Walk-in → delivered sofa</button>
+    <button class="chip" data-trace="whatsapp" id="t-whatsapp">WhatsApp message → quote</button>
+    <button class="chip" data-trace="hotel" id="t-hotel">Hotel FF&amp;E with Complex Project</button>
+    <button class="chip" data-trace="leadimp" id="t-leadimp">Lead import → deal</button>
+    <button class="chip" data-trace="nurture" id="t-nurture">Newsletter / sequence loop</button>
+    <button class="chip" data-trace="restock" id="t-restock">Restock cycle</button>
+    <button class="chip" data-trace="none" id="t-none">Show all pipes</button>
+  </nav>
+
+  <figure class="sheet" style="margin: 0">
+    <div class="scroll"><svg id="plan" viewBox="0 0 1700 1030" role="img" aria-label="Piping diagram of Sinal.ai: seven inlets on the left feed Store Log, the Inbound queue and Leads; an AI triage pump and human valves route them onto the commercial main line Account, Deal, Quote, Order; orders drain into supplier purchase orders and inventory on the right; an outreach loop runs along the top and the AI pump house and reporting instruments along the bottom."></svg></div>
+    <figcaption class="hint"><span data-view="plumb">Solid double-line = records moving · cyan = AI-pumped · dashed = signal/telemetry (no record moves) · amber bow-tie = human gate or rule · bubbles = live readings from the Mozaik workspace. Scroll sideways on small screens.</span><span data-view="stuck" hidden>Green dashes = flowing · slow amber dashes = weak pressure · glowing red = stuck or dry · faded = no data. Bubbles are 27 Dec readings. Click any component or card for its status. Scroll sideways on small screens.</span></figcaption>
+  </figure>
+
+  <section class="stuckview" id="stuckView" data-view="stuck" hidden>
+    <div class="st-legend" aria-label="Status key"><span class="lk-ok"><i></i>Flowing</span><span class="lk-weak"><i></i>Weak pressure</span><span class="lk-stuck"><i></i>Stuck / dry</span><span class="lk-na"><i></i>No data</span></div>
+    <div class="tally" id="tally"></div>
+    <p class="focusnote"><b>Read this against the 6 Nov direction:</b> V0 and onboarding only (data hygiene, plus CRM usage compliance at deal level and store level) until the team shows 80% compliance and minimum usage. Red behind the Order is parked by choice; red at intake is the work.</p>
+    <section class="block">
+      <div class="eyebrow">17 Dec → 27 Dec · ten days</div>
+      <h2>What moved</h2>
+      <div class="deltas" id="deltas"></div>
+    </section>
+    <div class="duo">
+      <section class="panel" id="stPanel" aria-live="polite"></section>
+      <section class="rootv">
+        <div class="eyebrow">Root valve · 27 Dec</div>
+        <h3>Logo is flowing again; the holidays cost the V0 gains</h3>
+        <p>The first back-half movement since September: a <b>Logo sync ran on 20 Dec</b> and brought in <b>706 orders dated August to 14 December</b>, 286 of them linked to a Sinal quote. It was one run (none since) and carried no stock or catalog. Inside Sinal the Convert switch still reads Off and O-0064 is the only CRM order.</p>
+        <p>Q4 won revenue is <b>€11.10M, 90% of a target raised a third time to €12.38M</b>, with four days left: €1.28M to go. The pipeline now also holds <b>958 historical closed deals</b> (2014 to Aug 2026) added 14–26 Dec, so all-time won counts are no longer comparable; since 1 Sep it is about 602 won to 300 lost.</p>
+        <p>Over the holidays the V0 gains slipped: <b>Store Log outcomes 80% → 79%</b> (57% over Christmas), <b>open deals with no next step 119 → 156</b>, past close 48 → 69, and <b>unassigned inbound 256 → 371</b>, with a new online@ mailbox connected unrouted. Still dry: stock, catalog, POs. The two newsletters wait on the org sender, <b>planned for 2027</b>.</p>
+      </section>
+    </div>
+    <section class="block">
+      <div class="eyebrow">Red on the drawing</div>
+      <h2>Where it's stuck</h2>
+      <div class="cards" id="cardsStuck"></div>
+    </section>
+    <section class="block">
+      <div class="eyebrow">Amber on the drawing</div>
+      <h2>Weak pressure</h2>
+      <div class="cards" id="cardsWeak"></div>
+    </section>
+    <section class="block">
+      <div class="eyebrow">Green on the drawing</div>
+      <h2>Flowing</h2>
+      <div class="flowing" id="flowing"></div>
+    </section>
+    <section class="block">
+      <div class="eyebrow">8 Oct survey vs 27 Dec re-check</div>
+      <h2>Leak scorecard</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>#</th><th>Leak (8 Oct)</th><th>27 Dec</th><th>Evidence</th><th>Next action</th></tr></thead>
+        <tbody id="leakTable"></tbody>
+      </table></div>
+    </section>
+  </section>
+
+  <div class="duo" data-view="plumb">
+    <section class="panel" id="tracePanel" aria-live="polite"></section>
+    <section class="panel" id="specPanel" aria-live="polite"></section>
+  </div>
+
+
+  <section class="block" data-view="plumb">
+    <div class="eyebrow">Rev E · Sinal releases 13 Oct to 9 Nov 2026</div>
+    <h2>Release log: what changed in the pipes</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Shipped</th><th>Release</th><th>Where on the drawing</th><th>What it changes in the flow</th></tr></thead>
+      <tbody id="relTable"></tbody>
+    </table></div>
+  </section>
+
+  <section class="block" data-view="plumb">
+    <div class="eyebrow">Anatomy</div>
+    <h2>Where the heart and brain are</h2>
+    <div class="organs">
+      <article class="organcard h">
+        <h3>Heart · the Quote</h3>
+        <p class="verdict">The Quote is the pump. Every commercial path converges on it, and each status change pushes something downstream.</p>
+        <ul>
+          <li><b>All inflow ends here.</b> Store Log visits, leads, deals, Complex Projects and PDF/pCon imports all become a quote. It is the only way a price reaches a customer.</li>
+          <li><b>Each beat moves the body.</b> Sent moves the deal to Proposal; Accepted moves it to Verbal Commit. Since 22 Oct the Order is a separate beat: Fulfillment converts it, and that starts POs, stock and delivery.</li>
+          <li><b>Sinal says so itself:</b> commercial truth on the Quote, pipeline truth on the Deal. The Deal is a gauge reading the pulse, which is why it showed 49 won to 2 lost in October, before accepted quotes stopped auto-winning.</li>
+          <li><b>Check its pulse with:</b> quotes awaiting acceptance, approvals stuck at V-5, and unanswered Client Q&amp;A.</li>
+        </ul>
+      </article>
+      <article class="organcard b">
+        <h3>Brain · Maya</h3>
+        <p class="verdict">Maya is the brain: it senses everything and ranks, classifies and drafts, but it has no hands of its own.</p>
+        <ul>
+          <li><b>Nerve endings at the intake:</b> P-1 triage reads every inbound message; P-2 researches every new company lead.</li>
+          <li><b>Spinal cord:</b> the telemetry bus. Every record event reaches Maya and the reports.</li>
+          <li><b>Output:</b> Today's focus, drafts, suggested tasks and StringBoard answers. All of it lands on the human approval surface (Activities, was My Tasks).</li>
+          <li><b>By design, reps are the hands.</b> AI never sends or acts beyond your permissions, so the brain is only as useful as the people who act on it. That puts the risk in adoption, not in cost ($6.90 this month).</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" data-view="plumb">
+    <div class="eyebrow">Cause → effect</div>
+    <h2>Press a button: where it flows</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Button</th><th>What happens immediately</th><th>Downstream ripple</th></tr></thead>
+      <tbody id="btnTable"></tbody>
+    </table></div>
+  </section>
+
+  <section class="block" data-view="plumb">
+    <div class="eyebrow">Instrument readings · 8 Oct 2026, morning</div>
+    <h2>Gauges on the live workspace</h2>
+    <div class="gauges" id="gauges"></div>
+  </section>
+
+  <section class="block" data-view="plumb">
+    <div class="eyebrow">Product read · as surveyed 8 Oct. Today's status is on the Where it's stuck tab</div>
+    <h2>Leaks and pressure points</h2>
+    <div class="leaks" id="leaks"></div>
+  </section>
+
+  <section class="block" data-view="plumb">
+    <div class="eyebrow">Org Admin</div>
+    <h2>Control room: the valve settings</h2>
+    <div class="control" id="control"></div>
+  </section>
+
+  <footer>Sources: sinal.ai/help (CRM objects &amp; relationships, Data objects, Quotes, Orders, Back-to-back fulfillment, Inventory, AI inbound inbox, Business communications, Comms ingestion, Leads, StringBoard, Claude MCP, eight onboarding guides), sinal.ai/en/features, and read-only views of Dashboard, Inbound, Store Log, Purchase orders and Org Admin (AI settings, Lead intake, Tracking, Jobs &amp; queues). Gauge values are a point-in-time snapshot. Rev C (8 Nov 2026): read-only re-check of Orders, Quotes, Deals, Store Log, Inbound, Leads, Goals, App usage, AI settings, Tracking, Jobs and Inventory. Rev D (11 Nov 2026): the same read-only re-check, three days on. Rev E (11 Nov 2026): drawing, spec sheets, traces and button table updated from the What's New release history in the Sinal help center (13 Oct to 9 Nov). Rev F (25 Nov 2026): the same read-only re-check two weeks on, plus Org Admin App usage (30 days), Goals, Email sending and Tracking &amp; connectors. Rev G (28 Nov 2026): the same re-check three days on, plus the AI usage-by-service table. Rev H (7 Dec 2026): the same re-check nine days on, plus WhatsApp line status and support tickets. Rev I (17 Dec 2026): the same re-check ten days on. Rev J (27 Dec 2026): the same re-check ten days on, plus the 20 Dec Logo sync and the historical deals. The Plumbing tab keeps the 8 Oct readings as the baseline.</footer>
+</div>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('plan');
+const el=(t,a={},p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
+const txt=(p,x,y,s,cls,anchor='start')=>{const t=el('text',{x,y,class:cls,'text-anchor':anchor},p);t.textContent=s;return t;};
+
+/* ---------- defs ---------- */
+const defs=el('defs');
+[['ar','var(--pipe)'],['arAi','var(--ai)'],['arSig','var(--ink-dim)']].forEach(([id,c])=>{
+  const m=el('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:12,markerHeight:12,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'},defs);
+  el('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m);
+});
+const blurF=el('filter',{id:'blurR',x:'-30%',y:'-30%',width:'160%',height:'160%'},defs);
+el('feGaussianBlur',{stdDeviation:3.5},blurF);
+
+/* ---------- nodes ---------- */
+const N={
+ S1:{t:'tank',x:30,y:247,w:180,h:46,tag:'S-1',name:'Showroom floor',sub:'walk-ins · phone-ups'},
+ S2:{t:'tank',x:30,y:337,w:180,h:46,tag:'S-2',name:'Shared inboxes',sub:'info@ · kurumsal@ · destek@'},
+ S3:{t:'tank',x:30,y:397,w:180,h:46,tag:'S-3',name:'WhatsApp Business',sub:'Cloud API · QR line'},
+ S4:{t:'tank',x:30,y:457,w:180,h:46,tag:'S-4',name:'Website',sub:'forms · chat · book · events'},
+ S6:{t:'tank',x:30,y:547,w:180,h:46,tag:'S-5',name:'Lead imports',sub:'CSV · Sprouts.ai'},
+ S5:{t:'tank',x:30,y:637,w:180,h:46,tag:'S-6',name:'Rep mailboxes',sub:'Gmail · M365 · calendars'},
+ S7:{t:'tank',x:30,y:727,w:180,h:46,tag:'S-7',name:'Document imports',sub:'PDF · pCon · Logo ERP file'},
+ STORELOG:{t:'box',x:310,y:245,w:210,h:50,tag:'T-10',name:'Store Log',sub:'Mine · Unassigned · All'},
+ INBOUND:{t:'box',x:310,y:385,w:210,h:70,tag:'T-20',name:'Inbound queue',sub:'Mine · Attention · Assigned',sub2:'Resolved · Transferred · Archived'},
+ LEADS:{t:'box',x:310,y:545,w:210,h:50,tag:'T-30',name:'Leads',sub:'New → Working → Nurture'},
+ P1:{t:'pump',cx:268,cy:420,tag:'P-1',name:'AI triage',lp:'above'},
+ P2:{t:'pump',cx:360,cy:624,r:17,tag:'P-2',name:'Lead research',lp:'left'},
+ V1:{t:'valve',cx:560,cy:270,tag:'V-1',name:'Claim',lp:'above'},
+ V2:{t:'valve',cx:560,cy:420,tag:'V-2',name:'Routing',lp:'above'},
+ V3:{t:'valve',cx:415,cy:505,tag:'V-3',name:'Assign rules',lp:'br'},
+ V4:{t:'valve',cx:600,cy:570,tag:'V-4',name:'Convert',lp:'below'},
+ ACCT:{t:'box',x:630,y:390,w:150,h:60,tag:'M-1',name:'Account + Contact',sub:'who you sell to'},
+ DEAL:{t:'box',x:830,y:390,w:140,h:60,tag:'M-2',name:'Deal',sub:'stage · value · forecast'},
+ CP:{t:'box',x:830,y:490,w:150,h:46,tag:'M-2a',name:'Complex Project',sub:'optional · full PM',dashed:true},
+ QUOTE:{t:'box',x:1020,y:380,w:170,h:80,tag:'M-3',name:'Quote',sub:'Draft → Sent → Viewed',sub2:'→ Accepted'},
+ V5:{t:'valve',cx:1228,cy:420,tag:'V-5',name:'Discount OK',lp:'above'},
+ ORDER:{t:'box',x:1270,y:390,w:150,h:60,tag:'M-4',name:'Order',sub:'Fulfillment converts'},
+ V6:{t:'valve',cx:1345,cy:505,tag:'V-6',name:'Deposit gate',lp:'right'},
+ PO:{t:'box',x:1270,y:560,w:150,h:60,tag:'F-1',name:'Purchase order',sub:'draft → sent → received'},
+ SUP:{t:'ext',x:1500,y:560,w:170,h:60,tag:'X-2',name:'Suppliers / brands',sub:'outside Sinal'},
+ INV:{t:'box',x:1270,y:700,w:150,h:60,tag:'F-2',name:'Inventory',sub:'on hand · incoming · safety'},
+ SEED:{t:'ext',x:1540,y:395,w:130,h:50,tag:'X-3',name:'OneSeed.eco',sub:'paid → trees'},
+ CUST:{t:'ext',x:1060,y:88,w:230,h:52,tag:'X-1',name:'Customers & prospects',sub:'public links · email · portal'},
+ LISTS:{t:'box',x:310,y:90,w:210,h:56,tag:'O-1',name:'Lists & Subscribers',sub:'lists · audiences · subscribers'},
+ V7:{t:'valve',cx:560,cy:118,tag:'V-7',name:'Consent',lp:'below'},
+ CAMP:{t:'box',x:600,y:90,w:220,h:56,tag:'O-2',name:'Campaigns',sub:'sequences · bulk · newsletters'},
+ SEND:{t:'box',x:860,y:90,w:140,h:56,tag:'O-3',name:'Org sender',sub:'shared mailbox · SMTP'},
+ P3:{t:'pump',cx:360,cy:890,tag:'P-3',name:'Start My Day',lp:'right'},
+ P4:{t:'pump',cx:480,cy:890,tag:'P-4',name:'Maya agent',lp:'right'},
+ P5:{t:'pump',cx:600,cy:890,tag:'P-5',name:'Reply drafts',lp:'right'},
+ P6:{t:'pump',cx:720,cy:890,tag:'P-6',name:'Summaries',lp:'right'},
+ WORK:{t:'box',x:320,y:944,w:560,h:50,tag:'H-1',name:'Human approval surface',sub:'Activities · Today\'s focus · drafts to approve'},
+ INS:{t:'box',x:960,y:845,w:170,h:56,tag:'R-1',name:'Insights',sub:'dashboards · reports · Ask'},
+ MKT:{t:'box',x:1150,y:845,w:170,h:56,tag:'R-2',name:'Marketing Analytics',sub:'MER · ROAS · visitors'},
+ MCP:{t:'box',x:1340,y:845,w:150,h:56,tag:'R-3',name:'Claude MCP',sub:'read-only /api/mcp'},
+ NOTIF:{t:'box',x:1510,y:845,w:160,h:56,tag:'R-4',name:'Alerts & digest',sub:'bell · email · browser'},
+ ADMIN:{t:'box',x:30,y:830,w:240,h:164,tag:'C-0',name:'Control room',sub:'Org Admin · every valve setting'}
+};
+
+/* ---------- pipes ---------- */
+// k: pipe | ai | sig ; arrow: true default
+const P={
+ p_s1:{pts:[[210,270],[310,270]],l:['log visit',260,262,'middle']},
+ p_s2:{pts:[[210,360],[235,360],[235,420]],arrow:false},
+ p_s4:{pts:[[210,480],[235,480],[235,420]],arrow:false},
+ p_s3:{pts:[[210,420],[248,420]]},
+ p_p1:{pts:[[288,420],[310,420]],k:'ai'},
+ p_sl_v1:{pts:[[520,270],[546,270]]},
+ p_v1_q:{pts:[[574,270],[1035,270],[1035,380]],l:['create quote · links back to the visit',800,262,'middle']},
+ p_sl_lead:{pts:[[520,287],[545,287],[545,505],[429,505]],l:['promote',552,340,'start']},
+ p_in_v2:{pts:[[520,420],[546,420]]},
+ p_v2_acct:{pts:[[574,420],[630,420]]},
+ p_in_v3:{pts:[[415,455],[415,491]],l:['new sender · form',424,478,'start']},
+ p_s6_v3:{pts:[[210,570],[252,570],[252,505],[401,505]],l:['import',300,498,'middle']},
+ p_v3_lead:{pts:[[415,519],[415,545]]},
+ p_lead_p2:{pts:[[360,595],[360,607]],k:'ai',arrow:false},
+ p_lead_v4:{pts:[[520,570],[586,570]]},
+ p_v4_acct:{pts:[[614,570],[705,570],[705,450]],l:['convert',652,562,'middle']},
+ p_s5_acct:{pts:[[210,660],[680,660],[680,450]],l:['synced mail & meetings → timelines',445,652,'middle']},
+ p_s7_q:{pts:[[210,750],[1120,750],[1120,460]],k:'ai',l:['AI extraction → draft quote lines',445,742,'middle']},
+ p_s7_acct:{pts:[[745,750],[745,450]],l:['Logo fatura → invoices',752,705,'start']},
+ p_acct_deal:{pts:[[780,420],[830,420]]},
+ p_deal_q:{pts:[[970,420],[1020,420]]},
+ p_q_deal:{pts:[[1075,380],[1075,352],[900,352],[900,390]],l:['sent → Proposal · accepted → Verbal Commit',985,345,'middle']},
+ p_deal_cp:{pts:[[900,450],[900,490]],dash:true},
+ p_cp_q:{pts:[[980,513],[1060,513],[1060,460]],dash:true,l:['baseline + change quotes',1000,550,'middle']},
+ p_q_cust:{pts:[[1150,380],[1150,140]],l:['share link · email + PDF',1142,250,'end']},
+ p_cust_q:{pts:[[1180,140],[1180,380]],l:['viewed · Q&A · accept',1188,250,'start']},
+ p_q_v5:{pts:[[1190,420],[1214,420]]},
+ p_v5_ord:{pts:[[1242,420],[1270,420]]},
+ p_ord_seed:{pts:[[1420,420],[1540,420]],l:['paid',1480,412,'middle']},
+ p_ord_v6:{pts:[[1345,450],[1345,491]]},
+ p_v6_po:{pts:[[1345,519],[1345,560]],l:['POs from the PO screen',1352,545,'start']},
+ p_po_sup:{pts:[[1420,590],[1500,590]],l:['approve · send',1460,582,'middle']},
+ p_sup_inv:{pts:[[1585,620],[1585,730],[1420,730]],l:['receive',1593,680,'start']},
+ p_inv_ord:{pts:[[1270,745],[1250,745],[1250,440],[1270,440]],l:['lines fulfilled',1243,600,'end']},
+ p_inv_po:{pts:[[1310,700],[1310,620]],l:['below safety → restock',1318,664,'start']},
+ p_acct_lists:{pts:[[655,390],[655,175],[415,175],[415,146]],l:['segments',540,169,'middle']},
+ p_lists_v7:{pts:[[520,118],[546,118]]},
+ p_v7_camp:{pts:[[574,118],[600,118]]},
+ p_camp_send:{pts:[[820,118],[860,118]]},
+ p_send_cust:{pts:[[1000,118],[1060,118]],l:['email out',1030,134,'middle']},
+ p_cust_loop:{pts:[[1100,140],[1100,212],[120,212],[120,247]],l:['replies · visits · clicks come back in as new inbound',870,205,'middle']},
+ s_bus:{pts:[[360,800],[1590,800]],k:'sig',arrow:false,l:['every record event → reporting',1000,795,'middle']},
+ s_riser:{pts:[[1420,445],[1440,445],[1440,800]],k:'sig',arrow:false},
+ s_ins:{pts:[[1045,800],[1045,845]],k:'sig'},
+ s_mkt:{pts:[[1235,800],[1235,845]],k:'sig'},
+ s_mcp:{pts:[[1415,800],[1415,845]],k:'sig'},
+ s_notif:{pts:[[1590,800],[1590,845]],k:'sig'},
+ s_p3:{pts:[[360,800],[360,870]],k:'sig',arrow:true,l:['reads tasks · deals · inbox',370,822,'start']},
+ s_brain:{pts:[[850,800],[850,846]],k:'sig ai',arrow:true,l:['senses every event',858,826,'start']},
+ a_p3:{pts:[[360,910],[360,944]],k:'ai'},
+ a_p4:{pts:[[480,910],[480,944]],k:'ai'},
+ a_p5:{pts:[[600,910],[600,944]],k:'ai'},
+ a_p6:{pts:[[720,910],[720,944]],k:'ai'}
+};
+
+const pg={}, ng={}, lg={};
+const pathD=pts=>'M'+pts.map(p=>p.join(' ')).join(' L');
+
+/* zone labels + frames */
+el('rect',{x:295,y:70,width:730,height:92,class:'frame'});
+txt(svg,300,64,'OUTREACH LOOP','zone');
+txt(svg,30,238,'INLETS','zone');
+txt(svg,310,238,'INTAKE · TRIAGE','zone');
+txt(svg,700,318,'COMMERCIAL MAIN LINE','zone');
+txt(svg,1270,382,'FULFILLMENT · SUPPLY','zone');
+el('rect',{x:295,y:832,width:600,height:180,class:'frame'});
+txt(svg,306,1004,'MAYA PUMP HOUSE · AI LAYER','zone');
+txt(svg,960,838,'READ SIDE · INSTRUMENTS','zone');
+
+/* legend */
+const L=el('g',{class:'lg',transform:'translate(30,76)'});
+txt(L,0,0,'LEGEND','zone');
+const lrow=(y,draw,label)=>{draw(y);txt(L,52,y+4,label);};
+lrow(18,y=>{el('path',{d:`M0 ${y} L40 ${y}`,class:'casing'},L);el('path',{d:`M0 ${y} L40 ${y}`,class:'pipe'},L);el('path',{d:`M0 ${y} L40 ${y}`,class:'bore'},L);},'record flow');
+lrow(38,y=>{el('path',{d:`M0 ${y} L40 ${y}`,class:'casing'},L);el('path',{d:`M0 ${y} L40 ${y}`,class:'pipe ai'},L);el('path',{d:`M0 ${y} L40 ${y}`,class:'bore'},L);},'AI-pumped flow');
+lrow(58,y=>{el('path',{d:`M0 ${y} L40 ${y}`,class:'sig'},L);},'signal / telemetry');
+lrow(78,y=>{el('path',{d:`M10 ${y-8} L20 ${y} L10 ${y+8} Z M30 ${y-8} L20 ${y} L30 ${y+8} Z`,fill:'var(--bp-deep)',stroke:'var(--gate)','stroke-width':1.6},L);},'human gate / rule');
+lrow(100,y=>{el('circle',{cx:20,cy:y,r:9,fill:'var(--bp-deep)',stroke:'var(--ai)','stroke-width':1.8},L);},'AI pump');
+lrow(122,y=>{el('rect',{x:4,y:y-8,width:32,height:16,rx:8,fill:'var(--bp-deep)',stroke:'var(--leak)','stroke-width':1.4},L);},'live reading');
+
+/* draw pipes */
+const pipeLayer=el('g'), nodeLayer=el('g'), labelLayer=el('g'), bubLayer=el('g');
+for(const id in P){
+  const p=P[id], d=pathD(p.pts), k=p.k||'pipe', arrow=p.arrow!==false;
+  const g=el('g',{class:'pg','data-id':id},pipeLayer);
+  if(k==='sig'||k==='sig ai'){
+    el('path',{d,class:k==='sig ai'?'sig ai':'sig','marker-end':arrow?'url(#arSig)':''},g);
+  }else{
+    el('path',{d,class:'casing'},g);
+    const pp=el('path',{d,class:'pipe'+(k==='ai'?' ai':''),'marker-end':arrow?(k==='ai'?'url(#arAi)':'url(#ar)'):''},g);
+    if(p.dash) pp.setAttribute('stroke-dasharray','10 6');
+    el('path',{d,class:'bore'},g);
+  }
+  el('path',{d,class:'flow'},g);
+  pg[id]=g;
+  if(p.l){const [s,x,y,a]=p.l; lg[id]=txt(labelLayer,x,y,s,'plabel',a);}
+}
+
+/* draw nodes */
+for(const id in N){
+  const n=N[id];
+  const g=el('g',{class:'node '+n.t+(n.t==='ext'?' ext':''),'data-id':id,tabindex:0,role:'button','aria-label':(n.tag+' '+n.name)},nodeLayer);
+  if(n.t==='pump'){
+    const r=n.r||20;
+    el('circle',{cx:n.cx,cy:n.cy,r,class:'body'},g);
+    el('path',{d:`M${n.cx-r*0.55} ${n.cy+r*0.45} L${n.cx} ${n.cy-r*0.6} L${n.cx+r*0.55} ${n.cy+r*0.45} Z`,class:'mark'},g);
+    let lx=n.cx, ly=n.cy+r+14, a='middle';
+    if(n.lp==='above'){ly=n.cy-r-18;}
+    if(n.lp==='left'){lx=n.cx-r-8;ly=n.cy-2;a='end';}
+    if(n.lp==='right'){lx=n.cx+r+8;ly=n.cy-2;a='start';}
+    txt(g,lx,ly,n.tag,'t-tag t-pump',a);
+    txt(g,lx,ly+13,n.name,'t-vl',a);
+  }else if(n.t==='valve'){
+    const s=13;
+    el('path',{d:`M${n.cx-s} ${n.cy-s*0.8} L${n.cx} ${n.cy} L${n.cx-s} ${n.cy+s*0.8} Z M${n.cx+s} ${n.cy-s*0.8} L${n.cx} ${n.cy} L${n.cx+s} ${n.cy+s*0.8} Z`,class:'body'},g);
+    el('line',{x1:n.cx,y1:n.cy,x2:n.cx,y2:n.cy-s-2,class:'tick'},g);
+    el('rect',{x:n.cx-5,y:n.cy-s-6,width:10,height:4,fill:'var(--gate)'},g);
+    let lx=n.cx,ly=n.cy+s+16,a='middle';
+    if(n.lp==='above'){ly=n.cy-s-24;}
+    if(n.lp==='right'){lx=n.cx+s+8;ly=n.cy-2;a='start';}
+    if(n.lp==='br'){lx=n.cx+18;ly=n.cy+26;a='start';}
+    if(n.lp==='above'){txt(g,lx,ly,n.tag,'t-tag t-valve',a);txt(g,lx,ly+11,n.name,'t-vl',a);}
+    else{txt(g,lx,ly,n.tag,'t-tag t-valve',a);txt(g,lx,ly+12,n.name,'t-vl',a);}
+  }else{
+    const rx=(n.t==='tank')?12:(n.t==='ext'?4:1);
+    const r=el('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx,class:'body'},g);
+    if(n.dashed) r.setAttribute('stroke-dasharray','6 4');
+    if(n.t==='box'){ // corner ticks
+      const c=6;[[n.x,n.y,1,1],[n.x+n.w,n.y,-1,1],[n.x,n.y+n.h,1,-1],[n.x+n.w,n.y+n.h,-1,-1]].forEach(([x,y,sx,sy])=>{
+        el('path',{d:`M${x+sx*c} ${y-sy*3} L${x+sx*c} ${y+sy*3} M${x-sx*3} ${y+sy*c} L${x+sx*3} ${y+sy*c}`,class:'tick'},g);
+      });
+    }
+    const cx=n.x+10;
+    if(id==='ADMIN'){
+      txt(g,cx,n.y+16,n.tag,'t-tag');txt(g,cx,n.y+34,n.name,'t-name');txt(g,cx,n.y+49,n.sub,'t-sub');
+      ['Members · roles · Fulfillment role','Pipelines · win/loss · goals','Labels · lead sources · checklists','Store Log outcomes · Who\'s up','Email sending · intake rules','Duplicates · app usage','AI models · budgets · prompts','Comms · ingestion · MCP tokens'].forEach((s,i)=>txt(g,cx,n.y+70+i*12,'· '+s,'t-sub'));
+    }else{
+      const top=n.y+(n.sub2?15:14);
+      txt(g,cx,top,n.tag,'t-tag');
+      txt(g,cx,top+16,n.name,'t-name');
+      if(n.sub) txt(g,cx,top+29,n.sub,'t-sub');
+      if(n.sub2) txt(g,cx,top+41,n.sub2,'t-sub');
+    }
+  }
+  ng[id]=g;
+  g.addEventListener('click',()=>select(id));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id);}});
+}
+
+N.HEART={t:'organ',tag:'HEART',name:'The Quote'};
+N.BRAIN={t:'organ',tag:'BRAIN',name:'Maya, the AI layer'};
+/* live-reading bubbles */
+const bubs=[
+ {x:400,y:368,w:76,k:'THREADS',v:'1,089',c:'n',t:'Inbound, all sources'},
+ {x:482,y:368,w:80,k:'UNASSIGNED',v:'402',c:'w',t:'Inbound folder Unassigned'},
+ {x:332,y:524,w:56,k:'RULES',v:'0',c:'r',t:'Lead assignment rules configured'},
+ {x:592,y:304,w:80,k:'WALK-INS 30D',v:'0',c:'r',t:'Dashboard Store Traffic card, last 30 days'},
+ {x:275,y:469,w:66,k:'AI / MONTH',v:'$6.90',c:'g',t:'AI cost this month, 2,043 requests'},
+ {x:800,y:476,w:72,k:'WON : LOST',v:'49 : 2',c:'w',t:'Win rate card, closed this period'},
+ {x:1235,y:822,w:70,k:'FEEDS',v:'0 / 3',c:'r',t:'Google, Meta, LinkedIn data feeds'},
+ {x:1600,y:770,w:70,k:'JOBS FAILED',v:'0',c:'g',t:'Jobs & queues'}
+];
+bubs.forEach(b=>{
+  const g=el('g',{class:'bub p8 '+b.c},bubLayer);
+  el('rect',{x:b.x-b.w/2,y:b.y-14,width:b.w,height:28,rx:14},g);
+  txt(g,b.x,b.y-3,b.k,'k','middle');txt(g,b.x,b.y+10,b.v,'v','middle');
+  const ti=el('title',{},g);ti.textContent=b.t+': '+b.v;
+});
+
+/* heart & brain */
+const organLayer=el('g');
+const og={};
+function organ(id,cls,cx,cy,r,draw,name,sub,leader){
+  const g=el('g',{class:'organ '+cls,'data-id':id,tabindex:0,role:'button','aria-label':name+': '+sub},organLayer);
+  if(leader) el('path',{d:leader,class:'leader',stroke:cls==='heart'?'var(--heart)':'var(--brain)'},g);
+  el('circle',{cx,cy,r,class:'ring'},g);
+  draw(g);
+  txt(g,cx,cy+r+17,name,'on','middle');
+  txt(g,cx,cy+r+29,sub,'os','middle');
+  g.addEventListener('click',()=>select(id));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id);}});
+  og[id]=g; return g;
+}
+organ('HEART','heart',1185,508,27,g=>{
+  const w=el('g',{transform:'translate(1163,487) scale(1.85)'},g);
+  el('path',{d:'M12 21 C12 21 3 14.5 3 8.6 C3 5.5 5.4 3 8.3 3 C10 3 11.3 3.9 12 5.2 C12.7 3.9 14 3 15.7 3 C18.6 3 21 5.5 21 8.6 C21 14.5 12 21 12 21 Z',class:'ico beat'},w);
+  el('path',{d:'M5.5 10.5 L9 10.5 L10.3 8 L12 13 L13.6 9.5 L14.6 10.5 L18.5 10.5',fill:'none',stroke:'var(--heart)','stroke-width':0.9,'stroke-linejoin':'round'},w);
+},'HEART','the Quote','M1172 481 L1172 460');
+organ('BRAIN','brain',850,880,30,g=>{
+  const w=el('g',{transform:'translate(824,858) scale(1.08)',class:'think'},g);
+  el('path',{d:'M24 6 C20 2 12 3 11 9 C6 9 3 14 5 18 C2 21 3 27 7 29 C7 34 12 37 17 35 C19 38 23 38 24 36 C25 38 29 38 31 35 C36 37 41 34 41 29 C45 27 46 21 43 18 C45 14 42 9 37 9 C36 3 28 2 24 6 Z',class:'ico'},w);
+  ['M24 6 L24 36','M11 9 C13 12 17 12 18 15','M5 18 C9 17 12 19 13 22','M7 29 C10 27 14 28 15 25','M17 35 C17 31 20 29 22 30','M37 9 C35 12 31 12 30 15','M43 18 C39 17 36 19 35 22','M41 29 C38 27 34 28 33 25','M31 35 C31 31 28 29 26 30'].forEach(d=>el('path',{d,class:'fold'},w));
+},'BRAIN','Maya layer',null);
+
+/* title block */
+const TB=el('g',{class:'tb'});
+el('rect',{x:1180,y:922,width:490,height:92},TB);
+el('line',{x1:1180,y1:960,x2:1670,y2:960},TB);
+[1300,1395,1490,1580].forEach(x=>el('line',{x1:x,y1:960,x2:x,y2:1014},TB));
+txt(TB,1192,948,'SINAL.AI · PRODUCT PLUMBING','big');
+txt(TB,1662,948,'MOZAIK','k','end');
+[['DRAWING','SN-001',1188],['REV','J',1308],['SCALE','NTS',1403],['DATE','27.12.2026',1498],['SHEET','1 / 1',1588]].forEach(([k,v,x])=>{txt(TB,x,978,k,'k');txt(TB,x,999,v,'v');});
+
+/* ---------- spec sheets ---------- */
+const SPEC={
+ S1:{kind:'Inlet · physical',what:'Guests walking into Ortaköy, Ankara, DesignShop or the Outlet, plus calls to the store phone.',in:'Customers, including everyone the outreach loop and shared quotes bring back.',out:'Store Log, always first. Not Inbound (that is for email, WhatsApp, chat and forms).',btn:[['Log walk-in / call','Creates a Store Log row. Walk-in name is optional; a call needs a caller name.'],['Log a showroom visit (StringBoard)','Maya writes the Store Log row first, then matches contacts by phone, email or plate. No match keeps the visit on Store Log only.']]},
+ S2:{kind:'Inlet · email',what:'Team addresses connected once under Business communications (Gmail/Workspace or Microsoft 365). First connect pulls about 90 days, then new mail only. A mailbox that lost its sign-in shows Reconnect on its card.',in:'Customer email, plus website form mail when Reply to the form submitter is on.',out:'P-1 AI triage, then the Inbound queue. Replies always leave from the thread\'s shared mailbox; Cc the assigned rep is a tick box.',note:'Since 17 Oct: tick Send from my mailbox to reply from your own address, and the thread moves to Transferred.',reading:'Dashboard counts on 8 Oct: info@ 1,548 · onlinedestek@ 410 · Retail Sales 463.'},
+ S3:{kind:'Inlet · messaging',what:'Official WhatsApp Cloud API line (Meta webhook to the line\'s callback URL) or a WhatsApp Web QR line owned by the business.',in:'Customer messages.',out:'Every message upserts a contact by phone. Brand-new numbers can also create a lead. Thread goes through P-1 into Inbound.',note:'Instagram DMs have no pipe: they are not ingested today.'},
+ S4:{kind:'Inlet · web',what:'Embeddable lead forms, the public StringBoard chatbot, booking pages, event sign-up pages and the first-party tracking pixel. All of them can open on your own web address since 25 Oct.',in:'Site visitors.',out:'Form → lead + assignment + email to assignee + triage + Inbound. Chat escalation → Inbound "Chat" thread. Booking → lead. Event registrant → lead stamped with the event and store. Newsletter sign-up → Subscribers, not a lead (since 9 Nov). Pixel → Site visitors and Marketing Analytics as a signal, not a record.',note:'Replies to form submissions are now emails from the shared mailbox an admin picks; it was still not set at Mozaik on 27 Dec.',reading:'8 Oct: 0 lead forms built, pixel not verified. 27 Dec: contact-us form listed as an inbox source with 0 threads, still no reply mailbox; pixel verified.'},
+ S6:{kind:'Inlet · batch',what:'CSV import (upload → map → options → dry-run preview → approve, processed in the background) and Sprouts.ai search-and-save.',in:'Files and Sprouts results.',out:'V-3 assignment rules (when "rules" is chosen at import), then Leads.'},
+ S5:{kind:'Inlet · personal channels',what:'Each rep\'s Gmail or Microsoft 365 mailbox, calendar, and (if the org allows) personal WhatsApp, connected under My Settings.',in:'Everyday rep correspondence and meetings.',out:'Threads attach to contacts and leads by primary email, landing on timelines. Not a shared queue.',note:'Since 13 Oct calendar events no longer become CRM tasks. The calendar is two-way: a meeting created, changed, cancelled or reassigned in the CRM updates the connected calendar. Invites go out from the rep\'s own mailbox, never from Sinal.'},
+ S7:{kind:'Inlet · documents',what:'AI PDF quote import, pCon OBK/OBX baskets, one-time Microsoft mailbox quote extraction, and the Logo ERP fatura file.',in:'Supplier quotations, configurator baskets, historical quote emails, ERP exports.',out:'Draft quote lines (each import gets the next org quote number). Logo rows become invoices and lifetime revenue on accounts.',note:'Logo is file-based and one-way. It is not a live two-way API.'},
+ STORELOG:{kind:'Tank · floor traffic',what:'The lightweight log of every visit and phone-up: the top of the retail funnel. Queues: Mine (visits you entered or were assigned), Unassigned, All, filtered by location.',in:'S-1, the StringBoard visit flow, bulk paste / CSV.',out:'V-1 Claim → Create quote or Link existing quote on the visit sheet, or Create contact / lead; Outcome when the guest leaves. Store Log call tasks land on Activities as Urgent.',btn:[['Log & next','Saves and clears the form for the next guest.'],['Claim / Assign','First claim wins; assign can create a CRM task (org default Off).'],['Outcome','Sale, Deal discovery, Quote request, Appointment set, Be-back expected, No sale, Service only… Anyone with Store Log write access can set it.'],['Create quote / Link existing quote','The quote links back to the visit and sets Quote request. A quote started elsewhere looks back 7 days for the customer\'s visit.'],['Has quote filter','Yes / No on Visits; CSV and PDF export follow it.'],['Checkouts','Borrowed swatches and furniture, one row per item.']],note:'Store analytics (1–2 Nov) reads this tank: overview, busy times, arrival and cars, visitors, staff, conversion.',reading:'8 Oct, my view: 0 walk-ins and 1 call in 30 days. 27 Dec, org-wide: 3,947 entries since 23 Sep; outcome on 79% since 15 Oct.'},
+ INBOUND:{kind:'Tank · digital conversations',what:'The shared work queue for email, WhatsApp business, website chat and lead forms. Left rail since 13 Oct: Mine, Attention, Inbox, Assigned (with Unassigned and people), then Spam, Resolved, Transferred, Archived. Urgent, Pinned and Flagged are filter chips.',in:'S-2, S-3, S-4 through P-1.',out:'V-2 routing to a rep; link or create a contact; unknown senders and new numbers become leads via V-3; Health panel feeds Insights.',btn:[['Claim / Assign','Owner set; a CRM task is prompted (org setting).'],['Reply','Sends from the thread\'s shared mailbox or line.'],['Send from my mailbox','Replies from your own address; the thread moves to Transferred (set aside, not resolved).'],['Archive','Was Dismiss. The thread returns when the customer writes again.'],['Suggest replies','Short AI chips from the thread.'],['Extract follow-ups','Commitments in the thread become CRM tasks.']],note:'A thread now leaves the open queue by itself when the conversation is done; a closing reply does not bring it back.',reading:'8 Oct: 1,089 threads · 402 unassigned. 27 Dec: 442 open · 371 unassigned (994 on 28 Nov).'},
+ P1:{kind:'AI pump',what:'Runs once per live inbound message (never on history backfill). Model: DeepSeek V4 Flash via OpenRouter, about $0.0005 per thread.',in:'Raw messages from S-2, S-3, S-4.',out:'Stored on the thread: intent, priority, sentiment, one-line summary, suggested action, SLA minutes, optional draft reply.',note:'It never sends. Spam is unassigned and parked in the Spam folder.',reading:'This month: 8.84M tokens, 2,043 AI requests, $6.90 total across all features.'},
+ P2:{kind:'AI pump',what:'Live web research that runs when a company lead is created (OpenRouter web search, gpt-oss-120b).',in:'New company leads.',out:'Signals on the lead list and page. Suggestions stay unverified: they never tick checklist items or block conversion.',note:'Deal, account and contact Signals run on view instead (deal on by default).'},
+ V1:{kind:'Human gate',what:'Who owns the guest. First claim wins. Who\'s-up rotation round-robins when enabled for a location.',note:'Reception can assign but never appears as an owner, so a salesperson always ends up holding the visit.'},
+ V2:{kind:'Rule valve',what:'Continuity first: if the contact already has an owner, that owner gets the thread. Otherwise the line\'s pool (Division, Individuals or Team) takes it, least-loaded first. "No assignment" leaves it for Claim.',note:'SLA escalation moves urgent/high threads to the next teammate, only before the first reply. Global pool is retired.'},
+ V3:{kind:'Rule valve',what:'Assignment rules run top to bottom; the first match sets a fixed owner, round-robins, or leaves the lead unassigned. Filters: source, origin, country.',reading:'No rules configured. Every inbound or imported lead lands in Unassigned.',leak:true},
+ LEADS:{kind:'Tank · qualification',what:'People or companies not yet customers. Status New → Working → Nurture → Converted; Disqualify sits in the overflow menu. A lead can hold several people (since 13 Oct).',in:'Inbound intake, imports (.xlsx or CSV), Store Log promote, booking pages, chatbot, event registrations.',out:'V-4 Convert, New quote (draft allowed on a lead), Add to List. Company leads trigger P-2.',note:'Newsletter sign-ups no longer create leads; they go to Marketing → Subscribers until someone clicks Create lead.'},
+ V4:{kind:'Human gate',what:'Convert wizard: create or match Account + Contact, optionally open a Deal. Each person you keep on a multi-person lead can become a contact, with or without an account. The lead stays as the qualification record; its history shows read-only under "From lead".',note:'Optional org gate: required checklist items must be confirmed before Next unlocks (off by default).'},
+ ACCT:{kind:'Main line · who',what:'Account is a company or household; Contact is a person; they link many-to-many. Accounts own deals, quotes, orders, projects and ERP invoices. Partners are accounts flagged Partner. Every contact and lead card shows Marketing email: Agreed, No consent yet, Unsubscribed or Email bounced.',in:'V-4 convert, Inbound link, S-6 timelines, Logo invoices.',out:'Open deal, New quote, list segments.',note:'Since 3 Nov, Org Admin → Data quality → Duplicates finds and merges doubled accounts, contacts, deals and quotes; every merge can be undone. Two Logo cari codes cannot be merged. Records also carry a Marketing journey card.'},
+ DEAL:{kind:'Main line · pipeline truth',what:'Stage, value, forecast, owner. Stages at Mozaik: Discovery 20% → Proposal 40% → Negotiation → Verbal Commit → Closed Won / Closed Lost. Deals is one table plus Board; Value and Close date edit in the cell.',btn:[['Quote sent / viewed','Deal advances to Proposal, never backward.'],['Quote accepted','Deal moves to Verbal Commit (Org Admin → Orders). It no longer closes Won by itself.'],['Accept with no deal','The rep is asked to create the deal; auto-create is Off at Mozaik.'],['Cancel a sent quote','Sole open deal moves to Closed Lost.']],note:'Deal health since 13 Oct: Rotting = past the stage\'s Stale after days with nobody moving it; Watch = stalled but with a live next step, or a past close date, a missing contact or idle outreach.',reading:'8 Oct: 49 won, 2 lost. 27 Dec: 1,560 won all-time, 958 of them historical deals added 14–26 Dec; since 1 Sep about 602 won, 300 lost.'},
+ CP:{kind:'Optional side tank',what:'Complex Project for multi-phase jobs: requires an account, links one primary deal, holds Stories (rooms, floors, phases), checklists, snags and change orders.',out:'Baseline and change-order quotes; buyer-portal progress.',note:'Status runs Scoping → Quoting → Quoted → Won → Delivered on its own clock, separate from the deal close date.'},
+ QUOTE:{kind:'Main line · commercial truth',what:'Lines edit in place; sections per room; compositions priced by the set; whole-line photos; a docked Details panel (Summary, People, Settings, Notes, Files). Parties: the shared quote and PDF are always addressed to the customer, never the payer. Formula Direct, Retail or Enterprise, switchable per line; the brand\'s markup stays pinned and yours stacks on top. Optional rounding to whole amounts.',in:'Deal, Lead, Store Log (auto-linked), Complex Project, PDF / pCon / mailbox imports.',out:'Share to customer or to teammates; Accepted pushes the deal to Verbal Commit; Convert to order is a separate step for Fulfillment.',btn:[['Create deal','Was Track deal. Disabled until the quote has a customer.'],['Share → Client','Draft → Sent; Valid until stamped; email goes from your mailbox with a customer PDF.'],['Share → Team','Pick teammates, add a note, optionally attach the PDF. Does not change status or create a customer link.'],['Review rate change','If a brand\'s rates changed after a draft was priced: Update to current rates or Keep current prices. Nothing reprices by itself.'],['Convert to order','Fulfillment role and org admins only; greyed out for everyone else.'],['Cancel quote','Draft → archived; sent → Rejected. Blocked while an order is linked.']]},
+ V5:{kind:'Human gate',what:'A discount over your personal limit still saves, but send, share and accept wait for a named Discount Approver. A supplier cap clamps the line regardless.',note:'Line exceptions and handshake discounts copy onto the order.'},
+ ORDER:{kind:'Main line · frozen snapshot',what:'Created by Convert to order, not by acceptance (since 22 Oct). Only the Fulfillment role and org admins can convert. The order copies the quote\'s rounding, shows compositions as sets and links back to the quote. One active order per quote.',btn:[['Status: lifecycle','draft → confirmed → released → completed'],['Status: payment','unpaid → deposit paid → paid'],['Status: fulfillment','unfulfilled → partially → shipped → received. Shown on the quote and deal as a Fulfillment tab, chip, column and filter.']],note:'There is no Create supplier POs button on the order any more. At Mozaik, "Allow creating orders from quotes" is Off until fulfilment is ready, so this tank holds only Logo history.'},
+ V6:{kind:'Rule valve',what:'Orders can require a deposit before release to fulfillment. The rule carries over from the quote\'s acceptance settings.'},
+ PO:{kind:'Supply · procurement',what:'Three intents: customer fulfillment (back-to-back from an order), replenishment, new stock. POs now start on the Purchase orders screen: create one manually, generate from a customer order, or run restock suggestions.',btn:[['Approve','Needs at least one line.'],['Mark as sent','Remaining quantities add to incoming at the receiving location.'],['Receive / Partially received','Incoming ↓, on hand ↑, linked order lines update.'],['Cancel','A sent PO rolls incoming back.']],note:'Purchasing role writes POs. Reps watch the order.'},
+ SUP:{kind:'Outside world',what:'Brands and vendors. Each supplier record carries brand discounts and max-discount caps that feed the quote calculator and V-5.'},
+ INV:{kind:'Supply · stock',what:'Per variant and location: on hand, incoming (on sent POs), available (on hand minus reservations), safety stock.',btn:[['Generate restock POs','Finds on hand + incoming < safety, groups by supplier and location, drafts one PO per group.'],['Adjust','Manual correction with a reason note.']],note:'Logo ERP stock mirroring is not live yet; PO receive is the only inbound stock path.'},
+ SEED:{kind:'Outside world',what:'OneSeed.eco add-on: a paid order with the add-on sponsors tree planting. It is not a catalog SKU, and nothing plants until payment.'},
+ CUST:{kind:'Outside world',what:'Customers see a public quote page without logging in, accept with a typed name, and ask questions that land in Client Q&A. Partners get a partner link (approve is not accept). Trade buyers use the magic-link B2B portal. Shared quotes, mood boards, booking pages, forms and event pages can open on your own web address.',out:'Viewed / accepted / questions back to the quote; replies, visits and clicks return as new inbound.',note:'Since 4 Nov Sinal never emails your customers from its own address.'},
+ LISTS:{kind:'Outreach · who',what:'Three separate indexes: Prospecting lists (static or filter), Marketing audiences (purchase-aware: lapsed, never purchased, spend) and, since 9 Nov, Marketing → Subscribers: one row per email address with consent and newsletters.',in:'Accounts, contacts and leads (Add to List mode); newsletter sign-ups; a Mailchimp export import.',out:'V-7 consent, then campaigns and newsletters.'},
+ V7:{kind:'Rule valve',what:'A hard gate since 4 Nov: campaigns, newsletters and event follow-ups go only to people marked Agreed. Everyone without a recorded yes is No consent yet. An unsubscribe or bounce applies to every record with that email. People can leave one newsletter or all.',note:'One-to-one sequences from a rep\'s own mailbox still go to No consent yet people unless they unsubscribed. For Mozaik this means a first newsletter reaches nobody until consent is recorded or the Mailchimp list is imported.'},
+ CAMP:{kind:'Outreach · run',what:'Prospecting: manual outreach (claim-next on Dashboard Outreach) and sequences (Publish → sequence campaign → Launch; steps become activities; replies stop the sequence). Marketing: bulk email, newsletters and event emails, with shop products and event cards in the editor.',btn:[['Launch / Pause / Resume / Cancel','Campaign lifecycle.'],['Test send · Schedule · Send now','Sending asks you to confirm; test emails fill in the merge fields; empty or archived audiences are blocked.']],note:'Links to your own sites get UTM tags, and each campaign or newsletter shows the online and showroom sales it brought.'},
+ SEND:{kind:'Outreach · transport',what:'The org sender under Org Admin → Channels & inbox → Email sending: a shared mailbox or your own email server. Campaigns, newsletters, event emails and B2B portal sign-in links go out from it. Sequences and meeting invites send from each rep\'s connected mailbox.',note:'Since 4 Nov nothing is sent to customers from a Sinal address. With no connected mailbox, a meeting is saved and the rep is told the invite was not emailed.',reading:'27 Dec: no org sender yet; customer email sending is planned for 2027. Two newsletters drafted on 10 Dec wait for it.'},
+ P3:{kind:'AI pump',what:'Plan my day / Refresh plan ranks open tasks, deals and personal email into Today\'s focus. Model gpt-oss-120b; last run 07:36 today.'},
+ P4:{kind:'AI pump',what:'The help rail on every page: how-to answers from the help center, CRM search, live org questions, and actions (create lead or contact, log a call, convert, move a stage, edit a quote, run a report).',note:'It acts with your permissions only and asks you to confirm before writing.'},
+ P5:{kind:'AI pump',what:'Drafts a first reply for new inbound threads, offers reply chips, and turns promises in threads ("I\'ll send the quote Friday") into one-click tasks.',note:'Auto-send is off. A person approves every send.'},
+ P6:{kind:'AI pump',what:'Record summaries, Signals research on deals, accounts and contacts when opened, and TR/EN translation of insights.'},
+ WORK:{kind:'Human surface',what:'Where every pump\'s output stops for a person: Activities (was My Tasks; one list with Urgent, To-do and Done, plus Inbound and Store Log chips), Today\'s focus on the Dashboard, and AI drafts waiting for approval. Feed is the notification stream, not a to-do list. This is the product\'s core promise: AI suggests, people send.',note:'One Activity form everywhere: Completed off = scheduled work you still owe; Completed on = logged history. On a phone the CRM is a field companion; desktop-only screens say so.'},
+ INS:{kind:'Instrument',what:'Report pages grouped by question: Sales (CEO overview, Forecast, Win/loss, Funnel, Quotes, Brands and SKUs, Orders), Team (Rep review, Member activity, Sales user activity), Leads & marketing, Customers & partners, Inbox & activity, and Store (six Store analytics pages). Every report exports to PDF. Advanced Reporting keeps natural-language Ask and gated SQL.',note:'New since October: the Team leaderboard trophy in the top bar (Şampiyonlar Panosu), Rep review as a PDF report card, quarterly goals prorated to shorter periods, and App usage for org admins.'},
+ MKT:{kind:'Instrument',what:'Store sales against ad spend, MER and ROAS, paid / brand / search tabs, Site visitors from the pixel and, since 25 Oct, Attribution: leads, deals and sales credited to channels and campaigns (first, last, linear or position-based).',note:'Ad data no longer needs the native feeds: a shared Google Sheet from Supermetrics under Tracking & connectors is read every 6 hours and gives leads, cost per lead, won deals, sales and true ROAS per ad campaign. A WooCommerce shop can be connected for products in emails and sales per email.',reading:'8 Oct: no feeds, pixel not verified. 27 Dec: pixel verified, native feeds still 0 of 3, no Supermetrics sheet.',leak:true},
+ MCP:{kind:'Instrument',what:'Read-only MCP server at /api/mcp. An org admin creates an sk_live token; Claude can then search accounts, list deals, quotes, orders and invoices, and run reports or gated SQL.',note:'Write-back tools are planned, not shipped.'},
+ NOTIF:{kind:'Instrument',what:'Bell, email and browser alerts per person; a morning inbox digest; SLA monitoring email to the assignee only, never every manager.'},
+ HEART:{kind:'Heart · pumps the money',pill:'var(--heart)',what:'Every commercial path converges on the Quote: Store Log visits, leads, deals, Complex Projects and document imports all end in one. Each status change is a heartbeat that pushes something downstream.',in:'Store Log · Lead · Deal · Complex Project · PDF / pCon / mailbox imports.',out:'Sent → deal moves to Proposal. Accepted → deal moves to Verbal Commit. Convert to order (Fulfillment) → Order snapshot, then supplier POs, inventory, OneSeed.',note:'Sinal\'s own rule: commercial truth lives on the Quote; the Deal only reports where things stand. Since 22 Oct the beat after Accepted is a deliberate human step, not an automatic one.',reading:'Watch: quotes awaiting acceptance, discount approvals pending, unanswered Client Q&A (now a filter on the Quotes list).'},
+ BRAIN:{kind:'Brain · senses and decides, never acts alone',pill:'var(--brain)',what:'Maya is the AI layer: P-1 triage and P-2 research at the intake, P-3 Start My Day, P-4 StringBoard agent, P-5 reply drafts, P-6 summaries and Signals. It reads every record event on the telemetry bus.',in:'Every inbound message, every new company lead, every task, deal and inbox change.',out:'Rankings (Today\'s focus), classifications, drafts and suggested tasks, all landing on the human approval surface.',note:'It has no hands of its own: AI never sends, never assigns outside a pool, and acts in StringBoard only with your permissions and confirmation. Your reps are the motor nerves.',reading:'2,043 AI calls this month, $6.90. Models via OpenRouter: DeepSeek V4 Flash (triage), gpt-oss-120b (planning, research).'},
+ ADMIN:{kind:'Control room',what:'Org Admin holds every valve setting: roles, pipelines, lead sources, assignment rules, send providers, AI models and budgets, integrations. Details in the Control room section below.'}
+};
+
+const specPanel=document.getElementById('specPanel');
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function select(id){
+  for(const k in ng) ng[k].classList.toggle('sel',k===id);
+  for(const k in og) og[k].classList.toggle('sel',k===id);
+  const n=N[id], s=SPEC[id]||{};
+  const cls=n.t==='pump'?'k-ai':n.t==='valve'?'k-gate':s.leak?'k-leak':'k-dim';
+  const pill=s.pill?`<span class="tagpill" style="color:${s.pill}">${esc(n.tag)}</span>`:`<span class="tagpill ${cls}">${esc(n.tag)}</span>`;
+  let h=`<div class="eyebrow">Spec sheet</div><h3>${pill}${esc(n.name)}</h3><dl class="spec">`;
+  h+=`<dt>Type</dt><dd>${esc(s.kind||'')}</dd>`;
+  if(s.what) h+=`<dt>What</dt><dd>${esc(s.what)}</dd>`;
+  if(s.in) h+=`<dt>Fed by</dt><dd>${esc(s.in)}</dd>`;
+  if(s.out) h+=`<dt>Drains to</dt><dd>${esc(s.out)}</dd>`;
+  if(s.btn) h+=`<dt>Buttons</dt><dd><ul class="btnlist">${s.btn.map(b=>`<li><span class="kbd">${esc(b[0])}</span><span>${esc(b[1])}</span></li>`).join('')}</ul></dd>`;
+  if(s.note) h+=`<dt>Note</dt><dd>${esc(s.note)}</dd>`;
+  if(s.reading) h+=`<dt>Reading</dt><dd class="${s.leak?'k-leak':''}"><b>${esc(s.reading)}</b></dd>`;
+  h+='</dl>';
+  specPanel.innerHTML=h;
+  if(typeof showStatus==='function'&&mode==='stuck') showStatus(id);
+}
+
+/* ---------- traces ---------- */
+const T={
+ walkin:{title:'Walk-in → delivered sofa',sub:'Retail, quote-first. No Complex Project needed.',
+  pipes:['p_s1','p_sl_v1','p_v1_q','p_q_cust','p_cust_q','p_q_deal','p_q_v5','p_v5_ord','p_ord_v6','p_v6_po','p_po_sup','p_sup_inv','p_inv_ord','p_ord_seed'],
+  nodes:['S1','STORELOG','V1','QUOTE','CUST','DEAL','V5','ORDER','V6','PO','SUP','INV','SEED'],
+  steps:['<b>Log walk-in / call</b> at reception. A Store Log row exists before anyone knows the guest\'s name; plate and phone help be-back matching.','A rep taps <b>Claim</b> (first claim wins) or Who\'s-up assigns one.','<b>Create quote</b> from the visit sheet: a draft built while the guest is in the room, linked back to the visit, which is marked Quote request. No account required yet.','Leaving draft resolves the customer: Account + Contact are created or matched.','<b>Share link</b> or <b>Share by Email</b>: status flips to Sent and Valid until is stamped.','The guest opens the link (Viewed) and accepts with a typed name. Any discount above the rep\'s limit waits for the approver.','Acceptance moves the deal to <b>Verbal Commit</b>; with no deal, the rep is asked to create one. No order exists yet.','<b>Fulfillment</b> taps <b>Convert to order</b> (greyed out for everyone else). Deposit cleared, POs are generated from the Purchase orders screen: one draft per brand → approve → send (incoming stock rises).','Goods arrive, <b>Receive</b> raises on-hand and marks order lines fulfilled. A paid order with the add-on plants OneSeed trees.']},
+ whatsapp:{title:'WhatsApp message → quote',sub:'Digital inbound with AI triage and a human send.',
+  pipes:['p_s3','p_p1','p_in_v2','p_v2_acct','p_in_v3','p_v3_lead','p_acct_deal','p_deal_q','p_q_cust','p_q_deal'],
+  nodes:['S3','P1','INBOUND','V2','ACCT','V3','LEADS','DEAL','QUOTE','CUST'],
+  steps:['Meta\'s webhook hits the line\'s callback URL. A contact is upserted by phone number.','<b>P-1 AI triage</b> stores intent, priority, sentiment, a one-line summary, suggested action and an SLA clock, and may draft a reply.','<b>V-2 routing</b>: the contact\'s owner gets it; otherwise the least-loaded rep in the line\'s pool. Spam goes to the Spam folder.','A brand-new number with intake switched on also becomes a <b>Lead</b>, passing assignment rules (none today, so it lands Unassigned).','The rep edits or approves the draft and taps <b>Reply</b>. Nothing is sent by AI alone. <b>Extract follow-ups</b> turns promises into tasks.','The rep opens a <b>Deal</b>, builds a <b>Quote</b> and shares it; the deal moves to the Proposal stage on send.']},
+ hotel:{title:'Hotel FF&E with a Complex Project',sub:'Enterprise, deal-first, multi-phase delivery.',
+  pipes:['p_acct_deal','p_deal_cp','p_cp_q','p_deal_q','p_q_cust','p_cust_q','p_q_deal','p_q_v5','p_v5_ord','p_ord_v6','p_v6_po','p_po_sup','p_sup_inv','p_inv_ord'],
+  nodes:['ACCT','DEAL','CP','QUOTE','CUST','V5','ORDER','V6','PO','SUP','INV'],
+  steps:['Account and buying committee mapped; <b>Deal</b> opened at Discovery with value and currency.','<b>New complex project</b> with the required account, deal linked as primary, Stories for each floor.','Baseline <b>Quote</b> on the Enterprise formula with bill-to, ship-to and architect commission set before sharing. Option A/B are extra quotes on the same deal.','Discounts above the rep\'s limit wait for the <b>Discount Approver</b> before share or accept.','Client accepts Option B: the deal moves to Verbal Commit, and Fulfillment <b>converts to order</b>.','A deposit gate holds release; then POs for long-lead lines are generated from the Purchase orders screen.','Mid-job, a change-order quote adds scope. The project runs Planning → In progress → Complete on its own clock.']},
+ leadimp:{title:'Lead import → deal',sub:'Outbound list building and qualification.',
+  pipes:['p_s6_v3','p_v3_lead','p_lead_p2','p_lead_v4','p_v4_acct','p_acct_deal'],
+  nodes:['S6','V3','LEADS','P2','V4','ACCT','DEAL'],
+  steps:['<b>Import CSV</b>: upload, map columns, dry-run preview, approve. Rows process in the background with dedupe.','<b>V-3 assignment rules</b> pick owners top to bottom (none are set today, so everything waits in Unassigned).','Each company lead triggers <b>P-2 research</b>: web Signals appear, unverified.','Reps work the status New → Working → Nurture and tick checklist items.','<b>Convert</b>: Account + Contact (+ optional Deal). Lead history follows read-only.']},
+ nurture:{title:'Newsletter / sequence loop',sub:'The recirculation that turns customers back into inbound.',
+  pipes:['p_acct_lists','p_lists_v7','p_v7_camp','p_camp_send','p_send_cust','p_cust_loop','p_s1'],
+  nodes:['ACCT','LISTS','V7','CAMP','SEND','CUST','S1','STORELOG'],
+  steps:['Build a filter <b>list</b> (Prospecting), a purchase-aware <b>audience</b> (Marketing), or send to a newsletter\'s <b>Subscribers</b>.','<b>V-7 consent</b> lets through only people marked Agreed; No consent yet, unsubscribed and bounced are held back.','<b>Launch</b> a sequence campaign or <b>Schedule</b> a newsletter issue after a Test send.','The <b>org sender</b> (a shared mailbox or your own server, never a Sinal address) delivers and tracks opens, clicks and unsubscribes; links carry UTM tags.','Replies, showroom visits and clicks come back in as new inbound, and the loop starts again at the inlets.']},
+ heart:{title:'Heartbeat: everything through the Quote',sub:'What flows in, and what each beat pushes out.',
+  pipes:['p_v1_q','p_deal_q','p_cp_q','p_s7_q','p_q_cust','p_cust_q','p_q_deal','p_q_v5','p_v5_ord','p_ord_v6','p_v6_po','p_ord_seed'],
+  nodes:['STORELOG','V1','DEAL','CP','S7','QUOTE','CUST','V5','ORDER','V6','PO','SEED'],organs:['HEART'],
+  steps:['<b>Inflow</b>: a showroom visit, a deal, a Complex Project or an imported PDF/pCon file all arrive as a quote. There is no other way to put a price in front of a customer.','<b>Beat 1 · Sent</b>: share link or email. The linked deal moves to Proposal; Valid until starts ticking.','<b>Beat 2 · Viewed</b>: the customer opens the page; questions flow back into Client Q&A.','<b>Valve</b>: any discount above the rep\'s limit holds here until the named approver signs off.','<b>Beat 3 · Accepted</b>: the deal moves to Verbal Commit. Nothing else fires by itself.','<b>Beat 4 · Convert to order</b>: a Fulfillment-only step freezes the Order snapshot. Switched off at Mozaik today.','<b>Outflow</b>: supplier POs, incoming stock, fulfillment, and OneSeed trees on a paid order, all downstream of that conversion.']},
+ brain:{title:'Brain: how Maya senses and decides',sub:'Sensory input on the left and the bus; decisions land on a human surface.',
+  pipes:['p_s3','p_p1','p_lead_p2','p_s7_q','s_bus','s_riser','s_brain','s_p3','a_p3','a_p4','a_p5','a_p6'],
+  nodes:['S3','P1','INBOUND','LEADS','P2','S7','QUOTE','P3','P4','P5','P6','WORK'],organs:['BRAIN'],
+  steps:['<b>Senses at the intake</b>: P-1 reads every live inbound message (intent, priority, sentiment, SLA); P-2 researches every new company lead.','<b>Senses on the bus</b>: every record event (deal moves, orders, tasks) is visible to the reasoning layer and to reports.','<b>Thinks</b>: Start My Day ranks the shift; summaries and Signals compress records; AI extraction turns PDFs into quote lines.','<b>Speaks</b>: drafts replies, proposes follow-up tasks, answers in StringBoard.','<b>Hands stay human</b>: every output stops on Activities, Today\'s focus or a draft waiting for approval. Nothing is sent by AI alone.']},
+ restock:{title:'Restock cycle',sub:'Safety stock keeps showroom stock topped up.',
+  pipes:['p_inv_po','p_po_sup','p_sup_inv'],
+  nodes:['INV','PO','SUP'],
+  steps:['On Inventory, tap <b>Generate restock POs</b>.','Sinal finds variants where on hand + incoming is below safety stock, grouped by supplier and location.','One draft replenishment PO per group → review → <b>Approve</b> → <b>Mark as sent</b> (incoming rises).','<b>Receive</b>: incoming falls, on hand rises. Without safety-stock values this loop never fires.']}
+};
+const tracePanel=document.getElementById('tracePanel');
+let curTrace='heart';
+function trace(key){
+  curTrace=key;
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.trace===key)));
+  for(const k in pg){pg[k].classList.remove('hot'); if(lg[k]) lg[k].classList.remove('hot');}
+  for(const k in ng) ng[k].classList.remove('hot');
+  for(const k in og) og[k].classList.remove('hot');
+  if(key==='none'||!T[key]){
+    svg.classList.remove('dim');
+    tracePanel.innerHTML='<div class="eyebrow">Trace</div><h3>All pipes</h3><p class="k-dim" style="margin: 0">Every pipe is shown at full strength. Pick a trace above to follow one job, or click any component for its spec sheet.</p>';
+    return;
+  }
+  const t=T[key];
+  svg.classList.add('dim');
+  t.pipes.forEach(p=>{pg[p]&&pg[p].classList.add('hot'); lg[p]&&lg[p].classList.add('hot');});
+  t.nodes.forEach(n=>ng[n]&&ng[n].classList.add('hot'));
+  (t.organs||[]).forEach(o=>og[o]&&og[o].classList.add('hot'));
+  tracePanel.innerHTML=`<div class="eyebrow">Trace</div><h3>${esc(t.title)}</h3><p class="k-dim" style="margin: 0">${esc(t.sub)}</p><ol class="steps">${t.steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>`;
+  try{localStorage.setItem('sinal-trace-v2',key);}catch(e){}
+}
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>trace(c.dataset.trace)));
+
+/* ---------- tables & cards ---------- */
+const BTN=[
+ ['Log walk-in / call','Store Log','Store Log row; name optional for walk-ins; phone/plate checked for be-backs.','Shows in Unassigned until Claim or Who\'s-up; Store Traffic and Store Log reports count it.'],
+ ['Claim','Store Log · Inbound','Owner set; first claim wins.','Org setting may create a CRM task (Store Log default Off, Inbox default Prompt).'],
+ ['Create quote','Store Log · Lead','Draft quote linked to the visit or lead; no account needed.','Leaving draft creates or matches Account + Contact (the lead converts).'],
+ ['Convert lead','Lead','Account + Contact, optional Deal.','Lead history shows read-only on the new records; matching custom fields copy over.'],
+ ['Create deal','Quote (no deal)','Was Track deal; disabled until the quote has a customer.','Skip leaves the quote standalone; on Accept the rep is asked to create the deal (auto-create is Off at Mozaik).'],
+ ['Share link / Share by Email','Quote','Draft → Sent; Valid until stamped; email + customer PDF from your mailbox.','Linked deal advances to Proposal; partner contact is CC\'d.'],
+ ['Customer opens link','Public page','Quote → Viewed.','Questions arrive in Client Q&A and flag the Quotes nav until answered.'],
+ ['Discount above my limit','Quote','Saves; supplier cap applied on the line.','Send, share and accept wait on a named Discount Approver.'],
+ ['Accept','Public page · Quote','Quote → Accepted.','Deal moves to Verbal Commit. No order is created.'],
+ ['Share → Team','Quote','Teammates get a notification and an email with a link; PDF optional.','No status change and no customer link.'],
+ ['Convert to order','Quote','Fulfillment role and org admins only. Frozen Order snapshot with parties, commission, rounding and sets.','Greyed out for everyone else; switched off org-wide at Mozaik until fulfilment is ready.'],
+ ['Cancel quote','Quote ⋯ menu','Draft → archived; sent → Rejected.','A sole open deal goes Closed Lost; blocked while an order is linked.'],
+ ['Generate from a customer order','Purchase orders','One draft PO per supplier; covered lines skipped. The button is no longer on the order.','PO intent is customer fulfillment; each PO line links to its order line.'],
+ ['Mark as sent','Purchase order','PO → Sent.','Incoming stock rises at the receiving location.'],
+ ['Receive','Purchase order','Incoming ↓, on hand ↑.','Linked order lines\' received qty rises; order fulfillment status advances by itself.'],
+ ['Generate restock POs','Inventory','Draft replenishment PO per supplier + location below safety stock.','Feeds the same approve → send → receive loop.'],
+ ['Plan my day / Refresh plan','Dashboard','AI ranks activities, deals and inbox into Today\'s focus.','Add as task takes the item off Focus.'],
+ ['Launch','Sequence campaign','Enrolls the list; email steps send from the rep\'s mailbox, call and to-do steps become activities.','Replies stop the sequence; unsubscribed and bounced are skipped.'],
+ ['Send campaign / newsletter','Marketing','Asks you to confirm; goes out from the org sender.','Only people marked Agreed receive it; No consent yet are held back.'],
+ ['Newsletter sign-up','Website','A Subscriber row, confirmed by email.','No lead until someone clicks Create lead.'],
+ ['Event sign-up','Event page','Registrant with QR ticket, waitlist and reminders.','Becomes a lead stamped with the event and store.'],
+ ['Send from my mailbox','Inbox reply','Reply leaves from your own address.','Thread moves to Transferred: set aside, not resolved.'],
+ ['Archive','Inbox','Was Dismiss.','Thread returns to the inbox when the customer writes again.'],
+ ['Merge duplicates','Org Admin · Data quality','Quotes, orders, deals and history move to the record you keep.','Undo from History; Maya can suggest merges but an admin accepts each one.'],
+ ['Add company lead','Leads · Add','Lead record created.','Background web research writes Signals (unverified).'],
+ ['(Incoming message)','Any connected channel','AI triage fields stored; optional draft; routed to owner or pool.','SLA clock runs; spam is parked; nothing is sent without a person.']
+];
+document.getElementById('btnTable').innerHTML=BTN.map(r=>`<tr><td><span class="kbd">${esc(r[0])}</span><span class="where">${esc(r[1])}</span></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+
+const G=[
+ ['n','1,089','Inbound threads','All sources in the Inbound queue: Focus 405 · Awaiting 298 · Urgent 10 · Spam 58.'],
+ ['w','402','Unassigned threads','Inbound Unassigned folder. Dashboard all-time view: 2,386 unassigned, 965 awaiting reply.'],
+ ['g','0','SLA breaches','Dashboard inbox insights. Median first response is not computed yet (—).'],
+ ['r','0','Lead assignment rules','Org Admin → Lead intake. Also 0 website lead forms.'],
+ ['r','0 · 1','Walk-ins · calls (30 days)','Dashboard Store Traffic card on Balamir\'s view.'],
+ ['w','49 : 2','Won : lost','Win-rate-by-owner card, deals closed this period.'],
+ ['g','$6.90','AI cost this month','8,837,506 tokens across 2,043 requests; 4,786 runs in the AI console. No budget cap set.'],
+ ['r','0 / 3','Ad & analytics feeds','Google and LinkedIn: OAuth not configured on server. Meta: not connected.'],
+ ['w','10 / 11','Workspace setup','Remaining step: install and verify the website tracking snippet.'],
+ ['g','0','Failed background jobs','Jobs & queues: 0 pending, 0 failed, 0 mailbox sync errors.']
+];
+document.getElementById('gauges').innerHTML=G.map(g=>`<div class="gauge ${g[0]}"><span class="l">${esc(g[2])}</span><span class="n">${esc(g[1])}</span><p>${esc(g[3])}</p></div>`).join('');
+
+const LK=[
+ ['', 'Inbound has pressure but no routing valve','402 threads sit in Unassigned and there are zero lead assignment rules. Every new thread waits for someone to claim it, unless the line itself has an assignment mode.','Set Division or Individuals assignment on each shared inbox and WhatsApp line, then add first-match rules by source (for example kurumsal@ → Kurumsal division).','Inbound Unassigned 402 · Lead intake: "No rules yet"'],
+ ['', 'The pipeline records wins more than it forecasts','49 won against 2 lost. Accepting a quote with no deal auto-creates a Closed-Won deal, so many deals are born already won. Lost business rarely gets a record, which inflates win rate and starves the forecast.','Have reps tap Track deal when a quote is first sent (the prompt already exists on the first line), and make Closed Lost with a reason part of the weekly clean-up.','Win rate by owner: 13 of 15 reps at 100%'],
+ ['', 'The floor inlet may be dry','The Store Traffic card read 0 walk-ins and 1 call for 30 days. Store Log is the top of the retail funnel; if visits aren\'t logged, traffic-to-sale conversion can\'t be measured and Store Log reports go blank.','Check Store Log Analysis org-wide. If the card was just scoped to my view, ignore this; if not, make "Log walk-in" the reception habit at all four locations.','Dashboard → Store Traffic → Last 30 days'],
+ ['', 'Marketing gauges have no feed','The pixel isn\'t verified and none of the three ad feeds are connected. MER and ROAS can\'t compute, Site visitors stays empty, and email-click identity stitching waits on allowed domains.','Paste the snippet on mozaikdesign.com and mozaikoutlet.com, add them to Allowed domains, Verify, then connect Meta. Google and LinkedIn need the server OAuth client set up by Sinal.','Tracking & connectors · setup 10/11'],
+ ['mid','ERP is a bucket, not a pipe','Logo comes in as a file of fatura history: one-way, batch. Stock does not mirror Logo yet, so PO receive is the only inbound stock path. Two systems can disagree on stock until that ships.','Decide which system is stock truth during the gap, and schedule a regular Logo file import so invoices and lifetime revenue stay current.','Help: Inventory → ERP note'],
+ ['mid','Channels without pipes','Instagram DMs aren\'t ingested; card checkout isn\'t in the product; shop and storefront orders live outside the CRM chain (three kinds of "order").','Keep these in mind when reading revenue: Insights CRM revenue is not total revenue.','Features page · Data objects guide'],
+ ['pos','The AI pumps are cheap and well-placed','2,043 AI requests cost $6.90 this month; triage runs at about $0.0005 a thread. Every AI output stops at a human surface, so the risk sits in adoption, not cost or rogue sends.','Set a monthly budget cap anyway (both fields are blank), and switch on monitoring and draft replies if they aren\'t live yet.','AI settings · Budgets & guardrails']
+];
+document.getElementById('leaks').innerHTML=LK.map(l=>`<article class="leak ${l[0]}"><h3>${esc(l[1])}</h3><p>${esc(l[2])}</p><p class="fix">${esc(l[3])}</p><p class="ev">Evidence: ${esc(l[4])}</p></article>`).join('');
+
+const CR=[
+ ['Workspace',['General & branding, company profile','Members, invite email, custom roles','Sales departments (divisions)','Locations (stock & showrooms)','Quotes: numbering, templates, rounding, wording','Orders: allow convert, deal stage on accept, deposit','Public site & your own domains','Commissions · collaboration','Permission defaults · access history']],
+ ['CRM',['Pipelines: stages, win %, stale thresholds','Win/loss reasons · goals','Custom fields · labels','Lead sources (inbound vs outbound)','Lead checklists (optional convert gate)','Store Log outcomes, Who\'s up, assign tasks','Checkouts · partner types']],
+ ['Prospecting',['Email sending: org sender (shared mailbox or SMTP)','Lead intake & assignment rules','Inbox monitoring, AI drafts, digest','Website lead forms','Tracking pixel, allowed domains, consent','Google · Meta · LinkedIn feeds · Supermetrics sheet','Online shop (WooCommerce) & link tags']],
+ ['Catalog setup',['Categories · metafields · collections','Inventory & safety stock','Storefront: B2C shop preview','B2B buyer portal']],
+ ['Integrations',['Business communications (shared inboxes, WhatsApp lines)','Comms ingestion (backfill lookback, default 730 days)','Quote mailbox import','Jobs & queues','AI settings: model, budgets, prompts, run log','Claude MCP tokens · Sprouts · OneSeed','Data quality: duplicates · App usage']]
+];
+const REL=[
+ ['9 Nov','Newsletter subscribers, apart from leads','O-1 · S-4 · T-30','Newsletter sign-ups go to Marketing → Subscribers and no longer create leads. Mailchimp exports import here. The Leads tank stops filling with newsletter noise.'],
+ ['5 Nov','Store Log: contact and quote on the list','T-10 → M-3','Visits show their contact and quote, with a Has quote filter. Quotes and visits find each other over 7 days, so floor traffic can be tied to quotes without manual linking.'],
+ ['4 Nov','Marketing email only to people who agreed','V-7','Consent is now a hard valve: campaigns, newsletters and event follow-ups reach only Agreed people. Everyone else is No consent yet. A first Mozaik newsletter reaches nobody until consent is recorded or imported.'],
+ ['4 Nov','Emails come from your own addresses','O-3 · S-6','The send provider is now the org sender (shared mailbox or own server). Sinal no longer emails customers from its own address; invites leave from the rep\'s mailbox.'],
+ ['3 Nov','Duplicates: find and merge','M-1 · C-0','Org admins merge doubled accounts, contacts, deals and quotes, with undo. Accounts fell from 10,738 to about 5,200 after de-duplication.'],
+ ['1–2 Nov','Store analytics','T-10 → R-1','Six report pages read the Store Log: overview, busy times, arrival and cars, visitors, staff, conversion.'],
+ ['26–29 Oct','Quote rounding, customer name, orders follow the quote','M-3 · M-4','Customer prices can round to whole amounts; quotes are always addressed to the customer, never the payer; an order copies rounding and sets. Inbox Dismiss became Archive. App usage added for admins.'],
+ ['25 Oct','Events, own web address, shop products, attribution, Supermetrics','S-4 · X-1 · O-2 · R-2','Event registrants become leads. Public pages can open on your own domain. Emails carry shop products and UTM tags. Marketing Analytics gains Attribution and reads ad data from a Supermetrics Google Sheet, which works without the native ad feeds.'],
+ ['22 Oct','Fulfillment role and Convert to order','M-3 → M-4 · F-1','The biggest change to the main line: accepting a quote no longer creates the order. Only Fulfillment and org admins can convert, and the Create supplier POs button left the order. The line now pauses at Accepted by design.'],
+ ['22 Oct','Activities: one list','H-1','My Tasks and Follow-ups are gone. Inbox and Store Log assignments sit on one Activities list with Urgent, To-do and Done.'],
+ ['20–22 Oct','Quotes: share with your team, sections, Details panel, compositions','M-3','Quotes can be shared internally without changing status; sections split a quote by room; compositions price by the set; Track deal became Create deal.'],
+ ['17–19 Oct','Quote lines, brand markup, rate-change review; Inbox Transferred','M-3 · X-2 · T-20','Lines edit in place and can price on Retail or Enterprise individually. Brand rate changes raise a review banner instead of repricing. Replying from your own mailbox moves a thread to Transferred.'],
+ ['13–16 Oct','Calendar, Inbox rail, leaderboard, multi-person leads, deal health','S-6 · T-20 · R-1 · T-30 · M-2','Calendar events stop becoming tasks and sync both ways. Finished threads leave the queue by themselves. Leads can hold several people. Deals get Watch and Rotting health. Every report exports to PDF and the Team leaderboard appears.']
+];
+document.getElementById('relTable').innerHTML=REL.map(r=>`<tr><td>${esc(r[0])}</td><td><b style="color: var(--ink);font-weight: 600">${esc(r[1])}</b></td><td><span class="where" style="margin: 0">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join('');
+document.getElementById('control').innerHTML=CR.map(c=>`<div><h3>${esc(c[0])}</h3><ul>${c[1].map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+
+/* ================= Rev J · Where it's stuck (27 Dec 2026 live re-check; Rev I was 17 Dec) ================= */
+const NST={S1:'ok',S2:'ok',S3:'weak',S4:'weak',S6:'stuck',S5:'ok',S7:'weak',STORELOG:'weak',INBOUND:'ok',LEADS:'weak',P1:'ok',P2:'ok',
+ V1:'ok',V2:'stuck',V3:'stuck',V4:'ok',ACCT:'ok',DEAL:'ok',CP:'stuck',QUOTE:'ok',V5:'ok',ORDER:'weak',V6:'stuck',PO:'stuck',SUP:'ok',
+ INV:'stuck',SEED:'na',CUST:'weak',LISTS:'stuck',V7:'stuck',CAMP:'stuck',SEND:'stuck',P3:'ok',P4:'weak',P5:'ok',P6:'ok',WORK:'ok',
+ INS:'ok',MKT:'weak',MCP:'na',NOTIF:'ok',ADMIN:'na'};
+const PST={p_s1:'ok',p_s2:'ok',p_s4:'weak',p_s3:'weak',p_p1:'ok',p_sl_v1:'ok',p_v1_q:'ok',p_sl_lead:'weak',p_in_v2:'ok',p_v2_acct:'stuck',
+ p_in_v3:'weak',p_s6_v3:'stuck',p_v3_lead:'stuck',p_lead_p2:'ok',p_lead_v4:'ok',p_v4_acct:'ok',p_s5_acct:'ok',p_s7_q:'ok',p_s7_acct:'weak',
+ p_acct_deal:'ok',p_deal_q:'ok',p_q_deal:'weak',p_deal_cp:'stuck',p_cp_q:'stuck',p_q_cust:'weak',p_cust_q:'weak',p_q_v5:'ok',p_v5_ord:'stuck',
+ p_ord_seed:'na',p_ord_v6:'stuck',p_v6_po:'stuck',p_po_sup:'stuck',p_sup_inv:'stuck',p_inv_ord:'stuck',p_inv_po:'stuck',
+ p_acct_lists:'stuck',p_lists_v7:'stuck',p_v7_camp:'stuck',p_camp_send:'stuck',p_send_cust:'stuck',p_cust_loop:'weak',
+ s_bus:'ok',s_riser:'ok',s_ins:'ok',s_mkt:'weak',s_mcp:'na',s_notif:'ok',s_p3:'ok',s_brain:'ok',a_p3:'ok',a_p4:'weak',a_p5:'ok',a_p6:'ok'};
+const STN={ok:'Flowing',weak:'Weak pressure',stuck:'Stuck',na:'No data'};
+const ASOF='27 Dec 2026';
+
+/* Rev J readings, 27 Dec 2026 (Rev I was 17 Dec). Same 27 rows as the 15 Oct Flow Status sheet, plus 2 compliance rows added on 8 Nov.
+   "was" = the 15 Oct status, so each card shows its direction of travel. */
+const COMP=[
+ {n:'Rep mailboxes → timelines',st:'ok',was:'ok',ev:'Six shared mailboxes connected and active: a new one, online@, joined info@, kurumsal@, onlinedestek@, designshop@ and ankarasube@. No mailbox sync errors any more (Onur\'s mailbox is gone). Background jobs: none pending, none failed.',blk:'#145 forwarded email missing from thread',ids:['S5'],pp:['p_s5_acct']},
+ {n:'Shared inbox + AI triage',st:'ok',was:'ok',ev:'442 open threads (332 on 17 Dec), 1,956 resolved (1,781), 851 archived (806), 4,272 parked as spam, 7 urgent (3). Over the holidays the queue grew faster than it was worked. 30 people used the inbox in 30 days.',blk:'Routing is the leak, not triage (see Inbound routing valve)',ids:['S2','P1','INBOUND'],pp:['p_s2','p_p1','p_in_v2']},
+ {n:'Website forms → Leads',st:'weak',was:'ok',ev:'388 leads (300 on 17 Dec), 88 created in ten days, faster again. The Sinal contact-us form still holds 0 threads and website forms still have no default reply mailbox. Leads was opened by 21 people in 30 days.',blk:'#154, #199, #191',fix:'Pick the default reply mailbox for website forms, then embed the Sinal form on the site.',ids:['S4','LEADS'],pp:['p_s4','p_in_v3']},
+ {n:'PDF → quote import',st:'ok',was:'ok',ev:'Not re-measured on 27 Dec. On 15 Oct: 52 quote PDF imports by 7 reps.',blk:'Paste-to-draft-deal flow not built',ids:['S7','QUOTE'],pp:['p_s7_q']},
+ {n:'Store Log intake',st:'ok',was:'ok',ev:'3,947 entries since 23 Sep (3,592 on 17 Dec); 389 in ten days: Ortaköy 346, Outlet 29, Ankara 10, DesignShop 4. DesignShop is logging again (last visit 25 Dec) after three silent weeks. 31 of 33 active people used Store Log in 30 days.',blk:'Ankara and DesignShop still log very little',ids:['S1','STORELOG','V1'],pp:['p_s1','p_sl_v1','p_v1_q']},
+ {n:'Quote builder',st:'ok',was:'ok',ev:'1,735 active quotes since 1 Sep (1,544 on 17 Dec; 217 created in ten days), 12,559 lines (11,236). About 330 quotes since 1 Sep were archived in the same ten days (424 archived in all). 18 people own quotes created in the last 30 days; 28 used Quotes.',blk:'Enterprise calculator is the only build work still open (6 Nov direction)',ids:['QUOTE','V5'],pp:['p_deal_q','p_q_v5']},
+ {n:'Supplier pricing policies',st:'ok',was:'ok',ev:'Not re-measured on 27 Dec. On 15 Oct: 136 suppliers; 1,003 quote lines priced from a supplier.',blk:'',ids:['SUP','QUOTE'],pp:[]},
+ {n:'Deal pipeline',st:'ok',was:'ok',ev:'2,232 deals (1,288 on 17 Dec). Only 137 were created in ten days; the rest are historical: 958 closed deals dated 2014 to Aug 2026 now sit in the pipeline (122 on 17 Dec), most added 20–22 Dec, alongside the Logo sync. Since 1 Sep: about 602 won and 300 lost; 282 of the 300 losses carry a reason. 130 deals closed since 17 Dec, 89 won and 41 lost. 28 people used Deals in 30 days.',blk:'#117–#119, #185, #190, #209 · historical deals inflate every all-time won count',ids:['DEAL','ACCT'],pp:['p_acct_deal','p_deal_q']},
+ {n:'Quote → Order',st:'weak',was:'ok',ev:'Orders now reach Sinal tied to quotes, but through Logo, not by conversion. The 20 Dec Logo sync brought in 706 orders dated August to 14 December, 286 of them linked to a Sinal quote; 125 orders now hang off quotes created since 1 Sep. Inside Sinal the switch still reads Off and O-0064 is still the only CRM order. 600 quotes show Accepted (507), 96 since 17 Dec.',blk:'Since 22 Oct only the Fulfillment role and org admins can convert. One sync run so far; none since 20 Dec',fix:'Confirm the Logo sync is scheduled, not one-off; then decide whether Sinal orders come from Logo or from Convert to order.',ids:['QUOTE','V5','ORDER'],pp:['p_q_v5','p_v5_ord'],stop:'ORD'},
+ {n:'Maya AI (sales side)',st:'ok',was:'ok',ev:'1–27 Dec: 21,012 AI requests, 70.1M tokens, $71.24. The rate eased over the holidays to about $2.10 a day since 17 Dec ($3.30 the ten days before). OpenRouter $54.65 (20,803 calls); ElevenLabs 98 calls, 36.4 h of audio ($10.34); Recall.ai 13 meetings, 11.7 h ($5.83, on Mozaik\'s own key). Still no monthly budget cap.',blk:'#547 Maya should ask unknown WhatsApp customers for their quote number',ids:['P3','P5','P6','WORK'],pp:['s_p3','a_p3','a_p5','a_p6','s_brain']},
+ {n:'Partner / reseller tracking',st:'ok',was:'ok',ev:'Not re-measured on 27 Dec. On 15 Oct: 190 partners on 139 deals, 200 quotes, 19 orders.',blk:'',ids:['ACCT'],pp:[]},
+ {n:'Outlook calendar sync',st:'ok',was:'ok',ev:'Not re-measured on 27 Dec. On 15 Oct: 16 people syncing, 1,803 meetings.',blk:'',ids:['S5'],pp:[]},
+ {n:'Data hygiene (de-duplication)',st:'ok',was:'new',ev:'5,425 active accounts and 5,402 contacts (4,741 and 5,144 on 17 Dec): accounts grew by 684 in ten days, most likely with the Logo sync and the historical deals. Worth a duplicates pass before January reporting.',blk:'Augusta, 6 Nov',ids:['ACCT'],pp:[]},
+ {n:'Quote Sent / Viewed → deal stage',st:'weak',was:'weak',ev:'Share links keep growing: 97 quotes are visible to the client (64 on 17 Dec) and 55 show as Viewed (37). 1,396 of 1,735 quotes have left Draft (80%); 339 are still drafts.',blk:'Share link on 6% of quotes',fix:'Keep pushing the share link so Viewed fires; clear stale drafts weekly.',ids:['QUOTE','CUST','DEAL'],pp:['p_q_cust','p_cust_q','p_q_deal']},
+ {n:'Store Log → outcome / conversion',st:'weak',was:'weak',ev:'Back under the line: outcome set on 79% of visits since 15 Oct (80% on 17 Dec), 71% across everything since 23 Sep, 67% of the 389 visits since 17 Dec and 57% over Christmas (24–26 Dec). Since 15 Oct, 543 visits link to a quote (458) and 139 are marked Sale (121). 202 converted to a lead or contact (157). 803 entries were never claimed (752).',blk:'80% compliance target (6 Nov direction): met on 17 Dec, lost over the holidays',fix:'Back-fill outcomes for the holiday visits; outcome by end of day on every visit.',ids:['STORELOG'],pp:['p_sl_lead']},
+ {n:'Open-deal hygiene',st:'weak',was:'new',ev:'Slipped over the holidays. Of 372 open deals, only 164 (44%) have a scheduled next step (228 on 17 Dec); 156 have none (119) and 52 are overdue (36). 52 have no close date (44), 69 are past their close date (48) and 128 have had no activity for 14 days (108).',blk:'From 6 Nov, deals without a next step and close date are out of forecast',fix:'First week of January: every open deal gets a next step and a 2027 close date, or is closed.',ids:['DEAL'],pp:['p_acct_deal']},
+ {n:'WhatsApp (personal line)',st:'weak',was:'weak',ev:'All four WhatsApp Web lines connected (Retail Sales, Design Shop, Ankara, Outlet Satış), all on No assignment, so labels remain the only routing; 66 threads open across them, 41 on Retail Sales.',blk:'#177 import history',fix:'Reps label every chat, or set an assignment pool per line.',ids:['S3'],pp:['p_s3']},
+ {n:'Insights & dashboards',st:'ok',was:'weak',ev:'26 of 33 active people used Insights in 30 days. Q4 targets were raised a third time, to €12.38M across 18 people (€12.08M on 17 Dec): €11.10M won, 90%, with 96% of the quarter gone, so €1.28M to go in four days. 7 of 18 are above target (6). The goals page still shows everyone under "No department".',blk:'#83, #99, #211',ids:['INS'],pp:['s_ins']},
+ {n:'Order → fulfilled',st:'stuck',was:'stuck',ev:'Orders now exist from Logo, but none move through fulfilment in Sinal; O-0064 is still unpaid and unfulfilled.',blk:'Fulfilment status not being updated',fix:'Comes back with the Order switch or a fulfilment status from Logo.',ids:['ORDER','V6'],pp:['p_ord_v6','p_inv_ord'],stop:'V6'},
+ {n:'Supplier purchase orders',st:'stuck',was:'stuck',ev:'0 purchase orders, so "PO sent → incoming ↑" has never fired.',blk:'Was due to start the week of 16 Nov; six weeks on, nothing visible in the workspace',fix:'Mozaik purchasing owner defines the PO process.',ids:['PO','SUP'],pp:['p_v6_po','p_po_sup']},
+ {n:'Inventory / stock',st:'stuck',was:'stuck',ev:'Still no stock feed; the Logo sync brought orders, not stock. Restock alerts and stock status on the quote PDF stay dead.',blk:'Depends on Logo stock sync (V1-5)',fix:'Add stock to the Logo sync.',ids:['INV'],pp:['p_sup_inv','p_inv_po','p_inv_ord']},
+ {n:'Product catalog',st:'stuck',was:'stuck',ev:'Still 1 product in the catalog, a draft test item. Catalog pages were opened by 5 people in 30 days.',blk:'Mozaik catalog audit (Track 2). Was due to start the week of 16 Nov; nothing visible yet',fix:'Load the catalog.',ids:['QUOTE'],pp:[]},
+ {n:'Logo ERP live sync',st:'weak',was:'stuck',ev:'First movement since September: a Logo sync ran on 20 Dec (the previous one was 18 Sep) and brought in 706 orders dated August to 14 December, so the newest Logo order is now 14 Dec, not 18 Aug. About 1,200 older orders also left the archive: 6,472 active, 16,656 archived. No run since 20 Dec, and no stock or catalog came with it.',blk:'Is it scheduled, or was it a one-off import?',fix:'Confirm a regular schedule; extend it to stock and catalog (V1-5).',ids:['S7','INV'],pp:['p_s7_acct'],stop:'LOGO'},
+ {n:'Complex Projects',st:'stuck',was:'stuck',ev:'2 Complex Projects, neither updated since 9 Oct. A Projects area was opened by 25 people in 30 days and Sales projects by 19, but nothing new was saved there.',blk:'End-to-end QA; partner access',fix:'Assign a Mozaik project owner.',ids:['CP','DEAL'],pp:['p_deal_cp','p_cp_q']},
+ {n:'Purchasing assistant',st:'stuck',was:'stuck',ev:'Not built, because there is no PO data to read.',blk:'Depends on POs (V1-3b)',fix:'Comes with the PO workflow.',ids:['PO','P4'],pp:[]},
+ {n:'Marketing campaigns / sequences',st:'stuck',was:'stuck',ev:'The two newsletters drafted on 10 Dec ("Customer Newsletter" and "January 2027") have not been touched since. 2 subscribers, 0 campaigns, 1 prospecting list, and no org sender (planned for 2027), so the January issue cannot go out. 13 people opened Marketing pages in 30 days.',blk:'Org sender planned for 2027; the Mailchimp list is not imported',fix:'Decide this week whether "January 2027" goes out: it needs the org sender and the Mailchimp import first.',ids:['LISTS','V7','CAMP','SEND'],pp:['p_acct_lists','p_lists_v7','p_v7_camp','p_camp_send','p_send_cust']},
+ {n:'Prospecting (Sprouts)',st:'stuck',was:'stuck',ev:'Sprouts is still disconnected; Prospecting was opened by 7 people in 30 days. Still one prospecting list.',blk:'',fix:'Run a first saved search for Kurumsal targets.',ids:['S6'],pp:['p_s6_v3']},
+ {n:'WhatsApp Business API',st:'stuck',was:'stuck',ev:'All four lines run on WhatsApp Web; no Cloud API line is connected.',blk:'Mozaik decision to upgrade',fix:'Decide whether to move off WhatsApp Web.',ids:['S3'],pp:[]},
+ {n:'Instagram DMs, checkout, storefront',st:'stuck',was:'stuck',ev:'No pipes into the CRM; storefront module not configured (V3-2).',blk:'Catalog + inventory; site owner',fix:'Scope in V3.',ids:[],pp:[]}
+];
+const EXTRA=[ /* stuck on the drawing but tracked as leaks, not sheet rows */
+ {n:'Inbound routing valve',st:'stuck',was:'stuck',ev:'The queue is refilling: 371 unassigned threads (256 on 17 Dec, 994 on 28 Nov) and 400 awaiting a reply (291). A sixth shared mailbox, online@, was connected and also set to No assignment; all six mailboxes and all four WhatsApp lines are unrouted. 371 of 442 open threads (84%) have no owner. onlinedestek@ (133) and designshop@ (109) hold the most, then info@ (80) and online@ (44).',blk:'Org Admin → WhatsApp & shared inboxes',fix:'Set Division or Individuals assignment on each inbox and line, starting with onlinedestek@, designshop@ and the new online@.',ids:['V2','INBOUND'],pp:['p_v2_acct'],stop:'V2',leak:true},
+ {n:'Lead assignment rules',st:'stuck',was:'stuck',ev:'Still 0 rules, so the 88 leads added since 17 Dec all landed in Unassigned unless someone picked them up.',blk:'Org Admin → Lead intake',fix:'Add first-match rules by source.',ids:['V3','LEADS'],pp:['p_v3_lead','p_s6_v3'],stop:'V3',leak:true},
+ {n:'Marketing feeds & pixel',st:'weak',was:'stuck',ev:'The pixel is verified and counting. Meta is ready to connect but not connected; Google and LinkedIn are still not available on the server; no Supermetrics sheet has been added. 0 of 3 ad feeds live, so MER and ROAS stay blank.',blk:'Server OAuth (Google, LinkedIn)',fix:'Connect Meta, and feed Google and LinkedIn ad data through the Supermetrics Google Sheet, which needs no Sinal OAuth.',ids:['MKT'],pp:['s_mkt'],leak:true}
+];
+const NOTE={
+ S1:'3,947 Store Log entries since 23 Sep; 389 since 17 Dec. DesignShop logging again.',S2:'6 shared mailboxes (online@ is new); 30 inbox users in 30 days.',
+ S3:'Four numbers on WhatsApp Web, all connected, all on No assignment. The Business API line is unused.',S4:'388 leads, 88 since 17 Dec; the contact-us form holds 0 threads and website forms still have no default reply mailbox.',
+ S6:'Sprouts disconnected; 1 prospecting list.',S5:'No mailbox sync errors.',
+ S7:'PDF imports flowing. Logo synced on 20 Dec for the first time since 18 Sep: 706 orders, newest dated 14 Dec.',STORELOG:'79% of visits since 15 Oct have an outcome: just under the 80% target after Christmas. 202 converted; 803 never claimed.',
+ INBOUND:'442 open · 1,956 resolved · 851 archived · 4,272 spam. Growing over the holidays; routing is still the problem.',LEADS:'388 leads; Leads page used by 21 people in 30 days.',P1:'Triage runs on every live message.',P2:'Runs on company leads.',V1:'Claiming works, but 803 Store Log entries were never claimed.',
+ V2:'No routing valve: 371 of 442 open threads unassigned; all six mailboxes and four WhatsApp lines set to No assignment.',V3:'Still 0 assignment rules.',V4:'Convert works; 202 Store Log conversions.',
+ ACCT:'5,425 accounts (+684 in ten days) and 5,402 contacts.',DEAL:'2,232 deals, 958 of them historical (2014 to Aug 2026). Of 372 open deals, 156 have no next step (119) and 69 are past their close date (48).',
+ CP:'2 projects, idle since 9 Oct.',QUOTE:'1,735 quotes since 1 Sep, 12,559 lines, 600 accepted, 55 viewed by clients; 125 orders from Logo now link back to them.',
+ V5:'Discount approvals flowing.',ORDER:'Convert switch still Off; O-0064 the only CRM order. Logo now feeds orders in: 6,472 active, 706 synced on 20 Dec, many linked to their quote.',V6:'No fulfilment status moves in Sinal; 0 POs.',
+ PO:'0 purchase orders.',SUP:'Suppliers priced; no POs go out to them.',INV:'No stock data; the Logo sync carried orders only.',
+ SEED:'No data.',CUST:'97 quotes visible to the client by share link (64); 55 Viewed (37).',LISTS:'1 prospecting list, 2 subscribers.',V7:'Nothing to filter yet.',CAMP:'0 campaigns; 2 newsletters drafted on 10 Dec, untouched since.',SEND:'No org sender yet, by plan: customer email sending is planned for 2027. The "January 2027" newsletter waits on it.',
+ P3:'Start My Day in use.',P4:'#547 Maya should ask unknown WhatsApp customers for their quote number.',P5:'Drafts and quick replies in use.',P6:'In use. Meeting recordings (Recall.ai, ElevenLabs) are about a fifth of the December AI bill.',WORK:'Activities used by 32 people in 30 days.',
+ INS:'26 Insights users in 30 days; Q4 at 90% of €12.38M with 96% of the quarter gone.',MKT:'Pixel verified; 0 / 3 ad feeds, no Supermetrics sheet.',MCP:'Not checked.',NOTIF:'In use.',ADMIN:'3 support tickets: 2 open, 1 waiting.',
+ HEART:'Beating: 1,735 quotes since 1 Sep; Logo orders now link back to them.',BRAIN:'21,012 AI requests in the first 27 days of December.'
+};
+
+/* paint statuses onto the drawing */
+for(const id in pg){
+  const st=PST[id]||'na'; pg[id].setAttribute('data-st',st);
+  const p=P[id], k=p.k||'pipe';
+  const h=document.createElementNS(NS,'path');
+  h.setAttribute('d',pathD(p.pts)); h.setAttribute('class','halo');
+  h.setAttribute('stroke-width',(k==='sig'||k==='sig ai')?8:15); h.setAttribute('filter','url(#blurR)');
+  pg[id].insertBefore(h,pg[id].firstChild);
+}
+const haloLayer=document.createElementNS(NS,'g'); svg.insertBefore(haloLayer,nodeLayer);
+const nh={};
+for(const id in N){
+  const n=N[id]; if(!ng[id]) continue;
+  const st=NST[id]||'na'; ng[id].setAttribute('data-st',st);
+  let h;
+  if(n.t==='pump'){h=el('circle',{cx:n.cx,cy:n.cy,r:(n.r||20)+4},haloLayer);}
+  else if(n.t==='valve'){h=el('circle',{cx:n.cx,cy:n.cy,r:19},haloLayer);}
+  else{h=el('rect',{x:n.x-4,y:n.y-4,width:n.w+8,height:n.h+8,rx:6},haloLayer);}
+  h.setAttribute('class','nhalo'); h.setAttribute('data-st',st); h.setAttribute('stroke-width',7); h.setAttribute('filter','url(#blurR)');
+  nh[id]=h;
+}
+
+/* 27 Dec readings */
+const bubs15=[
+ {x:580,y:304,w:70,k:'LOGGED',v:'3,947',c:'g',ids:['STORELOG']},{x:656,y:304,w:76,k:'OUTCOME',v:'79%',c:'w',ids:['STORELOG']},
+ {x:400,y:368,w:76,k:'OPEN',v:'442',c:'g',ids:['INBOUND']},{x:482,y:368,w:80,k:'UNASSIGNED',v:'371',c:'r',ids:['V2','INBOUND']},
+ {x:332,y:524,w:56,k:'RULES',v:'0',c:'r',ids:['V3']},{x:275,y:469,w:80,k:'AI · 1–27 DEC',v:'$71.24',c:'g',ids:['P1']},
+ {x:120,y:525,w:96,k:'SPROUTS',v:'off',c:'r',ids:['S6']},
+ {x:790,y:476,w:92,k:'WON : LOST 1 SEP',v:'602 : 300',c:'g',ids:['DEAL']},
+ {x:1105,y:300,w:84,k:'OUT OF DRAFT',v:'80%',c:'w',ids:['QUOTE','CUST']},{x:1225,y:350,w:70,k:'QUOTES',v:'1,735',c:'g',ids:['QUOTE']},
+ {x:1020,y:600,w:90,k:'CATALOG',v:'1 product',c:'r',ids:['QUOTE']},
+ {x:880,y:575,w:80,k:'PROJECTS',v:'2',c:'r',ids:['CP']},
+ {x:820,y:725,w:124,k:'LOGO · LAST SYNC',v:'20 Dec',c:'w',ids:['S7','INV']},
+ {x:1490,y:475,w:84,k:'ACCEPTED',v:'600',c:'g',ids:['QUOTE','ORDER']},{x:1490,y:507,w:92,k:'ORDERS',v:'6,472 · Logo',c:'w',ids:['ORDER','V6']},
+ {x:1460,y:645,w:60,k:'POs',v:'0',c:'r',ids:['PO']},{x:1480,y:770,w:84,k:'STOCK FEED',v:'none',c:'r',ids:['INV']},
+ {x:350,y:180,w:56,k:'LISTS',v:'1',c:'w',ids:['LISTS']},{x:740,y:180,w:90,k:'NEWSLETTERS',v:'2 drafted',c:'w',ids:['CAMP']},
+ {x:930,y:180,w:76,k:'SENDER',v:'2027',c:'n',ids:['SEND']},
+ {x:1045,y:822,w:84,k:'INSIGHTS 30D',v:'26 ppl',c:'g',ids:['INS']},{x:1235,y:822,w:70,k:'FEEDS',v:'0 / 3',c:'r',ids:['MKT']},
+ {x:1235,y:790,w:76,k:'PIXEL',v:'verified',c:'g',ids:['MKT']}
+];
+const b15=[];
+bubs15.forEach(b=>{
+  const g=el('g',{class:'bub p15 '+b.c},bubLayer);
+  el('rect',{x:b.x-b.w/2,y:b.y-14,width:b.w,height:28,rx:14},g);
+  txt(g,b.x,b.y-3,b.k,'k','middle');txt(g,b.x,b.y+10,b.v,'v','middle');
+  const ti=el('title',{},g);ti.textContent=b.k+': '+b.v+' ('+ASOF+')';
+  b15.push([g,b.ids]);
+});
+
+/* stop markers: where the flow dies */
+const stops={};
+function stopMark(key,cx,cy,label,lx,ly,anchor){
+  const g=el('g',{class:'stopm'},bubLayer);
+  el('circle',{cx,cy,r:14},g);
+  const c2=el('circle',{cx,cy,r:14},g); c2.style.animationDelay='.85s';
+  el('circle',{cx,cy,r:3.5,class:'core'},g);
+  if(label) txt(g,lx,ly,label,'',anchor||'start');
+  stops[key]=g;
+}
+stopMark('ORD',1256,420,'NOT PLUMBED YET',1262,476,'start');
+stopMark('V6',1345,505,null);
+stopMark('LOGO',745,600,'ROOT VALVE',764,604,'start');
+stopMark('V2',560,420,null);
+stopMark('V3',415,505,null);
+
+/* tabs */
+let mode='plumb';
+function setMode(m,push){
+  mode=m;
+  document.querySelectorAll('[data-view]').forEach(e=>{e.hidden=e.dataset.view!==m;});
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.mode===m)));
+  svg.classList.toggle('status',m==='stuck');
+  clearFocus();
+  if(m==='stuck'){
+    svg.classList.remove('dim');
+    for(const k in pg){pg[k].classList.remove('hot'); if(lg[k]) lg[k].classList.remove('hot');}
+    for(const k in ng) ng[k].classList.remove('hot');
+    for(const k in og) og[k].classList.remove('hot');
+    showStatus('ORDER');
+  }else{
+    trace(curTrace);
+  }
+  try{localStorage.setItem('sinal-tab',m);}catch(e){}
+  if(push){try{history.replaceState(null,'',m==='stuck'?'#stuck':'#plumbing');}catch(e){}}
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setMode(t.dataset.mode,true)));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='stuck'||h==='plumbing')setMode(h==='stuck'?'stuck':'plumb',false);});
+
+/* status panel + focus */
+const stPanel=document.getElementById('stPanel');
+function rowHTML(r){
+  return `<li><span><b>${esc(r.n)}</b> <span class="pill ${r.st}">${STN[r.st]}</span><br>${esc(r.ev)}${r.blk?`<br><span class="k-dim" style="font-family: var(--f-mono);font-size: 11.5px">${esc(r.blk)}</span>`:''}${r.fix?`<br><span class="k-gate" style="font-family: var(--f-mono);font-size: 11px;letter-spacing: .1em">FIX </span>${esc(r.fix)}`:''}</span></li>`;
+}
+function showStatus(id){
+  const n=N[id]; if(!n) return;
+  const st=(n.t==='organ')?'ok':(NST[id]||'na');
+  const rows=COMP.concat(EXTRA).filter(r=>r.ids.includes(id));
+  rows.sort((a,b)=>({stuck:0,weak:1,ok:2}[a.st])-({stuck:0,weak:1,ok:2}[b.st]));
+  let h=`<div class="eyebrow">Status · ${ASOF}</div><h3><span class="tagpill k-dim">${esc(n.tag)}</span>${esc(n.name)} <span class="pill ${st}">${STN[st]}</span></h3>`;
+  if(NOTE[id]) h+=`<p style="margin: 0;color: var(--ink)">${esc(NOTE[id])}</p>`;
+  if(rows.length) h+=`<ol class="steps">${rows.map(rowHTML).join('')}</ol>`;
+  h+=`<p class="k-dim" style="margin: 0;font-size: 13px">Click another component on the drawing, or a card below, to see its status.</p>`;
+  stPanel.innerHTML=h;
+}
+function clearFocus(){
+  svg.classList.remove('focusing');
+  document.querySelectorAll('#plan .foc').forEach(e=>e.classList.remove('foc'));
+  document.querySelectorAll('.sc.on,.flowing button.on').forEach(e=>e.classList.remove('on'));
+}
+let focused=null;
+function focusRow(r,btn){
+  if(focused===r){clearFocus();focused=null;return;}
+  clearFocus(); focused=r;
+  btn.classList.add('on');
+  if(!r.ids.length&&!r.pp.length){stPanel.innerHTML=`<div class="eyebrow">Status · ${ASOF}</div><h3>${esc(r.n)} <span class="pill ${r.st}">${STN[r.st]}</span></h3><ol class="steps">${rowHTML(r)}</ol><p class="k-dim" style="margin: 0;font-size: 13px">No pipe on the drawing: this channel has no inlet into Sinal yet.</p>`;return;}
+  svg.classList.add('focusing');
+  r.ids.forEach(i=>{ng[i]&&ng[i].classList.add('foc'); nh[i]&&nh[i].classList.add('foc');});
+  r.pp.forEach(p=>{pg[p]&&pg[p].classList.add('foc'); lg[p]&&lg[p].classList.add('foc');});
+  if(r.stop&&stops[r.stop]) stops[r.stop].classList.add('foc');
+  b15.forEach(([g,ids])=>{if(ids.some(i=>r.ids.includes(i))) g.classList.add('foc');});
+  stPanel.innerHTML=`<div class="eyebrow">Status · ${ASOF}</div><h3>${esc(r.n)} <span class="pill ${r.st}">${STN[r.st]}</span></h3><ol class="steps">${rowHTML(r)}</ol><p class="k-dim" style="margin: 0;font-size: 13px">Highlighted on the drawing. Click the card again to show everything.</p>`;
+  document.querySelector('figure.sheet').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* tally, cards, flowing list, leak table */
+const cnt={ok:0,weak:0,stuck:0}; COMP.forEach(r=>cnt[r.st]++);
+document.getElementById('tally').innerHTML=
+ `<div class="tile ok"><span class="l">Flowing</span><span class="n">${cnt.ok}</span><p>Inlets, the Quote, the Deal pipeline and Insights.</p></div>`+
+ `<div class="tile weak"><span class="l">Weak pressure</span><span class="n">${cnt.weak}</span><p>Pipe exists, little goes through it.</p></div>`+
+ `<div class="tile stuck"><span class="l">Stuck / dry</span><span class="n">${cnt.stuck}</span><p>The unplumbed order line and everything behind it, plus the outreach loop. Logo moved on 20 Dec; stock, catalog and POs have not.</p></div>`;
+function wasHTML(r){
+  if(!r.was) return '';
+  if(r.was==='new') return '<p class="was"><b class="nw">NEW ON 8 NOV</b></p>';
+  if(r.was===r.st) return '<p class="was">15 Oct: same</p>';
+  const rank={stuck:0,weak:1,ok:2};
+  const cls=rank[r.st]>rank[r.was]?'up':'dn';
+  return `<p class="was">15 Oct: ${STN[r.was]} → <b class="${cls}">${STN[r.st]}</b></p>`;
+}
+function card(r){
+  const a=document.createElement('article');
+  a.className='sc '+r.st; a.tabIndex=0; a.setAttribute('role','button');
+  a.setAttribute('aria-label',r.n+': '+STN[r.st]+'. Show on drawing');
+  a.innerHTML=`<h3>${esc(r.n)} <span class="pill ${r.st}">${r.leak?'Leak · ':''}${STN[r.st]}</span></h3><p class="ev">${esc(r.ev)}</p>${r.blk?`<p class="blk">${esc(r.blk)}</p>`:''}${r.fix?`<p class="fx">${esc(r.fix)}</p>`:''}${wasHTML(r)}<span class="where">${r.ids.length||r.pp.length?'SHOW ON DRAWING ↑':'NO PIPE ON THE DRAWING'}</span>`;
+  a.addEventListener('click',()=>focusRow(r,a));
+  a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focusRow(r,a);}});
+  return a;
+}
+const cs=document.getElementById('cardsStuck');
+COMP.concat(EXTRA).filter(r=>r.st==='stuck').forEach(r=>cs.appendChild(card(r)));
+const cw=document.getElementById('cardsWeak');
+COMP.concat(EXTRA).filter(r=>r.st==='weak').forEach(r=>cw.appendChild(card(r)));
+const fl=document.getElementById('flowing');
+COMP.filter(r=>r.st==='ok').forEach(r=>{
+  const b=document.createElement('button'); b.type='button'; b.textContent=r.n; b.title=r.ev;
+  b.addEventListener('click',()=>focusRow(r,b)); fl.appendChild(b);
+});
+const LS=[
+ [1,'No routing valve on inbound','stuck','Refilling','371 unassigned (256 on 17 Dec, 994 on 28 Nov, 402 on 8 Oct); 400 awaiting a reply (291). A new mailbox, online@, joined unrouted; all six mailboxes and four WhatsApp lines on No assignment.','Set inbox assignment modes, starting with onlinedestek@, designshop@ and online@; add source rules for leads.'],
+ [2,'Pipeline records wins rather than forecasts','weak','Slipping','958 historical closed deals (2014 to Aug 2026) now in the pipeline, so all-time won counts are no longer comparable. Since 1 Sep: about 602 won : 300 lost, 94% of losses with a reason. Open-deal hygiene slipped: no next step 156 (119), past close 69 (48).','January clean-up: next step and 2027 close date on every open deal; report won/lost from 1 Sep only.'],
+ [3,'Store Log inlet possibly dry','weak','Just under 80%','3,947 entries since 23 Sep. Outcomes on 79% since 15 Oct (80% on 17 Dec); 57% over Christmas. 202 conversions; 543 visits linked to a quote. DesignShop logging again.','Back-fill holiday outcomes; claim the 803 unclaimed entries.'],
+ [4,'Ad feeds / pixel not connected','weak','Half fixed','Pixel verified. Meta ready but not connected; Google and LinkedIn not available on the server; no Supermetrics sheet.','Connect Meta; add the Supermetrics sheet for the other ad data.'],
+ [5,'Logo ERP one-way file import','weak','First sync since September','One Logo sync on 20 Dec: 706 orders dated Aug to 14 Dec, newest order now 14 Dec; no run since, and no stock or catalog.','Confirm the sync is scheduled; extend it to stock and catalog.'],
+ [6,'Instagram DMs, checkout, storefront outside CRM','weak','Unchanged','V3-2 storefront not configured.','Scope in V3.'],
+ [7,'AI cost','ok','Fine, easing','$71.24 for 1–27 Dec; about $2.10 a day since 17 Dec ($3.30 the ten days before).','Set a budget cap (both fields still blank).'],
+ [8,'Orders from quotes','weak','Arriving via Logo','Convert switch still Off; O-0064 the only CRM order. But 286 of the 706 Logo orders synced on 20 Dec link to a Sinal quote.','Decide whether Sinal orders come from Logo or from Convert to order.']
+];
+const DL=[
+ ['g','Logo last sync','18 Sep','20 Dec','706 orders dated Aug to 14 Dec; 286 linked to a quote.'],
+ ['w','Deals in the pipeline','1,288','2,232','958 are historical closed deals (2014 to Aug 2026); 137 new.'],
+ ['w','Q4 won vs target','84%','90%','€11.10M of €12.38M (target raised a third time); 96% of the quarter gone.'],
+ ['r','Store Log outcomes since 15 Oct','80%','79%','57% over Christmas; target 80%.'],
+ ['r','Open deals, no next step','119','156','Scheduled next steps 228 → 164.'],
+ ['r','Open deals past close date','48','69','Quiet 14 days 108 → 128.'],
+ ['r','Unassigned inbound','256','371','400 awaiting a reply; new online@ mailbox unrouted.'],
+ ['g','Quotes viewed by clients','37','55','97 quotes shared by link (64).'],
+ ['g','Leads','300','388','88 in ten days.'],
+ ['w','Accounts','4,741','5,425','684 more in ten days, with the Logo sync.'],
+ ['g','AI spend per day','$3.30','$2.10','1–27 Dec $71.24.'],
+ ['g','Support tickets','11','3','2 open, 1 waiting.'],
+ ['w','Newsletters','2 drafted','2 drafted','Untouched since 10 Dec; no org sender.'],
+ ['r','Behind the Order','—','stock still dry','1 product · 0 POs · no stock · 0 campaigns.']
+];
+document.getElementById('deltas').innerHTML=DL.map(d=>`<div class="delta ${d[0]}"><span class="l">${esc(d[1])}</span><span class="v"><s>${esc(d[2])} →</s>${esc(d[3])}</span><p>${esc(d[4])}</p></div>`).join('');
+document.getElementById('leakTable').innerHTML=LS.map(l=>`<tr><td>${l[0]}</td><td>${esc(l[1])}</td><td><span class="pill ${l[2]}">${esc(l[3])}</span></td><td>${esc(l[4])}</td><td>${esc(l[5])}</td></tr>`).join('');
+
+/* initial state */
+let start='heart';
+try{const s=localStorage.getItem('sinal-trace-v2'); if(s&&(T[s]||s==='none')) start=s;}catch(e){}
+trace(start);
+select('HEART');
+let startMode='stuck';
+try{const t=localStorage.getItem('sinal-tab'); if(t==='plumb'||t==='stuck') startMode=t;}catch(e){}
+const h0=location.hash.slice(1); if(h0==='stuck') startMode='stuck'; else if(h0==='plumbing') startMode='plumb';
+setMode(startMode,false);
+})();
+</script>
+
+</body></html>
