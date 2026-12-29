@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product — Mozaik Insights</title>
+<meta name="description" content="How Sinal is wired, where work gets stuck, and the Q4 mission-control board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=13">
+<script src="/assets/auth.js"></script>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
+</head>
+<body>
+<nav class="nav">
+<div class="nav-inner">
+<a class="brand" href="/">
+<span class="brand-mark"></span>
+<span class="brand-name">Mozaik Insights</span>
+<span class="brand-sub">analytics hub</span>
+</a>
+<ul>
+<li><a class="link" href="/">Home</a></li>
+<li><a class="link" href="/sales/">Sales</a></li>
+<li><a class="link" href="/marketing/">Marketing</a></li>
+<li><a class="link" href="/operations/">Operations</a></li>
+<li><a class="link" href="/surveys/">Surveys</a></li>
+<li><a class="link active" href="/product/">Product</a></li>
+</ul>
+</div>
+</nav>
+<main class="container">
+<section class="hero">
+<span class="eyebrow">Product &amp; Status</span>
+<h1>How the system is <span>wired</span>, and where it stands.</h1>
+<p class="lede">Sinal is the CRM everything else now runs through. These pages show how records actually move through it, which pipes are blocked this week, and how the quarter is tracking against target.</p>
+</section>
+<h2 class="section-title">Pages</h2>
+<p class="section-sub">Updated as each re-check lands.</p>
+<div class="grid">
+  <a class="card" href="./mission-control.html">
+    <span class="arrow">→</span>
+    <span class="tag">Status</span>
+    <h3>Mission Control — Q4 2026</h3>
+    <p>The quarter on one board: revenue against target, what is moving, and what needs a decision before the quarter closes.</p>
+    <div class="meta"><span>27 Dec 2026</span><span>Q4 board</span></div>
+  </a>
+  <a class="card" href="./plumbing.html">
+    <span class="arrow">→</span>
+    <span class="tag">Product</span>
+    <h3>Sinal product plumbing</h3>
+    <p>Drawing SN-001: every inlet, pump, valve and tank in Sinal, with a live &ldquo;where it&rsquo;s stuck&rdquo; overlay from the latest read-only re-check.</p>
+    <div class="meta"><span>Rev J · 27 Dec 2026</span><span>interactive</span></div>
+  </a>
+</div>
+</main>
+<footer>
+<div class="foot-inner">
+<div>© <span id="y"></span> Mozaik Design · Mozaik Insights</div>
+<div>mozaikinsights.com</div>
+</div>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
+</body>
+</html>
