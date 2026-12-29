@@ -1,0 +1,71 @@
+/* Mozaik Insights — shared skin. One page canvas and one token set for every
+   dashboard, so moving between sections never changes the ground under you.
+   Loaded LAST in <head>; each page's own CSS still owns its components. */
+:root{
+  --mi-bg:#0b1220;
+  --mi-surface:#111a2e;
+  --mi-surface-2:#16223d;
+  --mi-border:#233352;
+  --mi-text:#e8ecf5;
+  --mi-muted:#9aa6c2;
+  --mi-brand:#4f8cff;
+  --mi-brand-2:#7a5cff;
+  --mi-accent:#22d3ee;
+  --mi-success:#34d399;
+  --mi-warning:#fbbf24;
+  --mi-danger:#f87171;
+  --mi-radius:14px;
+  --mi-font:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color-scheme: dark;
+}
+/* The one rule that makes the site feel like one site. */
+html, body{ background:var(--mi-bg) !important; }
+body{ color:var(--mi-text); }
+
+/* ---- Tailwind CDN pages -------------------------------------------------
+   Three dashboards pull Tailwind from a CDN, so their utility classes cannot be
+   rewritten in the page itself. Only the light-mode utilities are remapped; the
+   coloured ones (amber-400, emerald-400, blue-400 …) carry data meaning and are
+   deliberately left alone. */
+.bg-white{ background-color:var(--mi-surface) !important; }
+.bg-slate-50,.bg-slate-100,.bg-slate-200,
+.bg-gray-50,.bg-gray-100,.bg-gray-200,
+.bg-rose-50,.bg-amber-50,.bg-emerald-50,.bg-blue-50,.bg-indigo-50,.bg-purple-50{
+  background-color:var(--mi-surface-2) !important; }
+.text-black,
+.text-slate-700,.text-slate-800,.text-slate-900,
+.text-gray-700,.text-gray-800,.text-gray-900{ color:var(--mi-text) !important; }
+.text-slate-500,.text-slate-600,
+.text-gray-500,.text-gray-600{ color:var(--mi-muted) !important; }
+.border,.border-slate-200,.border-slate-300,
+.border-gray-200,.border-gray-300{ border-color:var(--mi-border) !important; }
+.divide-slate-200 > * + *,.divide-gray-200 > * + *{ border-color:var(--mi-border) !important; }
+
+/* Department card footers had no separator, so "3 dashboards" and "updated daily"
+   ran together. One rule, site-wide. */
+.card .meta{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px;
+  font-size:12.5px; color:var(--mi-muted); }
+.card .meta span + span{ position:relative; padding-left:14px; }
+.card .meta span + span::before{ content:"·"; position:absolute; left:3px; opacity:.6; }
+
+/* Back to the hub, for dashboards that render outside a section shell. */
+.mi-backbar{
+  display:flex; align-items:center; gap:10px;
+  padding:10px 18px; background:rgba(11,18,32,.92);
+  border-bottom:1px solid var(--mi-border);
+  font:500 13px/1.3 var(--mi-font); color:var(--mi-muted);
+  position:sticky; top:0; z-index:9999; backdrop-filter:saturate(140%) blur(10px);
+}
+.mi-backbar a{ color:var(--mi-muted); text-decoration:none; }
+.mi-backbar a:hover{ color:var(--mi-text); }
+.mi-backbar .mi-mark{
+  width:20px; height:20px; border-radius:6px; flex:none;
+  background:conic-gradient(from 210deg,var(--mi-brand),var(--mi-brand-2),var(--mi-accent),var(--mi-brand));
+}
+.mi-backbar .mi-sep{ opacity:.4; }
+
+/* Report-style pages must still print on white. */
+@media print{
+  html, body{ background:#fff !important; color:#000 !important; }
+  .mi-backbar{ display:none; }
+}
