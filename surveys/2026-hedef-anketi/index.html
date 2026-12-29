@@ -8,15 +8,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="/assets/auth.js"></script>
 <style>
-  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f8fafc; -webkit-text-size-adjust: 100%; }
-  .card { background: white; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02); }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #243355; -webkit-text-size-adjust: 100%; }
+  .card { background: #18223a; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02); }
   .kpi-card { transition: transform 0.15s ease; }
   .kpi-card:hover { transform: translateY(-2px); }
   .pulse-dot { animation: pulse 2s infinite; }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-  .quote { border-left: 3px solid #cbd5e1; padding-left: 12px; font-style: italic; color: #475569; }
+  .quote { border-left: 3px solid #233352; padding-left: 12px; font-style: italic; color: #9aa6c2; }
   .tab-btn { transition: all 0.2s; -webkit-tap-highlight-color: transparent; }
-  .tab-btn.active { background: #0f172a; color: white; }
+  .tab-btn.active { background: #0b1220; color: #c1c9dc; }
   .theme-bar { transition: width 1s ease-out; }
   @media (max-width: 640px) {
     h1 { font-size: 1.75rem !important; line-height: 1.2; }
@@ -34,19 +34,21 @@
   .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .tabs-wrap { display: flex; flex-wrap: wrap; gap: 0.5rem; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
   @media print {
-    body { background: white !important; }
+    body { background: #18223a !important; }
     .tabs-wrap, .pulse-dot, .no-print { display: none !important; }
     .tab-content.hidden { display: block !important; }
     .tab-content { page-break-inside: avoid; margin-bottom: 1rem; }
-    .card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; page-break-inside: avoid; }
+    .card { box-shadow: none !important; border: 1px solid #233352 !important; page-break-inside: avoid; }
     .kpi-card:hover { transform: none !important; }
     h2, h3 { page-break-after: avoid; }
     canvas { max-height: 280px !important; }
     @page { margin: 14mm; size: A4; }
   }
 </style>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
 </head>
 <body class="text-slate-800">
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/surveys/">Surveys</a></div>
 
 <div class="max-w-7xl mx-auto px-4 py-8">
 
@@ -145,27 +147,27 @@
       <div class="space-y-5">
         <div>
           <div class="flex justify-between mb-1"><span class="font-semibold">🥇 Sistem / yapılanma / profesyonelleşme</span><span class="font-bold text-blue-600">50% (10/20)</span></div>
-          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="theme-bar h-full bg-blue-500" style="width:50%"></div></div>
+          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="theme-bar h-full bg-blue-500" style="width: 50%"></div></div>
           <p class="text-xs text-slate-500 mt-1">"sistem", "sistematik", "düzenli", "kurumsal", "sisteme oturtmak"</p>
         </div>
         <div>
           <div class="flex justify-between mb-1"><span class="font-semibold">🥈 Satış büyümesi / ticari ölçek</span><span class="font-bold text-emerald-600">25% (5/20)</span></div>
-          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="theme-bar h-full bg-emerald-500" style="width:25%"></div></div>
+          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="theme-bar h-full bg-emerald-500" style="width: 25%"></div></div>
           <p class="text-xs text-slate-500 mt-1">"satış makinesi", "satış hacmi", "yeni müşteriler", "kârlılık"</p>
         </div>
         <div>
           <div class="flex justify-between mb-1"><span class="font-semibold">🥉 Ekip / motivasyon / kültür</span><span class="font-bold text-purple-600">25% (5/20)</span></div>
-          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="theme-bar h-full bg-purple-500" style="width:25%"></div></div>
+          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="theme-bar h-full bg-purple-500" style="width: 25%"></div></div>
           <p class="text-xs text-slate-500 mt-1">"motivasyon", "harmoni", "sorumluluk", "huzur"</p>
         </div>
         <div>
           <div class="flex justify-between mb-1"><span class="font-semibold">Marka bilinirliği / görünürlük</span><span class="font-bold text-amber-600">20% (4/20)</span></div>
-          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="theme-bar h-full bg-amber-500" style="width:20%"></div></div>
+          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="theme-bar h-full bg-amber-500" style="width: 20%"></div></div>
           <p class="text-xs text-slate-500 mt-1">"marka bilinirliği", "tanınırlık", "görünür"</p>
         </div>
         <div>
           <div class="flex justify-between mb-1"><span class="font-semibold">Müşteri memnuniyeti</span><span class="font-bold text-rose-600">20% (4/20)</span></div>
-          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="theme-bar h-full bg-rose-500" style="width:20%"></div></div>
+          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="theme-bar h-full bg-rose-500" style="width: 20%"></div></div>
           <p class="text-xs text-slate-500 mt-1">"0 şikayet", "müşteri memnuniyeti", "müşteri talepleri"</p>
         </div>
       </div>
