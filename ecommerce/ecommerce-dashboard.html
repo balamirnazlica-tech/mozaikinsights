@@ -7,35 +7,38 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
 <style>
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,rgba(16,185,129,.13),rgba(16,185,129,0) 360px),#f1f5f9;color:#0f172a}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.tab-btn{transition:all .15s}
-.tab-btn.active{background:#0f172a;color:#fff}
-.tab-btn:not(.active):hover{background:#e2e8f0}
-.kpi-val{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
-.up{color:#15803d;background:#dcfce7}.down{color:#b91c1c;background:#fee2e2}.neu{color:#475569;background:#e2e8f0}
-table{border-collapse:collapse;width:100%}
-th{cursor:pointer;user-select:none;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#64748b}
-th,td{padding:9px 12px;text-align:right;border-bottom:1px solid #f1f5f9;font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{text-align:left}
-tr:hover td{background:#f8fafc}
-canvas{max-height:300px}
-#loadState,#errState{padding:40px;text-align:center;color:#64748b}
-.seg{display:inline-flex;background:#e2e8f0;border-radius:9px;padding:3px}
-.seg button{font-size:12px;font-weight:600;padding:4px 12px;border-radius:7px;color:#475569}
-.seg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-#ccySeg button:disabled{opacity:.4;cursor:not-allowed}
+body{font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background: linear-gradient(180deg,rgba(16,185,129,.13),rgba(16,185,129,0) 360px),#1c2843;color: #e8ecf5}
+.card{background: #243355;border: 1px solid #233352;border-radius: 14px;box-shadow: 0 1px 2px rgba(0,0,0,.04)}
+.tab-btn{transition: all .15s}
+.tab-btn.active{background: #0b1220;color: #9aa6c2}
+.tab-btn:not(.active):hover{background: #0f1829}
+.kpi-val{font-variant-numeric: tabular-nums;letter-spacing: -.02em}
+.pill{font-size: 11px;font-weight: 600;padding: 2px 8px;border-radius: 999px}
+.up{color: #359258;background: #131d32}.down{color: #ce5e5e;background: #18223a}.neu{color: #ced5e4;background: #0f1829}
+table{border-collapse: collapse;width: 100%}
+th{cursor: pointer;user-select: none;font-size: 11px;text-transform: uppercase;letter-spacing: .04em;color: #b4bdd3}
+th,td{padding: 9px 12px;text-align: right;border-bottom: 1px solid #233352;font-variant-numeric: tabular-nums}
+th:first-child,td:first-child{text-align: left}
+tr:hover td{background: #202e4c}
+canvas{max-height: 300px}
+#loadState,#errState{padding: 40px;text-align: center;color: #b4bdd3}
+.seg{display: inline-flex;background: #0f1829;border-radius: 9px;padding: 3px}
+.seg button{font-size: 12px;font-weight: 600;padding: 4px 12px;border-radius: 7px;color: #ced5e4}
+.seg button.on{background: #243355;color: #e8ecf5;box-shadow: 0 1px 2px rgba(0,0,0,.1)}
+#ccySeg button:disabled{opacity: .4;cursor: not-allowed}
 </style>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
+<script src="/assets/auth.js"></script>
 </head>
 <body>
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/ecommerce/">E-commerce</a></div>
 <div class="max-w-7xl mx-auto px-4 py-5">
 
 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
 <div>
 <div class="flex items-center gap-2 flex-wrap">
 <h1 class="text-2xl font-bold tracking-tight">E-commerce Mission Control</h1>
-<span class="pill" id="sourcePill" style="background:#dcfce7;color:#15803d">LIVE — METORIK</span>
+<span class="pill" id="sourcePill" style="background: #131d32;color: #359258">LIVE — METORIK</span>
 </div>
 <p class="text-sm text-slate-500" id="subtitle">Mozaik Design</p>
 </div>
@@ -80,7 +83,7 @@ canvas{max-height:300px}
 </div>
 
 <div id="app" hidden>
-<div class="flex flex-wrap gap-1.5 mb-5 p-1 bg-white card" style="border-radius:12px">
+<div class="flex flex-wrap gap-1.5 mb-5 p-1 bg-white card" style="border-radius: 12px">
 <button class="tab-btn active text-sm font-semibold px-4 py-2 rounded-lg" data-tab="overview">Overview</button>
 <button class="tab-btn text-sm font-semibold px-4 py-2 rounded-lg" data-tab="customers">Customers</button>
 <button class="tab-btn text-sm font-semibold px-4 py-2 rounded-lg" data-tab="products">Products</button>
@@ -89,9 +92,9 @@ canvas{max-height:300px}
 
 <!-- OVERVIEW -->
 <section data-panel="overview">
-<div class="card p-4 mb-4" id="moneyCard" style="background:#0f172a;border-color:#0f172a">
+<div class="card p-4 mb-4" id="moneyCard" style="background: #0b1220;border-color: #233352">
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="moneyCards"></div>
-<p class="text-xs mt-3" style="color:#94a3b8">Ad spend = Meta + Google Ads (2026 onwards, refreshed weekly from the Ads &amp; Brand dashboard). Showroom sales NOT included. MER shows correlation, not proof of causation.</p>
+<p class="text-xs mt-3" style="color: #c1c9dc">Ad spend = Meta + Google Ads (2026 onwards, refreshed weekly from the Ads &amp; Brand dashboard). Showroom sales NOT included. MER shows correlation, not proof of causation.</p>
 </div>
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3 mb-4" id="kpis"></div>
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
@@ -274,7 +277,7 @@ function renderMoney(m){
   // MER only over months that HAVE ad spend - the running month has sales but no spend yet, and would inflate it.
   const withAds=m.filter(r=>AD_SPEND[r.month]!=null), noAds=m.filter(r=>AD_SPEND[r.month]==null).map(r=>r.month);
   const salesA=withAds.reduce((s,r)=>s+(r.revenue||0),0);
-  const big=(l,v,sub)=>'<div><div class="text-[11px] uppercase tracking-wide" style="color:#94a3b8">'+l+'</div><div class="text-3xl font-bold kpi-val mt-1" style="color:#fff">'+v+'</div><div class="text-xs mt-1" style="color:#94a3b8">'+sub+'</div></div>';
+  const big=(l,v,sub)=>'<div><div class="text-[11px] uppercase tracking-wide" style="color: #c1c9dc">'+l+'</div><div class="text-3xl font-bold kpi-val mt-1" style="color: #c1c9dc">'+v+'</div><div class="text-xs mt-1" style="color: #c1c9dc">'+sub+'</div></div>';
   document.getElementById('moneyCards').innerHTML=
     big('Sales (online store)',TLk(sales),'real Metorik revenue, selected period')+
     big('Ad Spend',spend?TLk(spend):'\u2014',spend?('Meta + Google Ads'+(haveAll?'':' \u00b7 no ad data yet for '+noAds.join(', '))):'no ad data for this period')+
