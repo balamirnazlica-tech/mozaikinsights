@@ -13,20 +13,20 @@
     --kraken-purple-dark: #5741d8;
     --kraken-purple-deep: #5b1ecf;
     --kraken-purple-subtle: rgba(133, 91, 251, 0.16);
-    --near-black: #101114;
-    --cool-gray: #686b82;
-    --silver-blue: #9497a9;
-    --border-gray: #dedee5;
-    --white: #ffffff;
-    --bg-2: #fafafb;
-    --success: #149e61; --success-subtle: rgba(20,158,97,0.16); --success-text: #026b3f;
-    --danger: #e2495b; --danger-subtle: rgba(226,73,91,0.12); --danger-text: #b01a2b;
+    --near-black: #e8ecf5;
+    --cool-gray: #c1c9dc;
+    --silver-blue: #9aa6c2;
+    --border-gray: #233352;
+    --white: #243355;
+    --bg-2: #18223a;
+    --success: #149e61; --success-subtle: rgba(20,158,97,0.16); --success-text: #40906e;
+    --danger: #e2495b; --danger-subtle: rgba(226,73,91,0.12); --danger-text: #c8616c;
     --font-brand: 'IBM Plex Sans', Helvetica, Arial, sans-serif;
     --font-product: 'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     --ease: cubic-bezier(0.4, 0, 0.2, 1);
-    --shadow-card: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06);
-    --shadow-card-hover: 0 2px 4px rgba(16,24,40,0.05), 0 12px 32px rgba(16,24,40,0.10);
-    --shadow-micro: 0 1px 4px rgba(16,24,40,0.06);
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+    --shadow-card-hover: 0 2px 4px rgba(0,0,0,0.05), 0 12px 32px rgba(0,0,0,0.10);
+    --shadow-micro: 0 1px 4px rgba(0,0,0,0.06);
     --shadow-purple: 0 6px 18px rgba(113,50,245,0.28);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -51,8 +51,8 @@
   /* Form */
   .form-screen { max-width: 640px; margin: 0 auto; width: 100%; }
   .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-  .back-link { color: var(--cool-gray); text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 12px; border-radius: 8px; background: rgba(148,151,169,0.08); cursor: pointer; }
-  .back-link:hover { text-decoration: none; background: rgba(148,151,169,0.16); }
+  .back-link { color: var(--cool-gray); text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 12px; border-radius: 8px; background: rgba(11,18,32,0.08); cursor: pointer; }
+  .back-link:hover { text-decoration: none; background: rgba(11,18,32,0.16); }
   .progress { color: var(--silver-blue); font-size: 13px; font-weight: 500; }
   .form-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
   .form-title { font-family: var(--font-brand); font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.5px; margin: 0; }
@@ -81,7 +81,7 @@
   select option { background: var(--white); color: var(--near-black); }
   .nps-wrap { padding: 8px 4px 4px; }
   .nps-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-  .nps-slider { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; background: rgba(148,151,169,0.24); border-radius: 3px; outline: none; }
+  .nps-slider { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; background: rgba(11,18,32,0.24); border-radius: 3px; outline: none; }
   .nps-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--kraken-purple); cursor: pointer; }
   .nps-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--kraken-purple); cursor: pointer; }
   .nps-value { min-width: 52px; text-align: center; font-family: var(--font-brand); font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: var(--kraken-purple); }
@@ -109,8 +109,13 @@
   .error-banner.show { display: block; }
   @media (min-width: 768px) { #screen-lang h1 { font-size: 44px; } #screen-lang h2 { font-size: 28px; } .lang-btn { padding: 36px 24px; font-size: 20px; } .form-title { font-size: 32px; } .question { padding: 24px 28px; } .q-label { font-size: 18px; } }
 </style>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
+<script src="/assets/auth.js"></script>
+<style id="mi-fix">/* --white also paints surfaces, so these two keep real white ink on the purple. */
+.logo,.submit-btn{color:#ffffff !important}</style>
 </head>
 <body>
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/surveys/">Surveys</a></div>
 
 <div class="screen active" id="screen-lang">
   <div class="logo">MZ</div>
@@ -130,7 +135,7 @@
       <span class="progress">5 soru · 1 dakika</span>
     </div>
     <div class="form-head">
-      <span class="logo" style="width:44px;height:44px;font-size:16px;border-radius:10px;">MZ</span>
+      <span class="logo" style="width: 44px;height: 44px;font-size: 16px;border-radius: 10px">MZ</span>
       <h2 class="form-title">Mozaik Design</h2>
     </div>
     <p class="form-intro">Ziyaretiniz hakkında bize geri bildirim verin. Cevaplarınız <strong>gizli</strong> tutulur ve size hizmet veren çalışan tarafından görülmez.</p>
@@ -223,7 +228,7 @@
       <span class="progress">5 questions · 1 min</span>
     </div>
     <div class="form-head">
-      <span class="logo" style="width:44px;height:44px;font-size:16px;border-radius:10px;">MZ</span>
+      <span class="logo" style="width: 44px;height: 44px;font-size: 16px;border-radius: 10px">MZ</span>
       <h2 class="form-title">Mozaik Design</h2>
     </div>
     <p class="form-intro">Share your feedback about today's visit. Your answers are <strong>private</strong> and never seen by the associate who served you.</p>
