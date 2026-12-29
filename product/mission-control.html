@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Control — Mozaik Q4 2026</title>
+<style>
+:root{
+  color-scheme: dark;
+  --surface-1: #243355; --plane: #212f4e; --surface-2: #1e2b48;
+  --text-1: #e8ecf5; --text-2: #d8deeb; --text-3: #b9c2d6;
+  --grid: #233352; --axis: #233352; --ring: rgba(35,51,82,0.10);
+  --s1: #257de0; --s2: #f47230;
+  --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --crit: #dc3c3d;
+  --good-ink: #41914c;
+  --track: #1b2741;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 1px 3px rgba(0,0,0,.06);
+  --radius: 12px;
+  --font: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --surface-1: #111a2d; --plane: #0e1627; --surface-2: #141e34;
+  --text-1: #9aa6c2; --text-2: #aab4cc; --text-3: #c9d0e1;
+  --grid: #233352; --axis: #233352; --ring: rgba(35,51,82,0.10);
+  --s1: #338ced; --s2: #e76624;
+  --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --crit: #dc3c3d;
+  --good-ink: #53c556;
+  --track: #18223a;
+  --shadow: none;
+}
+*{box-sizing: border-box}
+html,body{margin: 0;padding: 0}
+body{background: var(--plane);color: var(--text-1);font-family: var(--font);font-size: 14px;line-height: 1.45;-webkit-font-smoothing: antialiased}
+h1,h2,h3{margin: 0;font-weight: 600;letter-spacing: -0.01em}
+a{color: inherit}
+.wrap{max-width: 1360px;margin: 0 auto;padding: 20px 20px 64px}
+
+/* ---------- header ---------- */
+.top{display: flex;flex-wrap: wrap;gap: 16px;align-items: flex-start;justify-content: space-between;margin-bottom: 18px}
+.brand h1{font-size: 22px}
+.brand .sub{color: var(--text-2);font-size: 13px;margin-top: 4px}
+.topright{display: flex;gap: 8px;align-items: center;flex-wrap: wrap}
+.btn{appearance: none;border: 1px solid var(--ring);background: var(--surface-1);color: var(--text-1);
+  font: inherit;font-size: 13px;padding: 7px 12px;border-radius: 8px;cursor: pointer;box-shadow: var(--shadow)}
+.btn:hover{background: var(--surface-2)}
+.btn[aria-pressed="true"]{background: var(--text-1);color: var(--surface-1);border-color: var(--text-1)}
+
+/* ---------- filter row ---------- */
+.filters{display: flex;flex-wrap: wrap;gap: 10px;align-items: center;background: var(--surface-1);
+  border: 1px solid var(--ring);border-radius: var(--radius);padding: 10px 12px;margin-bottom: 18px;box-shadow: var(--shadow)}
+.fgroup{display: flex;gap: 6px;align-items: center}
+.flabel{font-size: 12px;color: var(--text-2);margin-right: 2px}
+.chip{appearance: none;border: 1px solid var(--ring);background: transparent;color: var(--text-1);font: inherit;font-size: 13px;
+  padding: 5px 11px;border-radius: 999px;cursor: pointer;display: inline-flex;align-items: center;gap: 6px}
+.chip:hover{background: var(--surface-2)}
+.chip[aria-pressed="true"]{background: var(--text-1);color: var(--surface-1);border-color: var(--text-1)}
+.chip .dot{width: 8px;height: 8px;border-radius: 50%}
+input[type=search]{appearance: none;border: 1px solid var(--ring);background: var(--surface-1);color: var(--text-1);
+  font: inherit;font-size: 13px;padding: 6px 10px;border-radius: 8px;min-width: 170px}
+select{appearance: none;border: 1px solid var(--ring);background: var(--surface-1);color: var(--text-1);font: inherit;
+  font-size: 13px;padding: 6px 26px 6px 10px;border-radius: 8px;cursor: pointer;
+  background-image: linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position: calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size: 5px 5px,5px 5px;background-repeat: no-repeat}
+.spacer{flex: 1}
+
+/* ---------- kpi strip ---------- */
+.kpis{display: grid;grid-template-columns: repeat(auto-fit,minmax(150px,1fr));gap: 12px;margin-bottom: 16px}
+.kpi{background: var(--surface-1);border: 1px solid var(--ring);border-radius: var(--radius);padding: 14px 16px;box-shadow: var(--shadow)}
+.kpi .k{font-size: 12px;color: var(--text-2);letter-spacing: .01em}
+.kpi .v{font-size: 26px;font-weight: 600;margin-top: 3px;letter-spacing: -0.02em}
+.kpi .n{font-size: 12px;color: var(--text-2);margin-top: 3px}
+.kpi.hero{grid-column: span 2}
+.kpi.hero .v{font-size: 38px}
+@media(max-width:700px){.kpi.hero{grid-column: span 2}}
+
+/* progress meter */
+.meter{position: relative;height: 8px;border-radius: 4px;background: var(--track);margin-top: 10px;overflow: visible}
+.flagrow{display: flex;gap: 16px;padding: 14px 0;border-top: 1px solid var(--line)}
+.flagrow:first-child{border-top: none}
+.flagnum{flex: 0 0 112px;font-size: 19px;font-weight: 650;letter-spacing: -.4px;line-height: 1.25;text-align: right;font-variant-numeric: tabular-nums}
+.flagbody{flex: 1;min-width: 0}
+.flagtitle{font-size: 14px;font-weight: 600;color: var(--text-1);line-height: 1.35}
+.flagwho{font-size: 11.5px;color: var(--text-3);margin-top: 3px}
+.flagtext{font-size: 12.5px;color: var(--text-2);line-height: 1.6;margin-top: 7px}
+.flagact{font-size: 12.5px;color: var(--text-2);line-height: 1.5;margin-top: 7px;padding-left: 10px;border-left: 2px solid var(--line)}
+.flagact b{color: var(--text-1)}
+@media(max-width:720px){.flagrow{flex-direction: column;gap: 4px}.flagnum{text-align: left;flex: none}}
+.meter .fill{position: absolute;left: 0;top: 0;bottom: 0;border-radius: 4px;background: var(--s1)}
+.meter .pace{position: absolute;top: -3px;bottom: -3px;width: 2px;background: var(--text-2);border-radius: 1px}
+.meter.good .fill{background: var(--good)}
+.meter.warnf .fill{background: var(--warn)}
+.meter.crit .fill{background: var(--crit)}
+
+/* ---------- dept cards ---------- */
+.depts{display: grid;grid-template-columns: repeat(auto-fit,minmax(280px,1fr));gap: 12px;margin-bottom: 18px}
+.dcard{background: var(--surface-1);border: 1px solid var(--ring);border-radius: var(--radius);padding: 14px 16px;
+  box-shadow: var(--shadow);cursor: pointer;text-align: left;font: inherit;color: inherit;width: 100%}
+.dcard:hover{background: var(--surface-2)}
+.dcard[aria-pressed="true"]{outline: 2px solid var(--text-1);outline-offset: -2px}
+.dcard .dh{display: flex;align-items: center;gap: 8px;justify-content: space-between}
+.dcard .dname{font-weight: 600;display: flex;align-items: center;gap: 8px}
+.dcard .dpct{font-size: 20px;font-weight: 600;letter-spacing: -0.02em}
+.dcard .drow{display: flex;gap: 18px;margin-top: 10px;flex-wrap: wrap}
+.dcard .drow div{font-size: 12px;color: var(--text-2)}
+.dcard .drow b{display: block;font-size: 14px;color: var(--text-1);font-weight: 600;font-variant-numeric: tabular-nums}
+
+/* ---------- tabs ---------- */
+.tabs{display: flex;gap: 4px;border-bottom: 1px solid var(--ring);margin-bottom: 16px;flex-wrap: wrap}
+.tab{appearance: none;background: none;border: 0;border-bottom: 2px solid transparent;color: var(--text-2);
+  font: inherit;font-size: 14px;padding: 9px 13px;cursor: pointer;margin-bottom: -1px}
+.tab:hover{color: var(--text-1)}
+.tab[aria-selected="true"]{color: var(--text-1);border-bottom-color: var(--text-1);font-weight: 600}
+
+/* ---------- card ---------- */
+.card{background: var(--surface-1);border: 1px solid var(--ring);border-radius: var(--radius);box-shadow: var(--shadow);margin-bottom: 16px;overflow: hidden}
+.card>header{padding: 14px 16px 0}
+.card h3{font-size: 15px}
+.card .csub{font-size: 12.5px;color: var(--text-2);margin-top: 3px}
+.card .body{padding: 14px 16px 16px}
+.grid2{display: grid;grid-template-columns: 1fr 1fr;gap: 16px}
+@media(max-width:980px){.grid2{grid-template-columns: 1fr}}
+
+/* ---------- table ---------- */
+.tscroll{overflow-x: auto}
+table{border-collapse: collapse;width: 100%;font-size: 13px}
+th,td{text-align: left;padding: 9px 10px;border-bottom: 1px solid var(--grid);white-space: nowrap}
+th{font-size: 11.5px;text-transform: uppercase;letter-spacing: .04em;color: var(--text-2);font-weight: 600;
+  position: sticky;top: 0;background: var(--surface-1);z-index: 2;cursor: pointer;user-select: none}
+th.num,td.num{text-align: right;font-variant-numeric: tabular-nums}
+th[aria-sort]:after{content: "";margin-left: 5px;opacity: .8}
+th[aria-sort="descending"]:after{content: "\25BC";font-size: 8px}
+th[aria-sort="ascending"]:after{content: "\25B2";font-size: 8px}
+tbody tr{cursor: pointer}
+tbody tr:hover{background: var(--surface-2)}
+tbody tr:focus-visible{outline: 2px solid var(--s1);outline-offset: -2px}
+.pname{font-weight: 600}
+.ptitle{font-size: 11.5px;color: var(--text-2);font-weight: 400}
+.deptpill{display: inline-flex;align-items: center;gap: 6px;font-size: 11.5px;color: var(--text-2)}
+.deptpill .dot{width: 8px;height: 8px;border-radius: 50%}
+.bar{position: relative;height: 7px;border-radius: 4px;background: var(--track);min-width: 92px;overflow: visible}
+.bar .f{position: absolute;left: 0;top: 0;bottom: 0;border-radius: 4px}
+.bar .p{position: absolute;top: -3px;bottom: -3px;width: 2px;background: var(--text-3);border-radius: 1px}
+.cellpct{display: flex;align-items: center;gap: 9px;justify-content: flex-end}
+.cellpct b{font-variant-numeric: tabular-nums;min-width: 48px;text-align: right;font-weight: 600}
+.status{display: inline-flex;align-items: center;gap: 5px;font-size: 11.5px;font-weight: 600;white-space: nowrap}
+.status svg{flex: none}
+.flagset{display: flex;gap: 5px;flex-wrap: nowrap}
+.flag{display: inline-flex;align-items: center;gap: 3px;font-size: 11px;font-variant-numeric: tabular-nums;
+  border: 1px solid var(--ring);border-radius: 6px;padding: 1px 5px;color: var(--text-2)}
+.flag.hot{color: var(--crit);border-color: color-mix(in srgb,var(--crit) 35%,transparent)}
+.muted{color: var(--text-2)}
+.tfoot{font-size: 12px;color: var(--text-2);padding: 10px 16px;border-top: 1px solid var(--grid);background: var(--surface-1)}
+
+/* ---------- charts ---------- */
+.chart{width: 100%}
+.legend{display: flex;gap: 14px;flex-wrap: wrap;font-size: 12px;color: var(--text-2);margin: 0 0 10px}
+.legend span{display: inline-flex;align-items: center;gap: 6px}
+.legend i{width: 10px;height: 10px;border-radius: 3px;display: inline-block}
+.tip{position: fixed;pointer-events: none;z-index: 50;background: var(--surface-1);color: var(--text-1);
+  border: 1px solid var(--ring);border-radius: 9px;padding: 9px 11px;font-size: 12.5px;box-shadow: 0 6px 22px rgba(0,0,0,.14);
+  opacity: 0;transition: opacity .09s;max-width: 300px}
+.tip.on{opacity: 1}
+.tip .tt{font-weight: 600;margin-bottom: 4px}
+.tip .tr{display: flex;justify-content: space-between;gap: 16px}
+.tip .tr span{color: var(--text-2)}
+.tip .tr b{font-variant-numeric: tabular-nums}
+
+/* ---------- drawer ---------- */
+.scrim{position: fixed;inset: 0;background: rgba(11,18,32,.42);opacity: 0;pointer-events: none;transition: opacity .16s;z-index: 60}
+.scrim.on{opacity: 1;pointer-events: auto}
+.drawer{position: fixed;top: 0;right: 0;bottom: 0;width: min(560px,100%);background: var(--surface-1);z-index: 61;
+  transform: translateX(100%);transition: transform .2s ease;overflow-y: auto;border-left: 1px solid var(--ring)}
+.drawer.on{transform: none}
+.drawer .dhead{position: sticky;top: 0;background: var(--surface-1);border-bottom: 1px solid var(--grid);padding: 16px 18px;z-index: 2}
+.drawer .dbody{padding: 16px 18px 40px}
+.closeb{position: absolute;top: 14px;right: 14px;border: 1px solid var(--ring);background: var(--surface-1);
+  border-radius: 8px;width: 30px;height: 30px;cursor: pointer;color: var(--text-1);font-size: 16px;line-height: 1}
+.tiles{display: grid;grid-template-columns: repeat(auto-fit,minmax(104px,1fr));gap: 10px;margin: 14px 0}
+.tile{background: var(--surface-2);border-radius: 10px;padding: 10px 12px}
+.tile .k{font-size: 11px;color: var(--text-2)}
+.tile .v{font-size: 17px;font-weight: 600;margin-top: 2px;font-variant-numeric: tabular-nums}
+.sect{margin-top: 20px}
+.sect h4{margin: 0 0 8px;font-size: 12px;text-transform: uppercase;letter-spacing: .05em;color: var(--text-2);font-weight: 600}
+.dealrow{display: flex;justify-content: space-between;gap: 12px;padding: 8px 0;border-bottom: 1px solid var(--grid);font-size: 12.5px}
+.dealrow .dl{min-width: 0}
+.dealrow .dn{font-weight: 600;white-space: nowrap;overflow: hidden;text-overflow: ellipsis}
+.dealrow .da{color: var(--text-2);font-size: 11.5px;line-height: 1.4}
+.dealrow .dv{text-align: right;white-space: nowrap;font-variant-numeric: tabular-nums}
+.dealrow .dm{color: var(--text-2);font-size: 11px}
+.note{font-size: 12px;color: var(--text-2);background: var(--surface-2);border-radius: 10px;padding: 11px 13px;line-height: 1.5}
+.sronly{position: absolute;width: 1px;height: 1px;overflow: hidden;clip: rect(0 0 0 0);white-space: nowrap}
+.hidden{display: none !important}
+</style>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
+<script src="/assets/auth.js"></script>
+<style id="mi-fix">/* Inverted pill: pressed state paints text colour as background and vice versa.
+   Both tokens are dual-use, so the generic pass leaves them; pin them here. */
+.btn[aria-pressed="true"],.chip[aria-pressed="true"]{
+  background:var(--mi-text) !important; color:var(--mi-bg) !important; border-color:var(--mi-text) !important}</style>
+</head>
+<body>
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/product/">Product</a></div>
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand">
+      <h1>Mission Control</h1>
+      <div class="sub" id="subline"></div>
+    </div>
+    <div class="topright">
+      <button class="btn" id="themeBtn" type="button">Dark</button>
+      <button class="btn" id="printBtn" type="button">Print</button>
+    </div>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <div class="fgroup">
+      <span class="flabel">Department</span>
+      <button class="chip" data-dept="all" aria-pressed="true" type="button">All</button>
+      <button class="chip" data-dept="ent" aria-pressed="false" type="button"><i class="dot" style="background: var(--s1)"></i>Kurumsal</button>
+      <button class="chip" data-dept="ret" aria-pressed="false" type="button"><i class="dot" style="background: var(--s2)"></i>Mağaza</button>
+    </div>
+    <div class="fgroup">
+      <span class="flabel">Status</span>
+      <button class="chip" data-stat="all" aria-pressed="true" type="button">All</button>
+      <button class="chip" data-stat="hit" aria-pressed="false" type="button">Goal hit</button>
+      <button class="chip" data-stat="pace" aria-pressed="false" type="button">On pace</button>
+      <button class="chip" data-stat="behind" aria-pressed="false" type="button">Behind</button>
+    </div>
+    <div class="spacer"></div>
+    <input type="search" id="q" placeholder="Search name…" aria-label="Search by name">
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="depts" id="depts"></div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true"  data-tab="board">People board</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="flags">Red flags</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="attain">Attainment</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="moment">Momentum</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="risk">Risk</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="goals">All goals</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="sima">Sima — RevOps</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="revops">System health</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="about">Method</button>
+  </div>
+
+  <section id="panel-board"></section>
+  <section id="panel-flags" class="hidden"></section>
+  <section id="panel-attain" class="hidden"></section>
+  <section id="panel-moment" class="hidden"></section>
+  <section id="panel-risk" class="hidden"></section>
+  <section id="panel-goals" class="hidden"></section>
+  <section id="panel-sima" class="hidden"></section>
+  <section id="panel-revops" class="hidden"></section>
+  <section id="panel-about" class="hidden"></section>
+
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Person detail" tabindex="-1"></aside>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<script>
+const DATA = {"meta": {"totalDays": 92,"elapsed": 87,"remaining": 5,"asOf": "2026-12-27T14:45:00.000Z","quarter": "Q4 2026","periodStart": "2026-10-01","periodEnd": "2026-12-31","currency": "EUR","source": "Sinal CRM"},"goalChanges": {"at": "2026-12-15 → 2026-12-24","note": "Five Q4 goals were changed between 15 and 24 December — four raised to €1.125M, one lowered. The quarter's target went from €10.95M to €12.375M.","rows": [{"name": "İdil Alanyalıoğlu","was": 750000,"now": 1125000,"pctWas": 137.3,"pctNow": 102.9},{"name": "Zeynep Hurcan","was": 750000,"now": 1125000,"pctWas": 45.2,"pctNow": 52.2},{"name": "Sena Kekec","was": 750000,"now": 1125000,"pctWas": 108.2,"pctNow": 80.6},{"name": "Ceren Senyuz","was": 750000,"now": 1125000,"pctWas": 61.2,"pctNow": 53.6},{"name": "Betul Albayrak","was": 450000,"now": 375000,"pctWas": 36.8,"pctNow": 72.2}]},"excluded": [{"name": "Onur Akkök","title": "SDR","dept": "ent","reason": "Left Mozaik in October. His October-only goals have now been removed from Sinal."},{"name": "Sima Giray Alkan","title": "Revenue Operations","dept": "","reason": "Not a revenue goal-holder. Her Q4 KPI plan is scored on its own tab — see RevOps scorecard."}],"people": [{"name": "Burcin Karaca","title": "Head + Sales Rep","dept": "ent","mgr": null,"loc": "Ortaköy","target": 1125000,"won": 1900344,"pct": 168.9,"wonN": 16,"lostN": 6,"lostV": 261910,"openQv": 584220,"openQn": 9,"openQw": 293987,"openAllv": 1044442,"openAlln": 26,"stale": 19,"quiet": 8,"qc": 57,"qv": 3732568,"qs": 36,"qa": 14,"qav": 214780,"qd": 21,"ac": 4,"am": 27,"ae": 0,"av": 0,"atd": 73,"atot": 104,"tdone": 104,"topen": 31,"tover": 18,"sla": 30,"sls": 0,"slq": 14,"m": [85691,1532417,282236],"top": [{"n": "Maxx Royal Bodrum","a": "Mra Turizm ve Otel İşletmeciliği A.Ş.","v": 253000,"s": "proposal","p": 40,"c": "2026-11-18","d": 47,"st": true},{"n": "Maxx Royal Bodrum -Japan","a": "Ets Ersoy Turistik Servisleri A.Ş.","v": 90000,"s": "discovery","p": 60,"c": "2026-12-18","d": 54,"st": true},{"n": "ETS Yönetim Ofisi","a": "Ets Ersoy Turistik Servisleri A.Ş.","v": 90000,"s": "proposal","p": 93,"c": "2026-11-06","d": 73,"st": true},{"n": "IC Green Hotel Belek","a": "IC İÇTAŞ İNŞAAT SANAYİ VE TİCARET A.Ş","v": 61000,"s": "proposal","p": 40,"c": "2026-12-07","d": 45,"st": true}]},{"name": "Deniz Boyraz","title": "Sales Rep","dept": "ret","mgr": "Banu Nazlica","loc": "Ortaköy","target": 300000,"won": 469116,"pct": 156.4,"wonN": 43,"lostN": 50,"lostV": 1459598,"openQv": 181421,"openQn": 12,"openQw": 72920,"openAllv": 463061,"openAlln": 22,"stale": 9,"quiet": 3,"qc": 176,"qv": 4346336,"qs": 174,"qa": 44,"qav": 372503,"qd": 2,"ac": 1,"am": 0,"ae": 4,"av": 4,"atd": 188,"atot": 197,"tdone": 197,"topen": 32,"tover": 9,"sla": 261,"sls": 11,"slq": 64,"m": [165595,196555,106966],"top": [{"n": "BGA Mimarlık","a": "BGA Mimarlık","v": 35000,"s": "proposal","p": 40,"c": "2026-12-30","d": 8,"st": false},{"n": "Yıldız Yıldırım","a": "Yıldız Yıldırım","v": 30000,"s": "proposal","p": 40,"c": "2026-12-31","d": 37,"st": true},{"n": "Daren Yılman","a": "Daren Yılman","v": 22000,"s": "proposal","p": 40,"c": "2026-12-30","d": 69,"st": true},{"n": "YÜKSEL KARAPINAR MİMARLIK ATÖLYESİ","a": "YÜKSEL KARAPINAR MİMARLIK ATÖLYESİ","v": 20000,"s": "proposal","p": 40,"c": "2026-12-30","d": 8,"st": false}]},{"name": "Candan Ozcan Sayat","title": "Satış Temsilcisi","dept": "ret","mgr": "Banu Nazlica","loc": "Ortaköy","target": 300000,"won": 377982,"pct": 126,"wonN": 32,"lostN": 41,"lostV": 650905,"openQv": 77416,"openQn": 7,"openQw": 34672,"openAllv": 384082,"openAlln": 22,"stale": 6,"quiet": 3,"qc": 102,"qv": 3970091,"qs": 101,"qa": 31,"qav": 373222,"qd": 1,"ac": 2,"am": 1,"ae": 5,"av": 0,"atd": 186,"atot": 194,"tdone": 194,"topen": 26,"tover": 4,"sla": 218,"sls": 4,"slq": 57,"m": [34433,276742,66807],"top": [{"n": "Nazlı Cevahir","a": "Nazlı Cevahir","v": 16982,"s": "negotiation","p": 60,"c": "2026-12-26","d": 4,"st": false},{"n": "Nail Mustafa_Gia Mimarlık","a": "Nail Mustafa","v": 15000,"s": "proposal","p": 40,"c": "2026-12-31","d": 68,"st": true},{"n": "Tuğçe Aziz","a": "Tuğçe Aziz","v": 14762,"s": "proposal","p": 40,"c": "2026-12-30","d": 2,"st": false},{"n": "Elif Özkök","a": "Elif Özkök","v": 13210,"s": "proposal","p": 40,"c": "2026-12-31","d": 23,"st": true}]},{"name": "Elif Duysak","title": "Sales Rep","dept": "ent","mgr": "Burcin Karaca","loc": "Ortaköy","target": 625000,"won": 743224,"pct": 118.9,"wonN": 24,"lostN": 14,"lostV": 440357,"openQv": 378464,"openQn": 10,"openQw": 215769,"openAllv": 910463,"openAlln": 25,"stale": 13,"quiet": 3,"qc": 88,"qv": 3874412,"qs": 69,"qa": 26,"qav": 556501,"qd": 19,"ac": 10,"am": 17,"ae": 5,"av": 0,"atd": 78,"atot": 110,"tdone": 110,"topen": 40,"tover": 8,"sla": 129,"sls": 8,"slq": 35,"m": [188848,127150,427226],"top": [{"n": "Medipol Ankara Hastanesi Makam Katı","a": "Ankara Medipol","v": 137682,"s": "negotiation","p": 60,"c": "2026-12-30","d": 26,"st": true},{"n": "Four Seasons Örnek Daire","a": "İlkay Toprak","v": 97978,"s": "proposal","p": 40,"c": "2026-12-28","d": 41,"st": true},{"n": "Aysun Özyar","a": "Aysun Özyar","v": 45000,"s": "verbal_commit","p": 80,"c": "2026-12-31","d": 11,"st": false},{"n": "27XP-05","a": "Numarine Denizcilik Sanayi ve Ticaret A.Ş.","v": 28701,"s": "negotiation","p": 60,"c": "2026-12-30","d": 27,"st": true}]},{"name": "Zeynep Uzel","title": "Head + Sales Rep","dept": "ent","mgr": null,"loc": "Ortaköy","target": 1125000,"won": 1234121,"pct": 109.7,"wonN": 18,"lostN": 11,"lostV": 995551,"openQv": 383722,"openQn": 9,"openQw": 252945,"openAllv": 8240773,"openAlln": 30,"stale": 21,"quiet": 10,"qc": 85,"qv": 5793783,"qs": 72,"qa": 23,"qav": 1203671,"qd": 13,"ac": 4,"am": 4,"ae": 4,"av": 0,"atd": 34,"atot": 46,"tdone": 46,"topen": 39,"tover": 9,"sla": 71,"sls": 0,"slq": 11,"m": [255422,978699,0],"top": [{"n": "VAKIFBANK 0 WASTE ŞUBE","a": "VAKIFBANK","v": 107000,"s": "verbal_commit","p": 80,"c": "2026-12-23","d": 23,"st": true},{"n": "Kuveytturk PAKET 3A (ZEMİN KAT)","a": "KT Sağlam Gayrimenkul","v": 103589,"s": "proposal","p": 50,"c": "2026-12-30","d": 17,"st": false},{"n": "Akbank Özel Bankacılık","a": "AKBANK Bankacılık Merkezi","v": 60000,"s": "verbal_commit","p": 80,"c": "2026-12-24","d": 6,"st": false},{"n": "FİBABANK -Yönetici Odası","a": "FİBABANK","v": 47324,"s": "proposal","p": 60,"c": "2026-11-30","d": 87,"st": true}]},{"name": "Esin Ertem","title": "Sales Rep + Receptionist","dept": "ret","mgr": "Banu Nazlica","loc": "DesignShop","target": 50000,"won": 52014,"pct": 104,"wonN": 49,"lostN": 1,"lostV": 1466,"openQv": 0,"openQn": 0,"openQw": 0,"openAllv": 15990,"openAlln": 13,"stale": 5,"quiet": 2,"qc": 70,"qv": 258970,"qs": 63,"qa": 54,"qav": 233987,"qd": 7,"ac": 0,"am": 29,"ae": 0,"av": 0,"atd": 66,"atot": 96,"tdone": 96,"topen": 12,"tover": 8,"sla": 40,"sls": 9,"slq": 14,"m": [0,24478,27536],"top": []},{"name": "İdil Alanyalıoğlu","title": "Sales Rep","dept": "ret","mgr": "Zeynep Hurcan","loc": "Ortaköy","target": 1125000,"won": 1157719,"pct": 102.9,"wonN": 25,"lostN": 11,"lostV": 597908,"openQv": 807063,"openQn": 4,"openQw": 342825,"openAllv": 1834792,"openAlln": 21,"stale": 6,"quiet": 4,"qc": 73,"qv": 3516101,"qs": 72,"qa": 33,"qav": 581380,"qd": 1,"ac": 3,"am": 11,"ae": 1,"av": 0,"atd": 117,"atot": 132,"tdone": 132,"topen": 31,"tover": 4,"sla": 96,"sls": 4,"slq": 12,"m": [138055,871915,147749],"top": [{"n": "AKGÜN EVİ FURNITURE","a": "Efs Mımarlık Müh. Tas. Dan. Tıc. Ltd. Stı.","v": 649555,"s": "proposal","p": 40,"c": "2026-12-31","d": 65,"st": true},{"n": "Tijen Esencan","a": "Tijen Esencan","v": 100000,"s": "negotiation","p": 60,"c": "2026-12-18","d": 9,"st": false},{"n": "Ragıp İmik_Ek ürün","a": "Ragıp İmik","v": 50000,"s": "proposal","p": 40,"c": "2026-12-05","d": 39,"st": true},{"n": "Efs Mımarlık Müh. Tas. Dan. Tıc.","a": "Efs Mımarlık Müh. Tas. Dan. Tıc.","v": 7508,"s": "proposal","p": 40,"c": "2026-11-30","d": 61,"st": true}]},{"name": "Simge Binat","title": "Sales Rep","dept": "ret","mgr": null,"loc": "Outlet","target": 300000,"won": 297673,"pct": 99.2,"wonN": 74,"lostN": 12,"lostV": 201739,"openQv": 0,"openQn": 0,"openQw": 0,"openAllv": 21600,"openAlln": 3,"stale": 0,"quiet": 0,"qc": 91,"qv": 522608,"qs": 90,"qa": 74,"qav": 297934,"qd": 1,"ac": 0,"am": 0,"ae": 16,"av": 0,"atd": 182,"atot": 198,"tdone": 198,"topen": 1,"tover": 0,"sla": 241,"sls": 22,"slq": 31,"m": [117872,101355,78446],"top": []},{"name": "İrem Su Eliaçık","title": "Sales Rep","dept": "ent","mgr": "Zeynep Uzel","loc": "Ortaköy","target": 625000,"won": 577010,"pct": 92.3,"wonN": 27,"lostN": 8,"lostV": 692949,"openQv": 371981,"openQn": 10,"openQw": 181876,"openAllv": 1288322,"openAlln": 23,"stale": 16,"quiet": 6,"qc": 75,"qv": 1861573,"qs": 57,"qa": 21,"qav": 190760,"qd": 18,"ac": 1,"am": 10,"ae": 54,"av": 0,"atd": 110,"atot": 175,"tdone": 175,"topen": 28,"tover": 17,"sla": 227,"sls": 10,"slq": 25,"m": [344032,164490,68488],"top": [{"n": "Çalık Holding-İstanbloom Office","a": "Çalık Holding","v": 112067,"s": "negotiation","p": 60,"c": "2026-12-30","d": 88,"st": true},{"n": "Bacacı Ofis-Ümraniye","a": null,"v": 103846,"s": "proposal","p": 40,"c": "2026-12-01","d": 58,"st": true},{"n": "Arpaş Ofis","a": "ARPAŞ","v": 56910,"s": "discovery","p": 40,"c": "2026-12-15","d": 32,"st": true},{"n": "Turkcell-YK Odası","a": "Turkcell İletişim Hizmetleri A.Ş.","v": 25000,"s": "discovery","p": 40,"c": "2026-11-01","d": 74,"st": true}]},{"name": "Oyku Uner","title": "Sales Rep","dept": "ret","mgr": "Banu Nazlica","loc": "Ortaköy","target": 300000,"won": 257382,"pct": 85.8,"wonN": 24,"lostN": 43,"lostV": 845464,"openQv": 153014,"openQn": 5,"openQw": 61206,"openAllv": 204293,"openAlln": 7,"stale": 4,"quiet": 0,"qc": 107,"qv": 3178413,"qs": 94,"qa": 23,"qav": 250813,"qd": 13,"ac": 1,"am": 1,"ae": 5,"av": 0,"atd": 140,"atot": 147,"tdone": 147,"topen": 22,"tover": 18,"sla": 262,"sls": 0,"slq": 65,"m": [76419,122493,58470],"top": [{"n": "Uraz Tekgöz","a": "Uraz Tekgöz","v": 90000,"s": "proposal","p": 40,"c": "2026-12-31","d": 30,"st": true},{"n": "Yeşim Bakırküre_171126","a": "Yeşim Bakırküre","v": 40000,"s": "proposal","p": 40,"c": "2026-12-25","d": 38,"st": true},{"n": "Zeynep Çakmaklı","a": "Zeynep Çakmaklı","v": 17220,"s": "proposal","p": 40,"c": "2026-12-30","d": 30,"st": true},{"n": "Derya Akçer","a": "Derya Akçer","v": 4434,"s": "proposal","p": 40,"c": "2026-12-31","d": 13,"st": false}]},{"name": "Biricik Maltepe","title": "Sales Rep","dept": "ent","mgr": "Zeynep Uzel","loc": "Ortaköy","target": 625000,"won": 520587,"pct": 83.3,"wonN": 51,"lostN": 8,"lostV": 43574,"openQv": 573114,"openQn": 31,"openQw": 239067,"openAllv": 1812154,"openAlln": 44,"stale": 22,"quiet": 14,"qc": 189,"qv": 5311267,"qs": 91,"qa": 50,"qav": 488854,"qd": 98,"ac": 13,"am": 8,"ae": 13,"av": 0,"atd": 148,"atot": 182,"tdone": 182,"topen": 44,"tover": 20,"sla": 93,"sls": 2,"slq": 23,"m": [50810,199636,270141],"top": [{"n": "Mona94 C38 Villa","a": "Serpil Şenyüz Mimarlık Tas. Tic.Ltd.Şti.","v": 100000,"s": "discovery","p": 20,"c": "2026-12-31","d": 2,"st": false},{"n": "Anadolu Hayat Emeklilik","a": "Yalın Tan İç Mimarlık Tasarım Uygulama","v": 63000,"s": "negotiation","p": 60,"c": "2026-12-28","d": 3,"st": false},{"n": "Alarko Turizm","a": "Alarko Turizm","v": 55642,"s": "proposal","p": 40,"c": "2026-12-28","d": 19,"st": false},{"n": "Gökay Erdemoğlu","a": "Gökay Erdemoğlu","v": 30000,"s": "proposal","p": 40,"c": "2026-12-28","d": 24,"st": true}]},{"name": "Sena Kekec","title": "Special Projects Rep","dept": "ret","mgr": "Zeynep Hurcan","loc": "Ortaköy","target": 1125000,"won": 906789,"pct": 80.6,"wonN": 39,"lostN": 15,"lostV": 566050,"openQv": 787910,"openQn": 9,"openQw": 379684,"openAllv": 1093691,"openAlln": 13,"stale": 8,"quiet": 2,"qc": 55,"qv": 3295661,"qs": 54,"qa": 24,"qav": 366548,"qd": 1,"ac": 4,"am": 5,"ae": 0,"av": 0,"atd": 129,"atot": 138,"tdone": 138,"topen": 24,"tover": 5,"sla": 127,"sls": 2,"slq": 50,"m": [226306,582894,97589],"top": [{"n": "Gabon Projesi","a": "Beyza Duygu Tibukoğlu","v": 243932,"s": "proposal","p": 20,"c": "2026-12-29","d": 26,"st": true},{"n": "Rada Design-Mona 94 Proje","a": "Büşra & Necmettin Yılmaz","v": 200000,"s": "proposal","p": 40,"c": "2026-12-31","d": 12,"st": false},{"n": "Burak ve Betül Yoğurtçu","a": "Burak ve Betül Yoğurtçu","v": 80000,"s": "proposal","p": 80,"c": "2026-12-30","d": 20,"st": false},{"n": "Ayça ve Onur Kavak","a": "Ayça Kavak","v": 71981,"s": "negotiation","p": 70,"c": "2026-12-25","d": 8,"st": false}]},{"name": "Betul Albayrak","title": "Sales Rep + Receptionist","dept": "ret","mgr": "Banu Nazlica","loc": "Ankara","target": 375000,"won": 270883,"pct": 72.2,"wonN": 38,"lostN": 18,"lostV": 350803,"openQv": 645232,"openQn": 26,"openQw": 270202,"openAllv": 743883,"openAlln": 30,"stale": 20,"quiet": 7,"qc": 109,"qv": 1728108,"qs": 87,"qa": 41,"qav": 236192,"qd": 22,"ac": 3,"am": 0,"ae": 25,"av": 0,"atd": 104,"atot": 132,"tdone": 132,"topen": 45,"tover": 3,"sla": 140,"sls": 21,"slq": 30,"m": [53760,104764,112359],"top": [{"n": "Fatma Ulusoy","a": "Fatma Ulusoy","v": 110000,"s": "proposal","p": 40,"c": "2026-12-31","d": 17,"st": false},{"n": "Eda Altınkaya","a": "Dif Design Studio","v": 100000,"s": "proposal","p": 40,"c": "2026-12-30","d": 27,"st": true},{"n": "Vefika Demirci Evi","a": "Zübeyde Demirci Boysanoğlu","v": 60000,"s": "proposal","p": 40,"c": "2026-12-31","d": 45,"st": true},{"n": "Öznur Onat Evi","a": "Öznur Onat","v": 50000,"s": "proposal","p": 60,"c": "2026-12-31","d": 81,"st": true}]},{"name": "Bener Tanberk","title": "Sales Rep","dept": "ret","mgr": "Banu Nazlica","loc": "Ortaköy","target": 750000,"won": 503443,"pct": 67.1,"wonN": 34,"lostN": 23,"lostV": 421506,"openQv": 1065732,"openQn": 16,"openQw": 321794,"openAllv": 1161509,"openAlln": 19,"stale": 6,"quiet": 5,"qc": 78,"qv": 3503262,"qs": 77,"qa": 34,"qav": 493999,"qd": 1,"ac": 0,"am": 0,"ae": 0,"av": 0,"atd": 95,"atot": 95,"tdone": 95,"topen": 8,"tover": 7,"sla": 133,"sls": 17,"slq": 41,"m": [151272,121830,230341],"top": [{"n": "Remzi Erdem İzmir","a": "Güngör Çubukçu","v": 300000,"s": "discovery","p": 20,"c": "2026-12-31","d": 13,"st": false},{"n": "New Home","a": "Hasan Sayın","v": 200000,"s": "discovery","p": 20,"c": "2026-12-31","d": 32,"st": true},{"n": "Çiftçi Tower 40.kat","a": "Atakan Abay","v": 150000,"s": "negotiation","p": 60,"c": "2026-12-31","d": 17,"st": true},{"n": "Pedallı House","a": "Dt Mimarlık Tasarım İnşaat","v": 101754,"s": "discovery","p": 20,"c": "2026-12-31","d": 13,"st": false}]},{"name": "Ceren Senyuz","title": "Sales Rep","dept": "ret","mgr": "Zeynep Hurcan","loc": "Ortaköy","target": 1125000,"won": 603544,"pct": 53.6,"wonN": 22,"lostN": 8,"lostV": 481508,"openQv": 1187469,"openQn": 14,"openQw": 440401,"openAllv": 6715595,"openAlln": 24,"stale": 10,"quiet": 4,"qc": 78,"qv": 4557144,"qs": 37,"qa": 20,"qav": 440002,"qd": 41,"ac": 12,"am": 9,"ae": 5,"av": 0,"atd": 126,"atot": 152,"tdone": 152,"topen": 33,"tover": 17,"sla": 101,"sls": 11,"slq": 7,"m": [318077,138424,147043],"top": [{"n": "CA Villa","a": "Ankas Mühendislik Mak. İnş.","v": 200000,"s": "discovery","p": 20,"c": "2026-12-30","d": 18,"st": false},{"n": "Ayşe Yalçın Projesi","a": "Ayşe Yalçın","v": 175805,"s": "proposal","p": 40,"c": "2026-12-30","d": 11,"st": false},{"n": "Alihan Yalçın","a": "Alihan Yalçın","v": 166793,"s": "proposal","p": 40,"c": "2026-12-30","d": 11,"st": false},{"n": "Exteta Outdoor Kitchen -Acarkent","a": "Plus Mimarlık İnşaat A.Ş.","v": 113000,"s": "negotiation","p": 60,"c": "2026-12-31","d": 19,"st": true}]},{"name": "Zeynep Hurcan","title": "Head of Special Projects","dept": "ret","mgr": null,"loc": "Ortaköy","target": 1125000,"won": 586854,"pct": 52.2,"wonN": 28,"lostN": 5,"lostV": 66186,"openQv": 777439,"openQn": 10,"openQw": 383414,"openAllv": 1202562,"openAlln": 21,"stale": 11,"quiet": 2,"qc": 98,"qv": 7696321,"qs": 91,"qa": 27,"qav": 445069,"qd": 7,"ac": 20,"am": 10,"ae": 1,"av": 1,"atd": 87,"atot": 119,"tdone": 119,"topen": 13,"tover": 3,"sla": 81,"sls": 7,"slq": 24,"m": [168609,169825,248420],"top": [{"n": "Tabanlıoğlu Arclinea Kitchen Project","a": "Melkan Gürsel Tabanlıoğlu","v": 200000,"s": "proposal","p": 40,"c": "2026-12-30","d": 86,"st": true},{"n": "Erdem Hamza Arclinea Kitchen Mona 94","a": "Erdem Hamza","v": 165000,"s": "proposal","p": 40,"c": "2026-12-25","d": 56,"st": true},{"n": "Alp Karağaaç Mutfak Arclinea","a": "Neslihan - Alp Karaağaç","v": 150000,"s": "proposal","p": 40,"c": "2026-12-05","d": 62,"st": true},{"n": "Başak Duman Şenlen_Beykoz C44 Villa","a": "Mona 94","v": 100000,"s": "proposal","p": 40,"c": "2026-12-31","d": 33,"st": true}]},{"name": "Derin Zaimoğlu","title": "Sales Rep","dept": "ret","mgr": "Banu Nazlica","loc": "Ortaköy","target": 750000,"won": 373692,"pct": 49.8,"wonN": 27,"lostN": 6,"lostV": 216016,"openQv": 718716,"openQn": 6,"openQw": 209515,"openAllv": 740179,"openAlln": 14,"stale": 7,"quiet": 7,"qc": 61,"qv": 3024764,"qs": 9,"qa": 8,"qav": 79235,"qd": 52,"ac": 0,"am": 0,"ae": 0,"av": 0,"atd": 41,"atot": 41,"tdone": 41,"topen": 26,"tover": 26,"sla": 171,"sls": 3,"slq": 18,"m": [252496,68634,52562],"top": [{"n": "Furkan Yıldız","a": null,"v": 260009,"s": "proposal","p": 40,"c": "2026-11-30","d": 60,"st": true},{"n": "Bago Mimarlık_İpek Evi","a": null,"v": 239447,"s": "discovery","p": 20,"c": "2026-12-01","d": 74,"st": true},{"n": "Tülay Aksoy","a": null,"v": 86106,"s": "discovery","p": 20,"c": "2026-12-30","d": 20,"st": false},{"n": "Bago Mimarlık_Bomonti Evi","a": null,"v": 79085,"s": "discovery","p": 20,"c": "2026-12-01","d": 74,"st": true}]},{"name": "Artun Agbulut","title": "Sales Rep","dept": "ent","mgr": "Zeynep Uzel","loc": "Ortaköy","target": 625000,"won": 263060,"pct": 42.1,"wonN": 14,"lostN": 16,"lostV": 866712,"openQv": 1256774,"openQn": 10,"openQw": 541117,"openAllv": 1407467,"openAlln": 14,"stale": 7,"quiet": 0,"qc": 75,"qv": 4409183,"qs": 72,"qa": 16,"qav": 282067,"qd": 3,"ac": 4,"am": 10,"ae": 15,"av": 0,"atd": 104,"atot": 133,"tdone": 133,"topen": 15,"tover": 14,"sla": 155,"sls": 1,"slq": 26,"m": [43982,107821,111257],"top": [{"n": "IFM Kuveyt Türk Kule — Dış Cephe Aydınlatması","a": "KT Sağlam Gayrimenkul","v": 1000000,"s": "proposal","p": 40,"c": "2026-12-25","d": 23,"st": true},{"n": "Alanya House Project","a": null,"v": 89198,"s": "verbal_commit","p": 80,"c": "2026-12-11","d": 39,"st": true},{"n": "PMD Satış Ofisi","a": "Alp İnan","v": 56475,"s": "negotiation","p": 60,"c": "2026-12-18","d": 4,"st": false},{"n": "Egemen Çelik Evi","a": "Egemen Çelik","v": 25000,"s": "proposal","p": 40,"c": "2026-12-29","d": 1,"st": false}]}]};
+/* ============================ RevOps data ============================ */
+const REVOPS = {
+  forecast:{openDeals:372, overrideCount:37, up:32, down:5, overrideValue:2616713, overrideNetDelta:456918,
+    pastDueCount:69, pastDueValue:4101582, noCloseCount:52, noCloseValue:725728, noAcctCount:14, atDefaults:2933658},
+  cover:{gap:2564083, weighted:3028276, weightedClean:1721578, rows:[
+    {name:"Simge Binat",dept:"ret",gap:2327,weighted:0,clean:0,cover:0.00,coverClean:0.00},
+    {name:"Artun Agbulut",dept:"ent",gap:361940,weighted:541117,clean:12000,cover:1.50,coverClean:0.03},
+    {name:"Derin Zaimoğlu",dept:"ret",gap:376308,weighted:209515,clean:32936,cover:0.56,coverClean:0.09},
+    {name:"Zeynep Hurcan",dept:"ret",gap:538146,weighted:383414,clean:236624,cover:0.71,coverClean:0.44},
+    {name:"Ceren Senyuz",dept:"ret",gap:521456,weighted:440401,clean:406376,cover:0.84,coverClean:0.78},
+    {name:"Oyku Uner",dept:"ret",gap:42618,weighted:61206,clean:45206,cover:1.44,coverClean:1.06},
+    {name:"Sena Kekec",dept:"ret",gap:218211,weighted:379684,clean:245360,cover:1.74,coverClean:1.12},
+    {name:"Bener Tanberk",dept:"ret",gap:246557,weighted:321794,clean:281794,cover:1.31,coverClean:1.14},
+    {name:"Biricik Maltepe",dept:"ent",gap:104413,weighted:239067,clean:149240,cover:2.29,coverClean:1.43},
+    {name:"İrem Su Eliaçık",dept:"ent",gap:47990,weighted:181876,clean:75240,cover:3.79,coverClean:1.57},
+    {name:"Betul Albayrak",dept:"ret",gap:104117,weighted:270202,clean:236802,cover:2.60,coverClean:2.27}
+  ]},
+  topOverrides:[
+    {n:"CERIST Ofis Projesi",own:"Zeynep Uzel",stage:"discovery",def:20,p:50,v:250000,delta:75000,c:"2027-05-05"},
+    {n:"Antalya Sirene Belek Otel Projesi",own:"Biricik Maltepe",stage:"proposal",def:40,p:25,v:400000,delta:-60000,c:"2027-02-26"},
+    {n:"Mustafa Ilbak Evi",own:"Zeynep Hurcan",stage:"proposal",def:40,p:85,v:112737,delta:50732,c:"2027-01-31"},
+    {n:"Gabon Projesi",own:"Sena Kekec",stage:"proposal",def:40,p:20,v:243932,delta:-48786,c:"2026-12-29"},
+    {n:"ETS Yönetim Ofisi",own:"Burcin Karaca",stage:"proposal",def:40,p:93,v:90000,delta:47700,c:"2026-11-06"},
+    {n:"Beymen — Ankara Armada",own:"Zeynep Uzel",stage:"discovery",def:20,p:70,v:80000,delta:40000,c:"2027-03-10"},
+    {n:"Maxx Royal Bodrum -Japan",own:"Burcin Karaca",stage:"discovery",def:20,p:60,v:90000,delta:36000,c:"2026-12-18"},
+    {n:"Burak ve Betül Yoğurtçu",own:"Sena Kekec",stage:"proposal",def:40,p:80,v:80000,delta:32000,c:"2026-12-30"},
+    {n:"Nurhan Akpınar Ömerli Projesi",own:"Zeynep Hurcan",stage:"proposal",def:40,p:60,v:150000,delta:30000,c:"2027-02-28"},
+    {n:"Nadide Saf Alaydın_Alanya Projesi",own:"Zeynep Hurcan",stage:"negotiation",def:60,p:90,v:96926,delta:29078,c:"2026-12-31"}
+  ],
+  topPastDue:[
+    {n:"IFM Kuveyt Türk Kule — Dış Cephe Aydınlatması",own:"Artun Agbulut",stage:"proposal",v:1000000,c:"2026-12-25",days:3},
+    {n:"Furkan Yıldız",own:"Derin Zaimoğlu",stage:"proposal",v:260009,c:"2026-11-30",days:28},
+    {n:"Maxx Royal Bodrum",own:"Burcin Karaca",stage:"proposal",v:253000,c:"2026-11-18",days:40},
+    {n:"Bago Mimarlık_İpek Evi",own:"Derin Zaimoğlu",stage:"discovery",v:239447,c:"2026-12-01",days:27},
+    {n:"Erdem Hamza Arclinea Kitchen Mona 94",own:"Zeynep Hurcan",stage:"proposal",v:165000,c:"2026-12-25",days:3},
+    {n:"Alp Karağaaç Mutfak Arclinea",own:"Zeynep Hurcan",stage:"proposal",v:150000,c:"2026-12-05",days:23},
+    {n:"VAKIFBANK 0 WASTE ŞUBE",own:"Zeynep Uzel",stage:"verbal_commit",v:107000,c:"2026-12-23",days:5},
+    {n:"Bacacı Ofis-Ümraniye",own:"İrem Su Eliaçık",stage:"proposal",v:103846,c:"2026-12-01",days:27},
+    {n:"Gülsinem Aşlamacı",own:"Bener Tanberk",stage:"proposal",v:100000,c:"2026-12-21",days:7},
+    {n:"Tijen Esencan",own:"İdil Alanyalıoğlu",stage:"negotiation",v:100000,c:"2026-12-18",days:10}
+  ],
+  inbox:{unassigned:371, assigned:71, awaiting:400, assignees:19, novBaseline:1005},
+  goals:{withQ4Goal:18, activeSellers:25, individualRevenueGoals:18,
+    noGoal:[
+      {name:"Banu Nazlica",dept:"ret",loc:"Ortaköy",note:"Runs most of the Mağaza reps — every one of her reports has a target, she does not"},
+      {name:"Kubra Erkan",dept:"ret",loc:"Outlet",note:"3 open tasks, 1 overdue"},
+      {name:"Tuana Basak Kok",dept:"ret",loc:"Ortaköy",note:"Marketing — 52 open tasks, 27 overdue"},
+      {name:"Ceren Acar",dept:"ret",loc:"Ortaköy",note:"Marketing — 138 open tasks, 50 overdue — the largest open-task load of anyone in Sinal"},
+      {name:"Zeynep Buyukhanli",dept:"ret",loc:"—",note:"69 open tasks, 11 overdue"},
+      {name:"Kubra Kocaman",dept:"ret",loc:"—",note:"19 open tasks, all overdue"},
+      {name:"Ozlem Taner",dept:"ret",loc:"Ortaköy",note:"5 open tasks, all overdue"}
+    ]},
+  dept:{ent:{deals:163,stale:99,quiet:41,over:89,openTasks:200,drafts:172},
+        ret:{deals:209,stale:92,quiet:39,over:222,openTasks:577,drafts:152}},
+  owners:[
+    {name: "Biricik Maltepe", dept: "ent", title: "Sales Rep", stale: 22, quiet: 14, over: 20, openTasks: 44, drafts: 98, overrides: 1, pastDue: 16},
+    {name: "Derin Zaimoğlu", dept: "ret", title: "Sales Rep", stale: 7, quiet: 7, over: 26, openTasks: 26, drafts: 52, overrides: 0, pastDue: 4},
+    {name: "Burcin Karaca", dept: "ent", title: "Head + Sales Rep", stale: 19, quiet: 8, over: 18, openTasks: 31, drafts: 21, overrides: 7, pastDue: 9},
+    {name: "Ceren Senyuz", dept: "ret", title: "Sales Rep", stale: 10, quiet: 4, over: 17, openTasks: 33, drafts: 41, overrides: 0, pastDue: 1},
+    {name: "İrem Su Eliaçık", dept: "ent", title: "Sales Rep", stale: 16, quiet: 6, over: 17, openTasks: 28, drafts: 18, overrides: 3, pastDue: 7},
+    {name: "Zeynep Uzel", dept: "ent", title: "Head + Sales Rep", stale: 21, quiet: 10, over: 9, openTasks: 39, drafts: 13, overrides: 6, pastDue: 4},
+    {name: "Betul Albayrak", dept: "ret", title: "Sales Rep + Receptionist", stale: 20, quiet: 7, over: 3, openTasks: 45, drafts: 22, overrides: 1, pastDue: 4},
+    {name: "Ceren Acar", dept: "ret", title: "—", stale: 0, quiet: 0, over: 50, openTasks: 138, drafts: 0, overrides: 0, pastDue: 0},
+    {name: "Elif Duysak", dept: "ent", title: "Sales Rep", stale: 13, quiet: 3, over: 8, openTasks: 40, drafts: 19, overrides: 1, pastDue: 0},
+    {name: "Oyku Uner", dept: "ret", title: "Sales Rep", stale: 4, quiet: 0, over: 18, openTasks: 22, drafts: 13, overrides: 0, pastDue: 1},
+    {name: "Zeynep Hurcan", dept: "ret", title: "Head of Special Projects", stale: 11, quiet: 2, over: 3, openTasks: 13, drafts: 7, overrides: 8, pastDue: 3},
+    {name: "Artun Agbulut", dept: "ent", title: "Sales Rep", stale: 7, quiet: 0, over: 14, openTasks: 15, drafts: 3, overrides: 1, pastDue: 8},
+    {name: "Tuana Basak Kok", dept: "ret", title: "—", stale: 0, quiet: 0, over: 27, openTasks: 52, drafts: 0, overrides: 0, pastDue: 0},
+    {name: "Deniz Boyraz", dept: "ret", title: "Sales Rep", stale: 9, quiet: 3, over: 9, openTasks: 32, drafts: 2, overrides: 0, pastDue: 3},
+    {name: "Sena Kekec", dept: "ret", title: "Special Projects Rep", stale: 8, quiet: 2, over: 5, openTasks: 24, drafts: 1, overrides: 6, pastDue: 3},
+    {name: "Esin Ertem", dept: "ret", title: "Sales Rep + Receptionist", stale: 5, quiet: 2, over: 8, openTasks: 12, drafts: 7, overrides: 0, pastDue: 0},
+    {name: "Bener Tanberk", dept: "ret", title: "Sales Rep", stale: 6, quiet: 5, over: 7, openTasks: 8, drafts: 1, overrides: 0, pastDue: 1},
+    {name: "Kubra Kocaman", dept: "ret", title: "—", stale: 0, quiet: 0, over: 19, openTasks: 19, drafts: 0, overrides: 0, pastDue: 0},
+    {name: "İdil Alanyalıoğlu", dept: "ret", title: "Sales Rep", stale: 6, quiet: 4, over: 4, openTasks: 31, drafts: 1, overrides: 0, pastDue: 3},
+    {name: "Candan Ozcan Sayat", dept: "ret", title: "Satış Temsilcisi", stale: 6, quiet: 3, over: 4, openTasks: 26, drafts: 1, overrides: 2, pastDue: 1},
+    {name: "Zeynep Buyukhanli", dept: "ret", title: "—", stale: 0, quiet: 0, over: 11, openTasks: 69, drafts: 0, overrides: 0, pastDue: 0},
+    {name: "Onur Akkok", dept: "ent", title: "SDR (left in October)", stale: 1, quiet: 0, over: 3, openTasks: 3, drafts: 0, overrides: 1, pastDue: 1},
+    {name: "Ozlem Taner", dept: "ret", title: "—", stale: 0, quiet: 0, over: 5, openTasks: 5, drafts: 0, overrides: 0, pastDue: 0},
+    {name: "Kubra Erkan", dept: "ret", title: "—", stale: 0, quiet: 0, over: 1, openTasks: 3, drafts: 2, overrides: 0, pastDue: 0},
+    {name: "Simge Binat", dept: "ret", title: "Sales Rep", stale: 0, quiet: 0, over: 0, openTasks: 1, drafts: 1, overrides: 0, pastDue: 0},
+    {name: "Banu Nazlica", dept: "ret", title: "Head + Sales Rep", stale: 0, quiet: 0, over: 1, openTasks: 11, drafts: 0, overrides: 0, pastDue: 0}
+  ],
+  unowned:[
+    {item:"Joiners and leavers", today:"Nobody — on no one's KPI plan", evidence:"Now fixed — both leavers' goals have been removed from Sinal since 4 Dec. The process that let them sit there is unchanged"},
+    {item:"Quota design and allocation", today:"Nobody — goals were set once and not revisited", evidence:"Nine Q4 goal changes since 2 Dec, five of them in the last fortnight of the quarter; Banu Nazlıca runs Mağaza with no goal of her own; 7 of 25 assignable sellers have no target"},
+    {item:"Forecast hygiene", today:"Each rep, unreviewed", evidence:"37 hand-edited win probabilities, 69 open deals already past their close date, 52 with no close date at all"},
+    {item:"Pipeline SLA", today:"Nobody", evidence:"191 deals past their stage age limit, 80 with no contact logged in 30+ days"},
+    {item:"Quote follow-through", today:"Nobody", evidence:"324 quotes created this quarter and never sent — Biricik has 98, Derin 52"},
+    {item:"Task hygiene", today:"Nobody", evidence:"311 overdue tasks against 777 open"},
+    {item:"Lead routing and intake", today:"Sima (RevOps) — on her KPI plan, part delivered", evidence:"371 unassigned threads and still zero lead rules — though 90 leads now carry a source channel (56 email, 34 WhatsApp), up from none"},
+    {item:"CRM data model", today:"Christopher (vendor), with Sima on data quality", evidence:"Only two departments exist; Aydınlatma and Marketing have none; ret is a catch-all. Duplicates are down to 2 open pairs from 27"},
+    {item:"Reporting and definitions", today:"You", evidence:"This board had to be built outside Sinal because no team, division or department goals exist to roll up"}
+  ]
+};
+/* ============================ all goals + Sima's KPI scorecard ============================ */
+const GOALS = [
+/* --- Q4 revenue goals (18) --- */
+{person:"Burcin Karaca",kind:"revenue",dept:"ent",metricLabel:"€",name:"Deal value",target:1125000,actual:1900344,pct:168.9,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Deniz Boyraz",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:300000,actual:469116,pct:156.4,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Candan Ozcan Sayat",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:300000,actual:377982,pct:126.0,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Elif Duysak",kind:"revenue",dept:"ent",metricLabel:"€",name:"Deal value",target:625000,actual:743224,pct:118.9,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Zeynep Uzel",kind:"revenue",dept:"ent",metricLabel:"€",name:"Deal value",target:1125000,actual:1234121,pct:109.7,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Esin Ertem",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:50000,actual:52407,pct:104.8,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"İdil Alanyalıoğlu",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:1125000,actual:1157719,pct:102.9,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Simge Binat",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:300000,actual:297673,pct:99.2,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"İrem Su Eliaçık",kind:"revenue",dept:"ent",metricLabel:"€",name:"Deal value",target:625000,actual:577010,pct:92.3,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Oyku Uner",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:300000,actual:257382,pct:85.8,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Biricik Maltepe",kind:"revenue",dept:"ent",metricLabel:"€",name:"Deal value",target:625000,actual:520587,pct:83.3,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Sena Kekec",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:1125000,actual:906789,pct:80.6,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Betul Albayrak",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:375000,actual:270883,pct:72.2,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Bener Tanberk",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:750000,actual:503443,pct:67.1,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Ceren Senyuz",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:1125000,actual:603544,pct:53.6,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Zeynep Hurcan",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:1125000,actual:586854,pct:52.2,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Derin Zaimoğlu",kind:"revenue",dept:"ret",metricLabel:"€",name:"Deal value",target:750000,actual:373692,pct:49.8,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Artun Agbulut",kind:"revenue",dept:"ent",metricLabel:"€",name:"Deal value",target:625000,actual:263060,pct:42.1,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+/* --- Sima's RevOps goals (8) — converted from hour budgets to manual counts 23–25 Dec --- */
+{person:"Sima Giray Alkan",kind:"revops",dept:"",metricLabel:"",name:"Lead Source — Web Contact Form",target:6,actual:6,pct:100,start:"2026-09-30",end:"2026-12-31",ended:false,unit:"Bağlı olduğu proje'nin saati"},
+{person:"Sima Giray Alkan",kind:"revops",dept:"",metricLabel:"",name:"Sinal V0 — Stabilisation & Delivery",target:24,actual:20,pct:83.3,start:"2026-11-30",end:"2026-12-31",ended:false,unit:"Bağlı olduğu proje saati"},
+{person:"Sima Giray Alkan",kind:"revops",dept:"",metricLabel:"",name:"Lead Source — Email (Outlook)",target:6,actual:5,pct:83.3,start:"2026-09-30",end:"2026-12-31",ended:false,unit:"Bağlı olduğu proje saati"},
+{person:"Sima Giray Alkan",kind:"revops",dept:"",metricLabel:"",name:"Lead Source — WhatsApp Sales Line",target:10,actual:8,pct:80,start:"2026-11-30",end:"2026-12-31",ended:false,unit:"Bağlı olduğu proje saati"},
+{person:"Sima Giray Alkan",kind:"revops",dept:"",metricLabel:"",name:"Account–Contact Matching",target:9,actual:7,pct:77.8,start:"2026-09-30",end:"2026-12-31",ended:false,unit:null},
+{person:"Sima Giray Alkan",kind:"revops",dept:"",metricLabel:"",name:"Rep Data Entry Quality Audit",target:11,actual:6,pct:54.5,start:"2026-09-30",end:"2026-12-31",ended:false,unit:"Bağlı olduğu proje saati"},
+{person:"Sima Giray Alkan",kind:"revops",dept:"",metricLabel:"",name:"Duplicate Cleaning",target:28,actual:15,pct:53.6,start:"2026-09-30",end:"2026-12-31",ended:false,unit:"Bağlı olduğu proje saati"},
+{person:"Sima Giray Alkan",kind:"revops",dept:"",metricLabel:"",name:"User Adoption — Sales",target:16,actual:7,pct:43.8,start:"2026-11-30",end:"2026-12-31",ended:false,unit:"Bağlı olduğu proje saati"},
+/* --- Project-scoped goals (13) — marketing, ops and management work with no named owner in Sinal --- */
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"Rev Ops Sign Off KPI&Goal",target:1,actual:2,pct:200,start:"2026-11-23",end:"2026-11-26",ended:true,unit:"tasks done"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"One On One Meetings",target:5,actual:1,pct:20,start:"2026-11-26",end:"2027-01-07",ended:false,unit:"Meetings"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"Arclinea Brand Awareness",target:20,actual:0,pct:0,start:"2026-11-12",end:"2026-11-25",ended:true,unit:"UTM Catalogues Link"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"Blog Title",target:1,actual:0,pct:0,start:"2026-11-17",end:"2026-11-30",ended:true,unit:"Blog Document"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"Brand Lift",target:10,actual:0,pct:0,start:"2026-10-31",end:"2026-11-30",ended:true,unit:"Increase in Brand Awareness of Arclinea"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"Leads",target:20,actual:0,pct:0,start:"2026-10-31",end:"2026-11-30",ended:true,unit:"# of Leads"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"Project Management",target:100,actual:0,pct:0,start:"2026-10-31",end:"2026-12-05",ended:true,unit:"% tasks on time"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"(untitled)",target:1,actual:0,pct:0,start:"2026-11-19",end:"2026-11-27",ended:true,unit:"Data Sheet"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"(untitled)",target:50,actual:0,pct:0,start:"2026-11-16",end:"2026-12-15",ended:true,unit:"# of boxes"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"How Clean is the Data",target:1,actual:0,pct:0,start:"2026-11-25",end:"2026-12-31",ended:false,unit:"deliverables done"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"€",name:"Increase in Outlet Sales by %15",target:100000,actual:0,pct:0,start:"2026-12-14",end:"2026-12-31",ended:false,unit:"Revenue"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"(untitled)",target:20,actual:0,pct:0,start:"2026-11-30",end:"2026-12-31",ended:false,unit:"hours"},
+{person:"(project — no owner)",kind:"project",dept:"",metricLabel:"",name:"Ultimate Brand Guideline for Marketing Team",target:1,actual:0,pct:0,start:"2026-10-31",end:"2027-11-01",ended:false,unit:"Brand Guideline"}
+];
+
+const SIMA = {
+  owner:"Sima Giray Alkan", role:"Revenue Operations",
+  source:"Q4 2026 KPI Plan — Revenue Operations | Sima (uploaded 2 Dec) · live values re-measured 27 Dec",
+  sections:[
+    {n:"1", title:"Sinal V0 Teslimi", goal:"V0 sistemini üretim ortamında stabil hale getirerek teslim etmek",
+     timing:"Haftalık tracking · parametreler green olduğunda teslim (Kasım–Aralık)",
+     kpis:[
+      {k:"Daily Active", target:"≥70%", live:"97%", detail:"33 of 34 login-capable members signed in within 7 days. Today is a Sunday, so the same-day figure (14 of 34) is not a fair read — measure this on a weekday", state:"pass",
+       method:"Proxy from each member's lastSeenAt — Sinal exposes no member-activity endpoint to a read-only session"},
+      {k:"Walk-in Outcome", target:"≥80%", live:"73.0%", detail:"362 of 496 walk-ins carry an outcome, last 30 days — down from 81.6% on 2 Dec, so this has slipped below target", state:"fail",
+       method:"/api/analytics/inbound-summary, log.byChannel walk_in: withOutcome ÷ total"},
+      {k:"New Duplicates", target:"~0", live:"2 open", detail:"Down from 27. Both remaining pairs are account-type and scored medium — none high-confidence", state:"pass",
+       method:"/api/crm/duplicates, unresolved pairs"},
+      {k:"Quote Builder", target:"100%", live:"—", detail:"Still needs a definition: 100% of what?", state:"undefined", method:null},
+      {k:"Contacts Added", target:"tutarlı", live:"—", detail:"Still needs a number to be scoreable", state:"undefined", method:null},
+      {k:"Visits Closed", target:"sağlıklı", live:"—", detail:"Still needs a number to be scoreable", state:"undefined", method:null}
+     ]},
+    {n:"2", title:"Veri Hijyeni", goal:"Veri hijyeni sürekli devam eden bir görevdir", timing:"Kasım–Aralık, haftalık kontrol",
+     kpis:[
+      {k:"2.1 Duplicate Temizliği", target:"Tüm sistem temizlenmiş", live:"2 open", detail:"27 → 2 since 2 Dec. This is the clearest piece of delivered RevOps work in the quarter", state:"pass",
+       method:"/api/crm/duplicates"},
+      {k:"2.2 Account–Contact Matching", target:"%80 doğruluk", live:"86.4%", detail:"4,687 of 5,425 accounts have a primary contact; 738 have none. The account base grew by 884 since 2 Dec, which is why the rate eased from 89.0%", state:"pass",
+       method:"/api/crm/accounts, primaryContactId present ÷ total"},
+      {k:"2.3 Etiket Yükleme", target:"Sisteme yüklenmiş", live:"—", detail:"No labels endpoint is readable; admin UI only", state:"nodata", method:null},
+      {k:"2.4 Satışçı Giriş Kalitesi", target:"%100 doğru", live:"~76%", detail:"247 of 1,023 Store Log rows have no outcome (24%); 52 open deals have no close date; 14 have no account", state:"fail",
+       method:"Composite proxy — Sinal's own Data Issues page is not exposed over the API"}
+     ]},
+    {n:"3", title:"Inbound & Lead Sources", goal:"Tüm lead kaynakları Sinal'e bağlanmış ve aktif çalışıyor olmalı",
+     timing:"Kasım–Aralık",
+     kpis:[
+      {k:"Tüm aktif lead kaynakları entegre", target:"Hepsi", live:"Partial", detail:"Store Log live on walk-in (496) and phone (527) over 30 days. Email and WhatsApp now register as lead sources — 56 and 34 — so two of the three missing channels have been connected since 2 Dec. The web contact form still does not appear", state:"partial",
+       method:"/api/analytics/inbound-summary log.byChannel + leadChannels"},
+      {k:"Veri akışı real-time", target:"Real-time", live:"—", detail:"Not separately measurable; the Store Log is current (no entries today, a Sunday)", state:"nodata", method:null},
+      {k:"Duplicate lead yok", target:"0", live:"0", detail:"No lead- or contact-type duplicates flagged; both open pairs are accounts", state:"pass",
+       method:"/api/crm/duplicates, entityType tally"},
+      {k:"Lead atama sorumluları belli", target:"Belli ve kullanıyorlar", live:"No", detail:"Still zero lead rules. Unassigned threads have gone 245 → 371 since 2 Dec — clearing the backlog by hand did not hold, which is what a rules-based routing setup would fix", state:"fail",
+       method:"/api/comms/inbox-summary"},
+      {k:"Lead source tagging", target:"(implied)", live:"90 tagged", detail:"Up from zero: 56 inbound email, 34 WhatsApp. None has converted yet, so the tag is being written but not yet used to judge channel quality", state:"partial",
+       method:"/api/analytics/inbound-summary, leadChannels"}
+     ]},
+    {n:"4", title:"User Adoption (v0 kapsamında)", goal:"Her takım kendi iş akışlarını Sinal'de bağımsız yapabilsin",
+     timing:"Aralık sonu · onboarding problemi yaşandı, kademeli training + support",
+     kpis:[
+      {k:"Marketing", target:"%100 aktif, bağımsız", live:"—", detail:"Sinal still has no Marketing department — only ent and ret — so there is no group to measure", state:"undefined", method:null},
+      {k:"Finance", target:"%100 aktif, bağımsız", live:"—", detail:"Same: no Finance department exists in Sinal", state:"undefined", method:null},
+      {k:"Sales", target:"%100 aktif, bağımsız", live:"97%", detail:"33 of 34 login-capable members signed in within 7 days, org-wide — not split by team", state:"partial",
+       method:"Proxy from lastSeenAt"}
+     ]}
+  ]
+};
+/* ============================ Red flags ============================ */
+const FLAGS = {
+  now:[
+    {t:"€4.10M of open deals are past their close date",
+     n:"69 deals", who:"Artun 8 · Biricik 16 · Burçin 9 · İrem Su 7",
+     d:"Every one is still counted as live pipeline. The largest is Artun's <b>IFM Kuveyt Türk Kule — Dış Cephe Aydınlatması, €1.0M</b>, which was due to close on 25 December. Unless they are re-dated or closed, they roll into Q1 as forecast that was already stale in Q4.",
+     a:"Re-date or close out before 31 Dec, starting with the ten largest."},
+    {t:"Clean forecast cover has fallen to 0.67×",
+     n:"0.67×", who:"the 11 people still short",
+     d:"Their combined gap is €2.56M. Weighted pipeline reads €3.03M, but only <b>€1.72M</b> survives once deals past their close date come out — leaving them <b>€843K short</b> of enough pipeline to reach goal. The trend is one-way: 1.05× → 0.99× → 0.85× → 0.67×.",
+     a:"Treat the stored forecast as unusable for the last week of the quarter."},
+    {t:"Artun Ağbulut cannot reach goal on current pipeline",
+     n:"0.03×", who:"Artun Ağbulut · Kurumsal",
+     d:"€362K to find, €541K of weighted pipeline on paper, <b>€12K once late deals come out</b>. Almost his entire forecast is the single €1.0M facade-lighting project that has already missed its date.",
+     a:"Needs a direct conversation about that one deal, not a pipeline review."},
+    {t:"Simge Binat is €2K short with no pipeline at all",
+     n:"€2K", who:"Simge Binat · Outlet",
+     d:"99.2% attained — the cheapest goal in the company to close — but she has <b>zero</b> open deals and one open task. Nothing in Sinal will close this by itself.",
+     a:"The single highest-return five minutes available this week."},
+    {t:"Mağaza carries the entire remaining gap",
+     n:"€1.77M", who:"12 people",
+     d:"Kurumsal has cleared its number at 110.3%. Mağaza sits at 76.8% with five days left. Five of its people are behind <i>and</i> have clean cover under 1.00× — Simge, Derin, Zeynep Hurcan, Ceren Şenyüz and Bener — accounting for <b>€1.69M</b> of the gap.",
+     a:"Any remaining push belongs here, not spread across both departments."}
+  ],
+  structural:[
+    {t:"The inbox backlog has refilled for the second time",
+     n:"371", who:"shared inbox · RevOps",
+     d:"Unassigned threads went 1,005 (29 Nov) → 245 (4 Dec) → <b>371</b> today. Both clear-outs were done by hand. There are still <b>zero lead rules</b>, three shared inboxes set to \"No assignment\", and only 19 people carrying any conversation.",
+     a:"This needs a routing rule. A third clear-out will not hold either."},
+    {t:"324 quotes were built this quarter and never sent",
+     n:"324", who:"Biricik 98 · Derin 52 · Ceren Şenyüz 41 · Betül 22",
+     d:"Work already done that never reached a customer. Derin created 61 quotes and sent 9 of them.",
+     a:"Ask what is blocking the send, per person — it is unlikely to be the same answer."},
+    {t:"Ceren Acar carries the largest task load in Sinal and has no goal",
+     n:"138 open", who:"Ceren Acar · Marketing, filed under ret",
+     d:"138 open tasks, <b>50 overdue</b> — more than any rep. She has no revenue goal, so none of this appears on any performance view. Tuana is in the same position with 52 open and 27 overdue.",
+     a:"Either give marketing its own goals and department, or stop measuring it through the sales lens."},
+    {t:"191 deals are past their stage age limit",
+     n:"191", who:"ent 99 · ret 92",
+     d:"80 of them have had no contact logged in 30 or more days. Nothing in Sinal escalates a deal that has gone quiet.",
+     a:"A stage-age SLA with an owner is the fix; there is none today."},
+    {t:"Hand-edited win probabilities inflate the forecast by €457K",
+     n:"37 deals", who:"Zeynep Hurcan 8 · Burçin 7 · Zeynep Uzel 6 · Sena 6",
+     d:"37 of 372 open deals carry a win rate typed over the stage default — <b>32 raised, 5 lowered</b>, across €2.62M of pipeline. One discovery-stage deal is set to 50% against a 20% default.",
+     a:"Either trust the stages or remove the override field. Both at once makes the forecast unreadable."},
+    {t:"Walk-in outcome recording has slipped below its own threshold",
+     n:"73.0%", who:"Ortaköy 918 of 1,023 walk-ins",
+     d:"362 of 496 walk-ins carry an outcome, down from 81.6% on 2 December. The RevOps KPI plan sets this at ≥80%, so it has gone from passing to failing.",
+     a:"Worth checking whether this is a December staffing effect or a habit slipping."}
+  ],
+  governance:[
+    {t:"Five goals were changed in the last fortnight of the quarter",
+     n:"+€1.43M", who:"İdil · Zeynep Hurcan · Sena · Ceren Şenyüz · Betül",
+     d:"Four raised €750K → €1.125M between 15 and 23 December, one cut on 24 December. Three of the raises landed on people who had already banked most of their original number — İdil was at 137%, Sena at 108% — so the new target sits on work already done. Two of the four now read as behind. The goal object records the new number and a timestamp, <b>no author and no reason</b>.",
+     a:"Decide who owns quota changes and require a recorded reason before Q1 goals are set."},
+    {t:"Seven goals were deleted rather than archived",
+     n:"48 → 41", who:"including both leavers",
+     d:"<code>archivedCount</code> is still 0 while the live goal count fell by seven. Deleting removes the history, so there is now no record of what those people were measured against.",
+     a:"Archive, never delete. This is a settings and habit fix, not a code one."},
+    {t:"7 of 25 assignable sellers have no Q4 goal",
+     n:"7", who:"incl. Banu Nazlıca, who runs Mağaza",
+     d:"Every one of Banu's reports has a target; she does not. The others are Tuana, Ceren Acar, Kübra Kocaman, Kübra Erkan, Özlem Taner and Zeynep Büyükhanlı.",
+     a:"Either they carry a number or they should not be assignable on deals."},
+    {t:"13 project goals exist with no owner, and 11 sit at zero",
+     n:"11 of 13", who:"marketing, brand, management",
+     d:"Seven have periods that closed weeks ago with nothing recorded — Arclinea Brand Awareness, Brand Lift, Leads, Blog Title, Project Management. <b>Three have no name at all.</b> None carries an owner, so nobody sees them on any report and nothing prompts an update.",
+     a:"Give each one a person, or delete it. An unowned goal at zero is noise."},
+    {t:"A leaver's October goals are still live",
+     n:"2 goals", who:"Onur Akkök · left in October",
+     d:"Deal count 1 of 4, activities 82 of 350, both still unarchived two months after he left. Nothing in the joiner/leaver process closes a record.",
+     a:"Archive them, and write the offboarding step down."},
+    {t:"RevOps is invisible in the system it owns",
+     n:"no title", who:"Sima Giray Alkan",
+     d:"Her Sinal record still carries <code>jobTitle: null</code> and an empty department, so she appears on no goal report, no leaderboard and no attainment view — despite having taken open duplicates from 27 to 2 and tagged the first 90 leads to a source this quarter.",
+     a:"Give her a title and a department. Until then her work is undiscoverable to anyone reading Sinal."},
+    {t:"Nothing rolls up",
+     n:"0", who:"whole org",
+     d:"There are no team, division, department or org goals in Sinal at all — <code>/teams</code> returns empty. Every departmental number on this board had to be assembled by reading each person's department field. Only <code>ent</code> and <code>ret</code> exist; <b>Aydınlatma and Marketing have no department and no goals.</b>",
+     a:"This is the single change that would make Sinal able to report on itself."}
+  ]
+};
+
+const BAND = {
+  now:{label:"Close before 31 December", c:"var(--crit)", note:"Five days left. These change the number the quarter lands on."},
+  structural:{label:"Costing money every week", c:"var(--serious)", note:"Not quarter-end problems — they have been running all quarter and will run into Q1 unchanged."},
+  governance:{label:"Fix before Q1 goals are set", c:"var(--warn)", note:"How goals and records are managed. Cheap to fix now, expensive to carry forward."}
+};
+
+function renderFlags(){
+  const n = FLAGS.now.length + FLAGS.structural.length + FLAGS.governance.length;
+  const band = k => `
+    <div class="card" style="border-left:3px solid ${BAND[k].c}">
+      <header><h3><span style="color:${BAND[k].c}">${icon("alert")}</span> ${BAND[k].label}
+        <span style="font-weight: 400;color: var(--text-2);font-size: 12.5px"> · ${FLAGS[k].length} flags</span></h3>
+        <div class="csub">${BAND[k].note}</div></header>
+      <div class="body" style="padding-top: 4px">
+        ${FLAGS[k].map(f=>`
+          <div class="flagrow">
+            <div class="flagnum" style="color:${BAND[k].c}">${f.n}</div>
+            <div class="flagbody">
+              <div class="flagtitle">${f.t}</div>
+              <div class="flagwho">${f.who}</div>
+              <div class="flagtext">${f.d}</div>
+              <div class="flagact"><b>Next:</b> ${f.a}</div>
+            </div>
+          </div>`).join("")}
+      </div>
+    </div>`;
+  return `
+  <div class="note" style="margin-bottom: 16px;line-height: 1.55">
+    <b style="color: var(--text-1)">${n} things worth your attention, read live from Sinal.</b>
+    Ordered by how soon they matter, not by size. The first group changes where the quarter lands; the second has been
+    costing money all quarter; the third decides whether Q1 starts cleaner than Q4 did. Every number is read live from
+    Sinal and reconciles to its own figures — the detail behind each one sits on the Risk, All goals and System health tabs.
+  </div>
+  ${band("now")}${band("structural")}${band("governance")}
+  <div class="note" style="line-height: 1.55">
+    <b style="color: var(--text-1)">What is not on this list.</b> Attainment itself. At 89.7% with five days left and Kurumsal already over,
+    the quarter is a near miss, not a failure — and Sena Kekeç reads as behind only because her number moved on 15 December; she was at 108% against the old one.
+    The flags above are about the machinery, which is where the recoverable money is.
+  </div>`;
+}
+function renderFlagsTab(){ document.getElementById("panel-flags").innerHTML = renderFlags(); }
+/* ============================ derive ============================ */
+const M = DATA.meta;
+const PACE = M.elapsed / M.totalDays;              // 0.674 of Q4 elapsed
+const DEPT = { ent:{label:"Kurumsal", full:"Kurumsal (Enterprise / contract)", color:"var(--s1)"},
+               ret:{label:"Mağaza",  full:"Mağaza (Retail)",                   color:"var(--s2)"} };
+
+const P = DATA.people.map(p => {
+  const gap  = Math.max(0, p.target - p.won);
+  const cov  = gap > 0 ? p.openQw / gap : Infinity;
+  const proj = p.won / PACE;
+  let status = p.pct >= 100 ? "hit" : (p.pct >= PACE*100 ? "pace" : "behind");
+  const risk = p.tover + p.stale + p.quiet + (p.qd >= 20 ? 1 : 0);
+  return Object.assign({}, p, {
+    gap, cov, proj,
+    perDay: gap / M.remaining,
+    status,
+    atRisk: status === "behind" && p.openQw < gap,
+    accept: p.qs > 0 ? p.qa / p.qs * 100 : 0,
+    risk
+  });
+});
+
+const fmtM = n => {
+  const a = Math.abs(n);
+  if (a >= 1e6) return "€" + (n/1e6).toFixed(2).replace(/\.00$/,"") + "M";
+  if (a >= 1e3) return "€" + Math.round(n/1e3) + "K";
+  return "€" + Math.round(n);
+};
+const fmtFull = n => "€" + Math.round(n).toLocaleString("en-US");
+const pct1 = n => (Math.round(n*10)/10) + "%";
+const esc  = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const STATUS = {
+  hit:    {label:"Goal hit",  color:"var(--good)", icon:"check"},
+  pace:   {label:"On pace",   color:"var(--s1)",   icon:"arrow"},
+  behind: {label:"Behind",    color:"var(--crit)", icon:"alert"}
+};
+function icon(kind){
+  if (kind==="check") return '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.6 6.2 4.4 9 10.4 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  if (kind==="arrow") return '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 9 10 3M10 3H5.6M10 3v4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.6 11.2 10.6H.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 5v2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="6" cy="9.1" r=".8" fill="currentColor"/></svg>';
+}
+const statusTag = s => `<span class="status" style="color:${STATUS[s].color}">${icon(STATUS[s].icon)}${STATUS[s].label}</span>`;
+
+/* ============================ state ============================ */
+const S = { dept:"all", stat:"all", q:"", sort:"pct", dir:-1, tab:"board" };
+const view = () => P.filter(p =>
+  (S.dept==="all" || p.dept===S.dept) &&
+  (S.stat==="all" || p.status===S.stat) &&
+  (S.q==="" || p.name.toLocaleLowerCase("tr").includes(S.q))
+);
+function roll(list){
+  const t = list.reduce((a,b)=>a+b.target,0), w = list.reduce((a,b)=>a+b.won,0);
+  return { n:list.length, target:t, won:w, pct: t? w/t*100 : 0,
+    gap: Math.max(0,t-w),
+    openQv: list.reduce((a,b)=>a+b.openQv,0), openQw: list.reduce((a,b)=>a+b.openQw,0),
+    quotes: list.reduce((a,b)=>a+b.qc,0), accepted: list.reduce((a,b)=>a+b.qa,0),
+    acts: list.reduce((a,b)=>a+b.atot,0), over: list.reduce((a,b)=>a+b.tover,0),
+    stale: list.reduce((a,b)=>a+b.stale,0), quiet: list.reduce((a,b)=>a+b.quiet,0),
+    m:[0,1,2].map(i=>list.reduce((a,b)=>a+b.m[i],0)) };
+}
+
+/* ============================ tooltip ============================ */
+const tipEl = document.getElementById("tip");
+function showTip(html, x, y){
+  tipEl.innerHTML = html; tipEl.classList.add("on");
+  const r = tipEl.getBoundingClientRect();
+  let left = x + 14, top = y - r.height - 12;
+  if (left + r.width > innerWidth - 8)  left = x - r.width - 14;
+  if (top < 8) top = y + 18;
+  tipEl.style.left = Math.max(8,left) + "px"; tipEl.style.top = top + "px";
+}
+const hideTip = () => tipEl.classList.remove("on");
+const tipRows = rows => rows.map(([k,v]) => `<div class="tr"><span>${k}</span><b>${v}</b></div>`).join("");
+
+/* ============================ header ============================ */
+document.getElementById("subline").innerHTML =
+  `Mozaik sales goals · <b>Q4 2026</b> (1 Oct – 31 Dec) · day ${M.elapsed} of ${M.totalDays}, <b>${M.remaining} left</b> · ` +
+  `live from Sinal CRM, ${new Date(M.asOf).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · all values in EUR as stored`;
+
+/* ============================ KPI strip ============================ */
+function renderKpis(){
+  const r = roll(view());
+  const projected = r.won / PACE;
+  const meterCls = r.pct >= 100 ? "good" : (r.pct >= PACE*100 ? "" : "crit");
+  document.getElementById("kpis").innerHTML = `
+  <div class="kpi hero">
+    <div class="k">Won against goal</div>
+    <div class="v">${fmtM(r.won)} <span style="font-size: 17px;color: var(--text-2);font-weight: 500">of ${fmtM(r.target)}</span></div>
+    <div class="meter ${meterCls}" title="Pace marker at ${pct1(PACE*100)}">
+      <div class="fill" style="width:${Math.min(100,r.pct)}%"></div>
+      <div class="pace" style="left:${PACE*100}%"></div>
+    </div>
+    <div class="n"><b style="color: var(--text-1)">${pct1(r.pct)}</b> attained · time elapsed ${pct1(PACE*100)} (marker) · ${r.n} people</div>
+  </div>
+  <div class="kpi"><div class="k">Still to find</div><div class="v">${fmtM(r.gap)}</div>
+    <div class="n">${fmtM(r.gap/M.remaining)} a day for ${M.remaining} days</div></div>
+  <div class="kpi"><div class="k">Open pipeline closing in Q4</div><div class="v">${fmtM(r.openQv)}</div>
+    <div class="n">${(r.gap? r.openQv/r.gap : 0).toFixed(1)}× the gap</div></div>
+  <div class="kpi"><div class="k">Weighted forecast</div><div class="v">${fmtM(r.openQw)}</div>
+    <div class="n">${r.openQw >= r.gap ? "covers the gap" : "short of the gap by " + fmtM(r.gap - r.openQw)}</div></div>
+  <div class="kpi"><div class="k">On current pace</div><div class="v">${fmtM(projected)}</div>
+    <div class="n">${pct1(projected/r.target*100)} of goal if the run-rate holds</div></div>`;
+}
+
+/* ============================ department cards ============================ */
+function renderDepts(){
+  const host = document.getElementById("depts");
+  host.innerHTML = ["ent","ret"].map(d => {
+    const r = roll(P.filter(p=>p.dept===d));
+    const cls = r.pct>=100 ? "good" : (r.pct>=PACE*100 ? "" : "crit");
+    return `<button class="dcard" type="button" data-dept="${d}" aria-pressed="${S.dept===d}">
+      <div class="dh">
+        <div class="dname"><i class="dot" style="display: inline-block;width: 10px;height: 10px;border-radius: 50%;background:${DEPT[d].color}"></i>${DEPT[d].full}</div>
+        <div class="dpct">${pct1(r.pct)}</div>
+      </div>
+      <div class="meter ${cls}"><div class="fill" style="width:${Math.min(100,r.pct)}%"></div><div class="pace" style="left:${PACE*100}%"></div></div>
+      <div class="drow">
+        <div>Goal<b>${fmtM(r.target)}</b></div>
+        <div>Won<b>${fmtM(r.won)}</b></div>
+        <div>Gap<b>${fmtM(r.gap)}</b></div>
+        <div>Weighted<b>${fmtM(r.openQw)}</b></div>
+        <div>People<b>${r.n}</b></div>
+      </div></button>`;
+  }).join("");
+  host.querySelectorAll(".dcard").forEach(b => b.onclick = () => {
+    S.dept = (S.dept === b.dataset.dept) ? "all" : b.dataset.dept;
+    document.querySelectorAll('.chip[data-dept]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.dept===S.dept)));
+    renderAll();
+  });
+}
+
+/* ============================ people board ============================ */
+const COLS = [
+  {k:"name",   t:"Person",            num:false},
+  {k:"dept",   t:"Dept",              num:false},
+  {k:"target", t:"Goal",              num:true},
+  {k:"won",    t:"Won",               num:true},
+  {k:"pct",    t:"Attainment",        num:true},
+  {k:"status", t:"Pace",              num:false},
+  {k:"gap",    t:"Gap",               num:true},
+  {k:"openQv", t:"Pipeline in Q4",    num:true},
+  {k:"openQw", t:"Weighted",          num:true},
+  {k:"cov",    t:"Cover",             num:true},
+  {k:"qc",     t:"Quotes",            num:true},
+  {k:"accept", t:"Accept %",          num:true},
+  {k:"atot",   t:"Activity",          num:true},
+  {k:"risk",   t:"Risk",              num:true}
+];
+function sorted(list){
+  const k = S.sort;
+  const ord = {hit:3, pace:2, behind:1};
+  return list.slice().sort((a,b) => {
+    let av = a[k], bv = b[k];
+    if (k==="status"){ av = ord[a.status]; bv = ord[b.status]; }
+    if (typeof av === "string") return S.dir * av.localeCompare(bv, "tr");
+    if (!isFinite(av)) av = 1e12; if (!isFinite(bv)) bv = 1e12;
+    return S.dir * (av - bv);
+  });
+}
+function renderBoard(){
+  const list = sorted(view());
+  const r = roll(view());
+  const head = COLS.map(c =>
+    `<th class="${c.num?"num":""}" data-k="${c.k}" ${S.sort===c.k?`aria-sort="${S.dir<0?"descending":"ascending"}"`:""} tabindex="0">${c.t}</th>`).join("");
+  const rows = list.map((p,i) => {
+    const st = STATUS[p.status];
+    return `<tr data-i="${P.indexOf(p)}" tabindex="0">
+      <td><div class="pname">${esc(p.name)}</div><div class="ptitle">${esc(p.title)}${p.loc?" · "+esc(p.loc):""}</div></td>
+      <td><span class="deptpill"><i class="dot" style="background:${DEPT[p.dept].color}"></i>${DEPT[p.dept].label}</span></td>
+      <td class="num">${fmtM(p.target)}</td>
+      <td class="num">${fmtM(p.won)}</td>
+      <td class="num"><div class="cellpct">
+        <div class="bar" title="pace marker at ${pct1(PACE*100)}">
+          <div class="f" style="width:${Math.min(100,p.pct)}%;background:${st.color}"></div>
+          <div class="p" style="left:${PACE*100}%"></div></div>
+        <b style="color:${p.pct>=100?"var(--good-ink)":"inherit"}">${pct1(p.pct)}</b></div></td>
+      <td>${statusTag(p.status)}</td>
+      <td class="num">${p.gap? fmtM(p.gap) : '<span class="muted">—</span>'}</td>
+      <td class="num">${p.openQv? fmtM(p.openQv) : '<span class="muted">0</span>'}</td>
+      <td class="num">${p.openQw? fmtM(p.openQw) : '<span class="muted">0</span>'}</td>
+      <td class="num">${!p.gap ? '<span class="muted">—</span>' : (p.cov>=1 ? `<span style="color: var(--good-ink);font-weight: 600">${p.cov.toFixed(1)}×</span>` : `<span style="color: var(--crit);font-weight: 600">${p.cov.toFixed(1)}×</span>`)}</td>
+      <td class="num">${p.qc}</td>
+      <td class="num">${p.qs? pct1(p.accept) : '<span class="muted">—</span>'}</td>
+      <td class="num">${p.atot}</td>
+      <td class="num"><div class="flagset" style="justify-content: flex-end">
+        <span class="flag ${p.tover>=15?"hot":""}" title="Overdue tasks">⏱ ${p.tover}</span>
+        <span class="flag ${p.stale>=10?"hot":""}" title="Deals past their stage age limit">◷ ${p.stale}</span>
+        <span class="flag ${p.quiet>=5?"hot":""}" title="Open deals with no contact in 30+ days">💤 ${p.quiet}</span>
+      </div></td></tr>`;
+  }).join("");
+  document.getElementById("panel-board").innerHTML = `
+    <div class="card">
+      <header><h3>People board</h3>
+        <div class="csub">Every person with a Q4 revenue goal in Sinal. Click a row for the full picture. Click a column header to sort.<br><b style="color: var(--warn)">Five goals changed between 15 and 24 December</b> — İdil, Zeynep Hurcan, Sena and Ceren Şenyüz were raised €750K → €1.125M; Betül was cut €450K → €375K. The quarter target moved €10.95M → €12.38M. See <b>System health</b>.</div></header>
+      <div class="body" style="padding-top: 10px"><div class="tscroll"><table>
+        <thead><tr>${head}</tr></thead><tbody>${rows}</tbody>
+        <tfoot><tr style="font-weight: 600;background: var(--surface-2)">
+          <td>Total — ${r.n} people</td><td></td>
+          <td class="num">${fmtM(r.target)}</td><td class="num">${fmtM(r.won)}</td>
+          <td class="num">${pct1(r.pct)}</td><td></td>
+          <td class="num">${fmtM(r.gap)}</td><td class="num">${fmtM(r.openQv)}</td><td class="num">${fmtM(r.openQw)}</td>
+          <td class="num">${r.gap?(r.openQw/r.gap).toFixed(1)+"×":"—"}</td>
+          <td class="num">${r.quotes}</td><td class="num"></td><td class="num">${r.acts}</td>
+          <td class="num"><div class="flagset" style="justify-content: flex-end">
+            <span class="flag">⏱ ${r.over}</span><span class="flag">◷ ${r.stale}</span><span class="flag">💤 ${r.quiet}</span></div></td>
+        </tr></tfoot></table></div></div>
+      <div class="tfoot">⏱ overdue tasks · ◷ deals sitting past their stage age limit · 💤 open deals with no contact logged in 30+ days.
+        <b>Cover</b> = weighted forecast ÷ remaining gap; under 1.0× the pipeline due this quarter cannot close the gap on its own.</div>
+    </div>`;
+  document.querySelectorAll("#panel-board th").forEach(th => {
+    const go = () => { const k = th.dataset.k;
+      if (S.sort === k) S.dir = -S.dir; else { S.sort = k; S.dir = (k==="name") ? 1 : -1; }
+      renderBoard(); };
+    th.onclick = go;
+    th.onkeydown = e => { if (e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } };
+  });
+  document.querySelectorAll("#panel-board tbody tr").forEach(tr => {
+    const open = () => openDrawer(P[+tr.dataset.i]);
+    tr.onclick = open;
+    tr.onkeydown = e => { if (e.key==="Enter"){ e.preventDefault(); open(); } };
+  });
+}
+/* ============================ chart helpers ============================ */
+const SV = (w,h,inner) => `<svg class="chart" width="100%" height="${h}" viewBox="0 0 ${w} ${h}" role="img" preserveAspectRatio="xMinYMin meet">${inner}</svg>`;
+// chart width tracks the card, so charts fill the page instead of sitting in a 860px box
+let CW = 860;
+function measureCW(){
+  const w = document.querySelector(".wrap");
+  CW = Math.max(620, Math.min(1500, (w ? w.clientWidth : 900) - 74));
+  return CW;
+}
+function niceTicks(max, n){
+  const raw = max / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1,2,2.5,5,10].find(m => m*mag >= raw) * mag;
+  const out = []; for (let v=0; v<=max+step*0.001; v+=step) out.push(v);
+  return out;
+}
+const txt = (x,y,s,o={}) => `<text x="${x}" y="${y}" fill="${o.fill||"var(--text-2)"}" font-size="${o.size||11}"
+  text-anchor="${o.anchor||"start"}" dominant-baseline="${o.base||"middle"}" font-weight="${o.weight||400}"
+  font-family="var(--font)" ${o.tab?'style="font-variant-numeric: tabular-nums"':""}>${s}</text>`;
+
+/* ---- 1. ranked attainment ---- */
+function chartAttain(list){
+  const L=170, R=66, rowH=27, top=44, h = top + list.length*rowH + 14;
+  const plotW = CW - L - R;
+  const max = Math.max(120, ...list.map(p=>p.pct));
+  const x = v => L + Math.min(v,max)/max*plotW;
+  let g = "";
+  [0,25,50,75,100].filter(v=>v<=max).forEach(v => {
+    g += `<line x1="${x(v)}" y1="${top-12}" x2="${x(v)}" y2="${h-12}" stroke="var(--grid)" stroke-width="1"/>`
+       + txt(x(v), top-34, v+"%", {anchor:"middle", size:10});
+  });
+  g += `<line x1="${x(100)}" y1="${top-12}" x2="${x(100)}" y2="${h-12}" stroke="var(--axis)" stroke-width="1.5"/>`;
+  g += `<line x1="${x(PACE*100)}" y1="${top-12}" x2="${x(PACE*100)}" y2="${h-12}" stroke="var(--text-2)" stroke-width="2" stroke-opacity=".55"/>`;
+  g += txt(x(PACE*100), top-19, "time elapsed " + pct1(PACE*100), {anchor:"middle", size:10, fill:"var(--text-1)", weight:600});
+  list.forEach((p,i) => {
+    const y = top + i*rowH + rowH/2, bh = 11, col = STATUS[p.status].color;
+    g += txt(L-10, y, esc(p.name), {anchor:"end", size:11.5, fill:"var(--text-1)"});
+    g += `<rect x="${L}" y="${y-bh/2}" width="${plotW}" height="${bh}" rx="4" fill="var(--track)"/>`;
+    g += `<rect class="hv" data-i="${P.indexOf(p)}" x="${L}" y="${y-bh/2}" width="${Math.max(2,x(p.pct)-L)}" height="${bh}" rx="4" fill="${col}"/>`;
+    g += `<rect class="hv" data-i="${P.indexOf(p)}" x="${L}" y="${y-rowH/2}" width="${plotW+R-6}" height="${rowH}" fill="transparent"/>`;
+    g += txt(CW-6, y, pct1(p.pct), {anchor:"end", size:11.5, weight:600, tab:1,
+            fill: p.pct>=100 ? "var(--good-ink)" : "var(--text-1)"});
+  });
+  return SV(CW, h, g);
+}
+
+/* ---- 2. can the gap be closed: weighted forecast minus gap ---- */
+function chartCover(list){
+  const open = list.filter(p=>p.gap>0);
+  if (!open.length) return `<div class="note">Everyone in this slice has already passed their goal.</div>`;
+  const L=170, R=86, rowH=27, top=26, h = top + open.length*rowH + 14;
+  const plotW = CW - L - R, mid = L + plotW*0.46;
+  const vals = open.map(p=>p.openQw - p.gap);
+  const span = Math.max(1, ...vals.map(Math.abs));
+  const x = v => mid + (v/span) * (v>=0 ? (CW-R-mid) : (mid-L));
+  let g = `<line x1="${mid}" y1="${top-8}" x2="${mid}" y2="${h-12}" stroke="var(--axis)" stroke-width="1.5"/>`;
+  g += txt(mid, top-16, "gap exactly covered", {anchor:"middle", size:10});
+  open.forEach((p,i) => {
+    const v = p.openQw - p.gap, y = top + i*rowH + rowH/2, bh=11;
+    const col = v>=0 ? "var(--s1)" : "var(--crit)";
+    const x0 = v>=0 ? mid : x(v), w = Math.max(2, Math.abs(x(v)-mid));
+    g += txt(L-10, y, esc(p.name), {anchor:"end", size:11.5, fill:"var(--text-1)"});
+    g += `<rect class="hv" data-i="${P.indexOf(p)}" x="${x0}" y="${y-bh/2}" width="${w}" height="${bh}" rx="4" fill="${col}"/>`;
+    g += `<rect class="hv" data-i="${P.indexOf(p)}" x="${L}" y="${y-rowH/2}" width="${CW-L-4}" height="${rowH}" fill="transparent"/>`;
+    g += txt(CW-6, y, (v>=0?"+":"−") + fmtM(Math.abs(v)).slice(1), {anchor:"end", size:11.5, weight:600, tab:1,
+            fill: v>=0 ? "var(--good-ink)" : "var(--crit)"});
+  });
+  return SV(CW, h, g);
+}
+
+/* ---- 3. monthly won by department ---- */
+function chartMonthly(list){
+  const months = ["October","November","December"];
+  const ent = roll(list.filter(p=>p.dept==="ent")).m, ret = roll(list.filter(p=>p.dept==="ret")).m;
+  const L=70, R=18, T=26, B=46, h=300, plotW=CW-L-R, plotH=h-T-B;
+  const ticks = niceTicks(Math.max(1, ...ent, ...ret) * 1.1, 4);
+  const max = ticks[ticks.length-1];
+  const y = v => T + plotH - v/max*plotH;
+  let g = "";
+  ticks.forEach(v => {
+    g += `<line x1="${L}" y1="${y(v)}" x2="${CW-R}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/>`
+       + txt(L-9, y(v), fmtM(v), {anchor:"end", size:10, tab:1}); });
+  const gw = plotW/3, bw = Math.min(110, gw*0.3);
+  months.forEach((mn,i) => {
+    const cx = L + gw*i + gw/2;
+    [[ent[i],"var(--s1)",-1],[ret[i],"var(--s2)",1]].forEach(([v,c,side]) => {
+      const bx = cx + (side<0 ? -bw-1 : 1), by = y(v), bh = Math.max(0, T+plotH-by);
+      if (bh>0.5) g += `<rect class="hvm" data-m="${i}" data-s="${side<0?"ent":"ret"}" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="4" fill="${c}"/>`;
+      g += txt(bx+bw/2, by-9, fmtM(v), {anchor:"middle", size:10.5, weight:600, tab:1, fill:"var(--text-1)"});
+    });
+    g += txt(cx, T+plotH+18, mn, {anchor:"middle", size:11.5, fill:"var(--text-1)"});
+    if (i===2) g += txt(cx, T+plotH+33, "(2 days in)", {anchor:"middle", size:10});
+  });
+  g += `<line x1="${L}" y1="${T+plotH}" x2="${CW-R}" y2="${T+plotH}" stroke="var(--axis)" stroke-width="1"/>`;
+  return SV(CW, h, g);
+}
+
+/* ---- 4. quote acceptance ---- */
+function chartQuotes(list){
+  const rows = list.filter(p=>p.qs>0).sort((a,b)=>b.accept-a.accept);
+  if (!rows.length) return `<div class="note">No quotes were sent in this slice.</div>`;
+  const L=170, R=120, rowH=25, top=24, h = top + rows.length*rowH + 12;
+  const plotW = CW-L-R, max = Math.max(20, ...rows.map(p=>p.accept));
+  const x = v => L + v/max*plotW;
+  let g = "";
+  [0,25,50,75,100].filter(v=>v<=max).forEach(v => {
+    g += `<line x1="${x(v)}" y1="${top-8}" x2="${x(v)}" y2="${h-10}" stroke="var(--grid)" stroke-width="1"/>`
+       + txt(x(v), top-16, v+"%", {anchor:"middle", size:10}); });
+  rows.forEach((p,i) => {
+    const y = top + i*rowH + rowH/2, bh=10;
+    g += txt(L-10, y, esc(p.name), {anchor:"end", size:11.5, fill:"var(--text-1)"});
+    g += `<rect x="${L}" y="${y-bh/2}" width="${plotW}" height="${bh}" rx="4" fill="var(--track)"/>`;
+    g += `<rect class="hv" data-i="${P.indexOf(p)}" x="${L}" y="${y-bh/2}" width="${Math.max(2,x(p.accept)-L)}" height="${bh}" rx="4" fill="var(--s1)"/>`;
+    g += `<rect class="hv" data-i="${P.indexOf(p)}" x="${L}" y="${y-rowH/2}" width="${CW-L-4}" height="${rowH}" fill="transparent"/>`;
+    g += txt(CW-6, y, `${pct1(p.accept)}  ·  ${p.qa}/${p.qs}`, {anchor:"end", size:11.5, weight:600, tab:1, fill:"var(--text-1)"});
+  });
+  return SV(CW, h, g);
+}
+
+/* ---- chart hover wiring ---- */
+function wireHover(root){
+  root.querySelectorAll(".hv").forEach(el => {
+    const p = P[+el.dataset.i];
+    const move = e => showTip(`<div class="tt">${esc(p.name)} <span style="color: var(--text-2);font-weight: 400">· ${DEPT[p.dept].label}</span></div>` +
+      tipRows([["Goal",fmtFull(p.target)],["Won",fmtFull(p.won)],["Attainment",pct1(p.pct)],
+               ["Gap",p.gap?fmtFull(p.gap):"met"],["Weighted forecast",fmtFull(p.openQw)],
+               ["Quotes sent / accepted",`${p.qs} / ${p.qa}`]]), e.clientX, e.clientY);
+    el.addEventListener("mousemove", move);
+    el.addEventListener("mouseleave", hideTip);
+    el.addEventListener("click", () => openDrawer(p));
+    el.style.cursor = "pointer";
+  });
+  root.querySelectorAll(".hvm").forEach(el => {
+    const i = +el.dataset.m, d = el.dataset.s, list = view();
+    const r = roll(list.filter(p=>p.dept===d));
+    const names = ["October","November","December"];
+    const move = e => showTip(`<div class="tt">${names[i]} · ${DEPT[d].full}</div>` +
+      tipRows([["Won",fmtFull(r.m[i])],["Share of Q4 so far", r.won? pct1(r.m[i]/r.won*100):"—"]]), e.clientX, e.clientY);
+    el.addEventListener("mousemove", move);
+    el.addEventListener("mouseleave", hideTip);
+  });
+}
+
+/* ============================ tabs: attainment / momentum / risk ============================ */
+function renderAttain(){
+  const list = sorted(view()).slice().sort((a,b)=>b.pct-a.pct);
+  const r = roll(view());
+  document.getElementById("panel-attain").innerHTML = `
+  <div class="card">
+    <header><h3>Attainment against the Q4 goal</h3>
+      <div class="csub">Won revenue as a share of each person's quarterly goal. The grey rule is where the clock is — ${pct1(PACE*100)} of the quarter has gone.</div></header>
+    <div class="body">
+      <div class="legend">
+        <span style="color: var(--good)">${icon("check")} Goal already hit</span>
+        <span style="color: var(--s1)">${icon("arrow")} On pace</span>
+        <span style="color: var(--crit)">${icon("alert")} Behind the clock</span>
+      </div>
+      ${chartAttain(list)}
+    </div>
+  </div>
+  <div class="card">
+    <header><h3>Can the gap still be closed?</h3>
+      <div class="csub">Weighted forecast minus the remaining gap, for everyone still short. Right of the line, the pipeline due this quarter covers what is left; left of it, it does not — at today's stage probabilities.</div></header>
+    <div class="body">
+      <div class="legend"><span><i style="background: var(--s1)"></i>Forecast covers the gap</span><span><i style="background: var(--crit)"></i>Forecast falls short</span></div>
+      ${chartCover(list)}
+      <div class="note" style="margin-top: 14px">Across this slice the gap is <b>${fmtM(r.gap)}</b> and the weighted forecast is <b>${fmtM(r.openQw)}</b>
+      — ${r.openQw>=r.gap ? "enough on paper, but only if the Q4 close dates hold." : "short by " + fmtM(r.gap-r.openQw) + ", so the quarter needs deals that are not yet in the forecast, or close dates pulled forward."}</div>
+    </div>
+  </div>`;
+  wireHover(document.getElementById("panel-attain"));
+}
+
+function renderMoment(){
+  const list = view(), r = roll(list);
+  const ent = roll(list.filter(p=>p.dept==="ent")), ret = roll(list.filter(p=>p.dept==="ret"));
+  document.getElementById("panel-moment").innerHTML = `
+  <div class="card">
+    <header><h3>Won revenue by month</h3>
+      <div class="csub">Where the quarter actually landed. December is two days old, so its bars are a starting line, not a result.</div></header>
+    <div class="body">
+      <div class="legend"><span><i style="background: var(--s1)"></i>Kurumsal</span><span><i style="background: var(--s2)"></i>Mağaza</span></div>
+      ${chartMonthly(list)}
+      <div class="note" style="margin-top: 12px">November carried the quarter: <b>${fmtM(r.m[1])}</b> against <b>${fmtM(r.m[0])}</b> in October.
+      ${ent.m[1] > ent.m[0]*1.5 ? `Kurumsal alone jumped from ${fmtM(ent.m[0])} to ${fmtM(ent.m[1])}.` : ""}</div>
+    </div>
+  </div>
+  <div class="card">
+    <header><h3>Quote acceptance</h3>
+      <div class="csub">Of the quotes each person actually sent this quarter, the share accepted. Drafts never sent are excluded from the rate and flagged on the Risk tab.</div></header>
+    <div class="body">${chartQuotes(list)}</div>
+  </div>`;
+  wireHover(document.getElementById("panel-moment"));
+}
+
+function renderRisk(){
+  const list = view();
+  const byRisk = list.slice().sort((a,b)=> (b.tover+b.stale+b.quiet) - (a.tover+a.stale+a.quiet));
+  const drafts = list.filter(p=>p.qd>=10).sort((a,b)=>b.qd-a.qd);
+  const noCover = list.filter(p=>p.gap>0 && p.cov<1).sort((a,b)=>a.cov-b.cov);
+  const r = roll(list);
+  const rows = byRisk.map(p => `<tr data-i="${P.indexOf(p)}" tabindex="0">
+      <td><div class="pname">${esc(p.name)}</div><div class="ptitle">${DEPT[p.dept].label} · ${esc(p.title)}</div></td>
+      <td class="num" style="${p.tover>=15?"color:var(--crit);font-weight:600":""}">${p.tover}</td>
+      <td class="num" style="${p.stale>=10?"color:var(--crit);font-weight:600":""}">${p.stale}</td>
+      <td class="num" style="${p.quiet>=5?"color:var(--crit);font-weight:600":""}">${p.quiet}</td>
+      <td class="num" style="${p.qd>=20?"color:var(--crit);font-weight:600":""}">${p.qd}</td>
+      <td class="num">${p.atot}</td>
+      <td class="num">${p.gap? (p.cov>=1?`<span style="color: var(--good-ink)">${p.cov.toFixed(1)}×</span>`:`<span style="color: var(--crit);font-weight: 600">${p.cov.toFixed(1)}×</span>`) : '<span class="muted">met</span>'}</td>
+    </tr>`).join("");
+  document.getElementById("panel-risk").innerHTML = `
+  <div class="kpis" style="margin-bottom: 16px">
+    <div class="kpi"><div class="k">Overdue tasks</div><div class="v" style="color: var(--crit)">${r.over}</div><div class="n">across ${list.filter(p=>p.tover>0).length} people</div></div>
+    <div class="kpi"><div class="k">Deals past their stage age limit</div><div class="v">${r.stale}</div><div class="n">sitting longer than the stage allows</div></div>
+    <div class="kpi"><div class="k">Open deals gone quiet</div><div class="v">${r.quiet}</div><div class="n">no contact logged in 30+ days</div></div>
+    <div class="kpi"><div class="k">Quotes stuck in draft</div><div class="v">${list.reduce((a,b)=>a+b.qd,0)}</div><div class="n">built this quarter, never sent</div></div>
+  </div>
+  <div class="card">
+    <header><h3>Where the quarter leaks</h3>
+      <div class="csub">Sorted by total flags. Click a row to open the person.</div></header>
+    <div class="body" style="padding-top: 10px"><div class="tscroll"><table>
+      <thead><tr><th>Person</th><th class="num">Overdue tasks</th><th class="num">Stale deals</th><th class="num">Gone quiet</th>
+      <th class="num">Draft quotes</th><th class="num">Activity logged</th><th class="num">Gap cover</th></tr></thead>
+      <tbody>${rows}</tbody></table></div></div>
+  </div>
+  ${noCover.length ? `<div class="card"><header><h3>Short on pipeline</h3>
+    <div class="csub">Behind goal and the weighted forecast does not cover what is left — these need new deals, not better follow-up.</div></header>
+    <div class="body">${noCover.map(p=>`<div class="dealrow"><div class="dl"><div class="dn">${esc(p.name)}</div>
+      <div class="da">${DEPT[p.dept].label} · gap ${fmtM(p.gap)} · weighted ${fmtM(p.openQw)}</div></div>
+      <div class="dv"><b style="color: var(--crit)">${p.cov.toFixed(1)}×</b><div class="dm">cover</div></div></div>`).join("")}</div></div>` : ""}
+  ${drafts.length ? `<div class="card"><header><h3>Quotes built but never sent</h3>
+    <div class="csub">Work already done that the customer has not seen. Ten or more drafts created this quarter.</div></header>
+    <div class="body">${drafts.map(p=>`<div class="dealrow"><div class="dl"><div class="dn">${esc(p.name)}</div>
+      <div class="da">${DEPT[p.dept].label} · ${p.qc} quotes created, ${p.qs} sent</div></div>
+      <div class="dv"><b>${p.qd}</b><div class="dm">in draft</div></div></div>`).join("")}</div></div>` : ""}`;
+  document.querySelectorAll("#panel-risk tbody tr").forEach(tr => {
+    const open = () => openDrawer(P[+tr.dataset.i]);
+    tr.onclick = open;
+    tr.onkeydown = e => { if (e.key==="Enter"){ e.preventDefault(); open(); } };
+  });
+}
+
+function renderAbout(){
+  document.getElementById("panel-about").innerHTML = `
+  <div class="card"><header><h3>Where every number comes from</h3></header><div class="body">
+    <div class="sect"><h4>The goals</h4>
+      <p class="muted" style="margin: 0">Read from Sinal's own goals store (Insights → Goals, <code>/api/insights/goals</code>). Only individual, revenue-type goals covering the whole of Q4 2026 (1 Oct – 31 Dec) are on this board — ${P.length} people have one. Sinal prorates longer goals by day elsewhere; here the full quarterly goal is shown, with a pace marker instead.</p></div>
+    <div class="sect"><h4>Won revenue</h4>
+      <p class="muted" style="margin: 0">Deals whose stage is Closed Won with a close date inside Q4, valued at the amount stored on the deal and converted at the FX rate Sinal recorded on it. Every person's figure was checked against Sinal's own goal-progress number and all ${P.length} match to the euro.</p></div>
+    <div class="sect"><h4>Pipeline and forecast</h4>
+      <p class="muted" style="margin: 0">Open deals with a close date inside Q4. Weighted forecast multiplies each deal's value by its own win probability. Cover is weighted forecast ÷ remaining gap. It is an estimate, not a promise — the same caveat Sinal puts on its own forecast report.</p></div>
+    <div class="sect"><h4>Quotes, activity and risk</h4>
+      <p class="muted" style="margin: 0">Quotes created in Q4 by owner, with status at the time of reading. Activity counts completed sales tasks in Q4 by type — calls, meetings, emails, site visits and to-dos. Sinal's free-form activity log is only readable one record at a time, so it is not included; what you see is the task record. Overdue tasks, stale deals (past the stage's own age limit) and quiet deals (no contact logged in 30+ days) are live counts, not period figures.</p></div>
+    <div class="sect"><h4>Currency</h4>
+      <p class="muted" style="margin: 0">EUR, as Sinal stores it. Six deals this quarter were written in TRY and are converted at the rate recorded on each deal; one lost USD deal carries no rate and is left as stored. Note this is the one Mozaik report not in Lira — it is in EUR because the goals themselves were set in EUR.</p></div>
+    <div class="sect"><h4>Who is not on the board</h4>
+      ${DATA.excluded.map(e=>`<div class="dealrow"><div class="dl"><div class="dn">${esc(e.name)}</div><div class="da">${esc(e.reason)}</div></div></div>`).join("")}
+      <p class="muted" style="margin: 10px 0 0">Sinal's departments are only <b>ent</b> and <b>ret</b>. Aydınlatma and Marketing have no department in Sinal and no goals in it, so they cannot appear here until goals are set for them.</p></div>
+  </div></div>`;
+}
+/* ============================ RevOps: forecast integrity chart ============================ */
+function chartForecast(){
+  const R = REVOPS.cover;
+  const bars = [
+    {k:"Weighted forecast as stored in Sinal", v:R.weighted,  note:"what the board and Sinal both show"},
+    {k:"At Sinal's own stage probabilities",   v:REVOPS.forecast.atDefaults, note:"hand-edited win rates removed"},
+    {k:"Excluding deals already past their close date", v:R.weightedClean, note:"what is actually still in front of us"}
+  ];
+  const L=320, R2=92, rowH=46, top=30, h = top + bars.length*rowH + 30;
+  const plotW = CW - L - R2;
+  const max = Math.max(R.weighted, R.gap) * 1.1;
+  const x = v => L + v/max*plotW;
+  let g = "";
+  // gap reference line
+  g += `<line x1="${x(R.gap)}" y1="${top-14}" x2="${x(R.gap)}" y2="${h-22}" stroke="var(--crit)" stroke-width="2"/>`;
+  g += txt(x(R.gap), top-22, `combined gap to close ${fmtM(R.gap)}`, {anchor:"middle", size:10.5, weight:600, fill:"var(--crit)"});
+  bars.forEach((b,i) => {
+    const y = top + i*rowH + rowH/2 - 4, bh = 16;
+    g += txt(L-12, y, b.k, {anchor:"end", size:11.5, fill:"var(--text-1)"});
+    g += txt(L-12, y+14, b.note, {anchor:"end", size:10, fill:"var(--text-2)"});
+    g += `<rect x="${L}" y="${y-bh/2}" width="${Math.max(2,x(b.v)-L)}" height="${bh}" rx="4" fill="var(--s1)"/>`;
+    g += txt(x(b.v)+8, y, fmtM(b.v), {anchor:"start", size:12, weight:600, tab:1, fill:"var(--text-1)"});
+    const cov = b.v / R.gap;
+    g += txt(CW-4, y, cov.toFixed(2)+"× cover", {anchor:"end", size:11, tab:1,
+      fill: cov >= 1.3 ? "var(--good-ink)" : (cov >= 1 ? "var(--text-1)" : "var(--crit)")});
+  });
+  return SV(CW, h, g);
+}
+
+/* ============================ RevOps panel ============================ */
+function renderRevops(){
+  const F = REVOPS.forecast, C = REVOPS.cover, IB = REVOPS.inbox, G = REVOPS.goals, D = REVOPS.dept;
+  const covAfter = C.weightedClean / C.gap, covBefore = C.weighted / C.gap;
+  const stale = D.ent.stale + D.ret.stale, quiet = D.ent.quiet + D.ret.quiet;
+  const over = D.ent.over + D.ret.over, openT = D.ent.openTasks + D.ret.openTasks;
+  const drafts = D.ent.drafts + D.ret.drafts;
+
+  const coverRows = C.rows.slice().sort((a,b)=>a.coverClean-b.coverClean).map(r => `<tr>
+      <td><div class="pname">${esc(r.name)}</div><div class="ptitle">${DEPT[r.dept].label}</div></td>
+      <td class="num">${fmtM(r.gap)}</td>
+      <td class="num">${fmtM(r.weighted)}</td>
+      <td class="num" style="font-weight: 600;color:${r.cover>=1?"var(--good-ink)":"var(--crit)"}">${r.cover.toFixed(2)}×</td>
+      <td class="num">${fmtM(r.clean)}</td>
+      <td class="num" style="font-weight: 600;color:${r.coverClean>=1?"var(--good-ink)":"var(--crit)"}">${r.coverClean.toFixed(2)}×</td>
+      <td>${r.flips ? `<span class="status" style="color: var(--crit)">${icon("alert")}flips below 1×</span>`
+            : (r.cover<1 ? `<span class="muted" style="font-size: 11.5px">was already short</span>` : `<span class="muted" style="font-size: 11.5px">holds</span>`)}</td>
+    </tr>`).join("");
+
+  const ovRows = REVOPS.topOverrides.map(o => `<tr>
+      <td><div class="pname" style="font-weight: 500">${esc(o.n)}</div><div class="ptitle">${esc(o.own)} · closes ${shortDate(o.c)}</div></td>
+      <td>${STAGE[o.stage]||o.stage}</td>
+      <td class="num">${o.def}%</td>
+      <td class="num" style="font-weight: 600;color:${o.p>o.def?"var(--crit)":"var(--text-1)"}">${o.p}%</td>
+      <td class="num">${fmtM(o.v)}</td>
+      <td class="num" style="font-weight: 600;color:${o.delta>0?"var(--crit)":"var(--text-2)"}">${o.delta>0?"+":"−"}${fmtM(Math.abs(o.delta)).slice(1)}</td>
+    </tr>`).join("");
+
+  const pdRows = REVOPS.topPastDue.map(o => `<tr>
+      <td><div class="pname" style="font-weight: 500">${esc(o.n)}</div><div class="ptitle">${esc(o.own)}</div></td>
+      <td>${STAGE[o.stage]||o.stage}</td>
+      <td class="num">${fmtM(o.v)}</td>
+      <td class="num">${shortDate(o.c)}</td>
+      <td class="num" style="color: var(--crit);font-weight: 600">${o.days}d late</td>
+    </tr>`).join("");
+
+  const leakRows = REVOPS.owners.filter(o=>o.over+o.stale+o.quiet+o.drafts+o.pastDue+o.overrides > 0)
+    .sort((a,b)=>(b.over+b.stale+b.quiet+b.drafts+b.pastDue+b.overrides)-(a.over+a.stale+a.quiet+a.drafts+a.pastDue+a.overrides))
+    .map(o => `<tr>
+      <td><div class="pname">${esc(o.name)}</div><div class="ptitle">${DEPT[o.dept].label} · ${esc(o.title)}</div></td>
+      <td class="num" style="${o.over>=20?"color:var(--crit);font-weight:600":""}">${o.over}<span class="muted" style="font-weight: 400"> / ${o.openTasks}</span></td>
+      <td class="num" style="${o.drafts>=20?"color:var(--crit);font-weight:600":""}">${o.drafts}</td>
+      <td class="num" style="${o.stale>=10?"color:var(--crit);font-weight:600":""}">${o.stale}</td>
+      <td class="num" style="${o.quiet>=5?"color:var(--crit);font-weight:600":""}">${o.quiet}</td>
+      <td class="num" style="${o.pastDue>=8?"color:var(--crit);font-weight:600":""}">${o.pastDue}</td>
+      <td class="num" style="${o.overrides>=5?"color:var(--crit);font-weight:600":""}">${o.overrides}</td>
+    </tr>`).join("");
+
+  const GC = DATA.goalChanges;
+  document.getElementById("panel-revops").innerHTML = `
+
+  <div class="card" style="border-color: color-mix(in srgb,var(--warn) 45%,var(--ring))">
+    <header><h3>${icon("alert")} Goals changed mid-quarter</h3>
+      <div class="csub">${esc(GC.note)} Changed in Sinal at ${esc(GC.at.replace("T"," "))}, by whom is not recorded in the goal object.</div></header>
+    <div class="body" style="padding-top: 10px"><div class="tscroll"><table>
+      <thead><tr><th>Person</th><th class="num">Goal was</th><th class="num">Goal now</th><th class="num">Change</th>
+        <th class="num">Attainment was</th><th class="num">Attainment now</th></tr></thead>
+      <tbody>${GC.rows.map(r=>`<tr>
+        <td><div class="pname">${esc(r.name)}</div></td>
+        <td class="num">${fmtM(r.was)}</td><td class="num">${fmtM(r.now)}</td>
+        <td class="num" style="font-weight: 600;color:${r.now>=r.was?"var(--crit)":"var(--text-2)"}">${r.now>=r.was?"+":"\u2212"}${Math.abs(Math.round((r.now/r.was-1)*100))}%</td>
+        <td class="num">${pct1(r.pctWas)}</td>
+        <td class="num" style="font-weight: 600;color:${r.pctNow>=100?"var(--good-ink)":"var(--crit)"}">${pct1(r.pctNow)}</td></tr>`).join("")}</tbody>
+      </table></div></div>
+    <div class="tfoot">This adds <b>€1.43M</b> to the quarter's target with between 16 and 7 days left to sell it.
+      Three of the four raises landed on people who had already banked most of their original number — İdil was at 137%, Sena at 108% —
+      so the new target sits on top of work already done rather than on work still to come, and two of the four now read as behind.
+      Raising quota mid-period is a legitimate call, but it is a quota-design decision that no one owns and that nothing in Sinal records a reason for —
+      the goal object stores the new number and a timestamp, nothing else.</div>
+  </div>
+
+  <div class="note" style="margin-bottom: 16px;font-size: 13px;line-height: 1.55">
+    <b style="color: var(--text-1)">This tab is scored by system, not by person.</b> Everything here has a name attached, but none of it
+    is fixed by a conversation with a rep — it is fixed by a rule, a field setting or an owner.
+    <b style="color: var(--text-1)">Revenue Operations is Sima Giray Alkan</b>, and her own KPI plan is on the <b style="color: var(--text-1)">Sima — RevOps</b> tab.
+    Her remit is the data and intake layer: duplicates, account–contact matching, entry quality, the three lead sources, adoption.
+    What follows is the part of revenue operations that sits <i>outside</i> that remit — quota design, forecast discipline, pipeline SLA —
+    and that currently has no owner at all. Sima still holds no job title and no department in Sinal, so none of her work
+    surfaces on any Sinal report either — though since 23 December her eight goals have been converted from hour budgets to real counts,
+    which is the first time her work has been measurable at all.
+  </div>
+
+  <div class="kpis" style="margin-bottom: 16px">
+    <div class="kpi hero">
+      <div class="k">Gap cover for the people who are behind</div>
+      <div class="v">${covAfter.toFixed(2)}× <span style="font-size: 17px;color: var(--text-2);font-weight: 500">after cleaning, from ${covBefore.toFixed(2)}×</span></div>
+      <div class="meter ${covAfter>=1.3?"good":(covAfter>=1?"warnf":"crit")}">
+        <div class="fill" style="width:${Math.min(100, covAfter/2*100)}%"></div>
+        <div class="pace" style="left: 50%"></div></div>
+      <div class="n">Marker is 1.00× — the point where the forecast exactly covers the gap</div>
+    </div>
+    <div class="kpi"><div class="k">Probabilities hand-edited</div><div class="v">${F.overrideCount}</div>
+      <div class="n">${F.up} up, ${F.down} down · ${fmtM(F.overrideValue)} of pipeline</div></div>
+    <div class="kpi"><div class="k">Open deals already past close date</div><div class="v" style="color: var(--crit)">${F.pastDueCount}</div>
+      <div class="n">${fmtM(F.pastDueValue)} still counted as open</div></div>
+    <div class="kpi"><div class="k">Sellers with no Q4 goal</div><div class="v">${G.activeSellers - G.withQ4Goal}</div>
+      <div class="n">of ${G.activeSellers} who can be assigned a deal</div></div>
+    <div class="kpi"><div class="k">Rollup goals in Sinal</div><div class="v">0</div>
+      <div class="n">no team, division, department or org goal exists</div></div>
+  </div>
+
+  <div class="card">
+    <header><h3>Forecast integrity</h3>
+      <div class="csub">Taking only the ${C.rows.length} people who still have a gap — their combined shortfall is <b>${fmtM(C.gap)}</b>, not the
+      ${fmtM(roll(P).gap)} net figure on the front page, because one person's surplus does not pay another's shortfall.
+      Here is what their forecast is worth under three readings.</div></header>
+    <div class="body">
+      ${chartForecast()}
+      <div class="note" style="margin-top: 14px">
+        The cushion does not survive contact with the close dates. As stored, this group's pipeline covers their shortfall
+        <b>${covBefore.toFixed(2)}×</b>. Strip out the <b>${F.pastDueCount} deals whose close date has already passed</b> and it falls to
+        <b>${covAfter.toFixed(2)}×</b> — ${Math.round((1-covAfter/covBefore)*100)}% lower, and <b style="color: var(--crit)">well below the line</b>.
+        On what is genuinely still ahead of them, the people who are behind are <b>${fmtM(C.gap - C.weightedClean)}</b> short of enough pipeline to reach goal.<br><br>
+        <b style="color: var(--text-1)">Artun Ağbulut is the extreme case:</b> ${fmtM(361940)} to find and ${fmtM(541117)} of weighted pipeline on paper —
+        but <b>${fmtM(12000)}</b> once late deals come out, a cover of <b style="color: var(--crit)">0.03×</b>. Almost all of it is one deal:
+        the <b>€1.0M</b> IFM Kuveyt Türk facade-lighting project, which was due to close on 25 December and has not.
+        <b style="color: var(--text-1)">Derin Zaimoğlu</b> is the next worst — ${fmtM(376308)} to find, ${fmtM(209515)} weighted, ${fmtM(32936)} clean.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <header><h3>Cover before and after cleaning</h3>
+      <div class="csub">Everyone still short of their Q4 goal. "Clean" drops any deal whose close date is already in the past.</div></header>
+    <div class="body" style="padding-top: 10px"><div class="tscroll"><table>
+      <thead><tr><th>Person</th><th class="num">Gap</th><th class="num">Weighted</th><th class="num">Cover</th>
+        <th class="num">Weighted, clean</th><th class="num">Cover, clean</th><th>Effect</th></tr></thead>
+      <tbody>${coverRows}</tbody></table></div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <header><h3>Hand-edited win probabilities</h3>
+        <div class="csub">${F.overrideCount} of ${F.openDeals} open deals carry a win rate typed over the stage default — ${F.up} raised, ${F.down} lowered,
+        ${fmtM(F.overrideNetDelta)} of net inflation. Ten largest by effect.</div></header>
+      <div class="body" style="padding-top: 10px"><div class="tscroll"><table>
+        <thead><tr><th>Deal</th><th>Stage</th><th class="num">Default</th><th class="num">Set to</th><th class="num">Value</th><th class="num">Effect</th></tr></thead>
+        <tbody>${ovRows}</tbody></table></div></div>
+      <div class="tfoot">A deal sitting in Discovery at 70%, or in Proposal at 93%, is a private judgement overriding a shared rule.
+        Either the stage model is wrong and should be changed, or the override should not be possible.</div>
+    </div>
+    <div class="card">
+      <header><h3>Open deals past their close date</h3>
+        <div class="csub">${F.pastDueCount} deals worth ${fmtM(F.pastDueValue)} are still open with a close date in the past.
+        ${F.noCloseCount} more have no close date at all (${fmtM(F.noCloseValue)}), and ${F.noAcctCount} have no account attached.</div></header>
+      <div class="body" style="padding-top: 10px"><div class="tscroll"><table>
+        <thead><tr><th>Deal</th><th>Stage</th><th class="num">Value</th><th class="num">Close date</th><th class="num">Late by</th></tr></thead>
+        <tbody>${pdRows}</tbody></table></div></div>
+      <div class="tfoot">Most are only days late, which is the point: nobody is prompted to re-date or re-stage them,
+        so they quietly stay in the forecast.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <header><h3>Goal and quota design</h3>
+      <div class="csub">Who has a target, who does not, and what Sinal's goal model is missing.</div></header>
+    <div class="body">
+      <div class="tiles" style="margin-top: 0;grid-template-columns: repeat(auto-fit,minmax(150px,1fr))">
+        <div class="tile"><div class="k">Individual revenue goals</div><div class="v">${G.individualRevenueGoals}</div></div>
+        <div class="tile"><div class="k">Team goals</div><div class="v">0</div></div>
+        <div class="tile"><div class="k">Department goals</div><div class="v">0</div></div>
+        <div class="tile"><div class="k">Division goals</div><div class="v">0</div></div>
+        <div class="tile"><div class="k">Org goals</div><div class="v">0</div></div>
+      </div>
+      <div class="sect"><h4>Assignable people in a sales department with no Q4 goal</h4>
+        ${G.noGoal.map(p=>`<div class="dealrow"><div class="dl"><div class="dn">${esc(p.name)}</div>
+          <div class="da">${DEPT[p.dept].label}${p.loc&&p.loc!=="—"?" · "+esc(p.loc):""} · ${esc(p.note)}</div></div></div>`).join("")}
+      </div>
+      <div class="sect"><h4>Design problems in the goals that do exist</h4>
+        <div class="note" style="line-height: 1.6">
+          <b style="color: var(--text-1)">Goals moved in the last fortnight of the quarter.</b> Five Q4 targets were changed between 15 and 24 December —
+          four raised by half, one cut. Four of the five people had already banked most of their original number, so the raise landed on top of work
+          already done rather than on work still to come. See the panel above.<br><br>
+          <b style="color: var(--text-1)">A receptionist carries a revenue quota.</b> Esin Ertem holds a €50K Q4 revenue goal alongside front-desk duties
+          and has just cleared it. It still reads as a quota-setting decision rather than a sales role.<br><br>
+          <b style="color: var(--text-1)">Leavers' goals are now cleared — but by hand.</b> Both departed colleagues' goals have been removed from Sinal since 4 December,
+          along with five others; the live goal count fell from 48 to 41 with <code>archivedCount</code> still at zero, so they were deleted rather than archived.
+          That loses the history, and nothing in the process closes a record when someone goes.<br><br>
+          <b style="color: var(--text-1)">The Mağaza head has no goal.</b> Banu Nazlıca manages most of the retail reps. Every one of her reports has a target; she does not.<br><br>
+          <b style="color: var(--text-1)">Nothing rolls up.</b> With no team, department or division goals, the Kurumsal and Mağaza numbers on this board had to be
+          assembled by reading each person's department field. Sinal cannot produce them itself.<br><br>
+          <b style="color: var(--text-1)">Two departments for four businesses.</b> Only <code>ent</code> and <code>ret</code> exist. Aydınlatma and Marketing have no department
+          and no goals, and <code>ret</code> has become a catch-all — Tuana and Ceren Acar sit in it with 190 open tasks between them and no revenue role.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <header><h3>Routing and intake</h3>
+        <div class="csub">The shared inbox, read live.</div></header>
+      <div class="body">
+        <div class="tiles" style="margin-top: 0">
+          <div class="tile"><div class="k">Unassigned</div><div class="v">${IB.unassigned}</div></div>
+          <div class="tile"><div class="k">Assigned</div><div class="v">${IB.assigned}</div></div>
+          <div class="tile"><div class="k">Awaiting</div><div class="v">${IB.awaiting}</div></div>
+          <div class="tile"><div class="k">People carrying any</div><div class="v">${IB.assignees}</div></div>
+        </div>
+        <div class="note" style="margin-top: 12px;line-height: 1.55">
+          <b style="color: var(--text-1)">The backlog has refilled.</b> Unassigned threads went ${IB.novBaseline} (29 Nov) → 245 (4 Dec) → <b>${IB.unassigned}</b> today.
+          The December clear-out was done by hand and nothing underneath it changed: still <b>zero lead rules</b>, three shared inboxes
+          set to "No assignment", and only ${IB.assignees} people carrying any conversation. This is the one number on the board that has
+          now been fixed twice and come back twice — it needs a routing rule, not another clear-out.
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <header><h3>Hygiene by department</h3>
+        <div class="csub">Live counts, not period figures.</div></header>
+      <div class="body" style="padding-top: 10px"><div class="tscroll"><table>
+        <thead><tr><th>Dept</th><th class="num">Deals</th><th class="num">Stale</th><th class="num">Quiet</th>
+          <th class="num">Overdue / open</th><th class="num">Drafts</th></tr></thead>
+        <tbody>
+          <tr><td><span class="deptpill"><i class="dot" style="background: var(--s1)"></i>Kurumsal</span></td>
+            <td class="num">${D.ent.deals}</td><td class="num">${D.ent.stale}</td><td class="num">${D.ent.quiet}</td>
+            <td class="num">${D.ent.over} / ${D.ent.openTasks}</td><td class="num">${D.ent.drafts}</td></tr>
+          <tr><td><span class="deptpill"><i class="dot" style="background: var(--s2)"></i>Mağaza</span></td>
+            <td class="num">${D.ret.deals}</td><td class="num">${D.ret.stale}</td><td class="num">${D.ret.quiet}</td>
+            <td class="num">${D.ret.over} / ${D.ret.openTasks}</td><td class="num">${D.ret.drafts}</td></tr>
+          <tr style="font-weight: 600;background: var(--surface-2)"><td>Total</td>
+            <td class="num">${D.ent.deals+D.ret.deals}</td><td class="num">${stale}</td><td class="num">${quiet}</td>
+            <td class="num">${over} / ${openT}</td><td class="num">${drafts}</td></tr>
+        </tbody></table></div></div>
+      <div class="tfoot">Kurumsal runs 41% of its tasks overdue, Mağaza 38%. Neither has an SLA to breach, so neither is late by any stated rule.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <header><h3>Where the process leaks, by owner of record</h3>
+      <div class="csub">Not a performance ranking — several of the largest numbers belong to people with no revenue goal at all.
+      It shows where a rule would land if one existed.</div></header>
+    <div class="body" style="padding-top: 10px"><div class="tscroll"><table>
+      <thead><tr><th>Person</th><th class="num">Overdue / open tasks</th><th class="num">Draft quotes</th><th class="num">Stale deals</th>
+        <th class="num">Gone quiet</th><th class="num">Past-due close</th><th class="num">Prob. overrides</th></tr></thead>
+      <tbody>${leakRows}</tbody></table></div></div>
+  </div>
+
+  <div class="card">
+    <header><h3>What has no owner</h3>
+      <div class="csub">Nine things a revenue-operations function holds. Three are on Sima's KPI plan and tracked on her scorecard; the rest sit with the vendor, with you, or with nobody.</div></header>
+    <div class="body" style="padding-top: 10px"><div class="tscroll"><table>
+      <thead><tr><th>Responsibility</th><th>Held today by</th><th>What that costs right now</th></tr></thead>
+      <tbody>${REVOPS.unowned.map(u=>`<tr>
+        <td style="white-space: normal;min-width: 190px"><div class="pname">${esc(u.item)}</div></td>
+        <td style="white-space: normal;min-width: 190px;color:${/Nobody/.test(u.today)?"var(--crit)":"var(--text-2)"};font-size:12.5px">${esc(u.today)}</td>
+        <td style="white-space: normal;color: var(--text-2);font-size: 12.5px">${esc(u.evidence)}</td></tr>`).join("")}</tbody>
+      </table></div></div>
+    <div class="tfoot">Six of the nine have no owner — a rep reviewing their own forecast is not a control. The other three sit with you, with Sima, or with the vendor. None of the nine is a selling activity, and none will be fixed by the people on the People board.</div>
+  </div>`;
+}
+/* ============================ Sima scorecard + all-goals renderers ============================ */
+const KSTATE = {
+  pass:     {label:"On target", color:"var(--good)",  icon:"check"},
+  fail:     {label:"Off target", color:"var(--crit)", icon:"alert"},
+  partial:  {label:"Partial",    color:"var(--s1)",   icon:"arrow"},
+  undefined:{label:"Needs a threshold", color:"var(--warn)", icon:"alert"},
+  nodata:   {label:"Not readable", color:"var(--text-3)", icon:"alert"}
+};
+const kTag = s => `<span class="status" style="color:${KSTATE[s].color}">${icon(KSTATE[s].icon)}${KSTATE[s].label}</span>`;
+
+function renderSima(){
+  const all = SIMA.sections.flatMap(s=>s.kpis);
+  const n = k => all.filter(x=>x.state===k).length;
+  const scored = n("pass")+n("fail")+n("partial");
+  return `
+  <div class="card">
+    <header><h3>${esc(SIMA.owner)} — ${esc(SIMA.role)}</h3>
+      <div class="csub">Her own Q4 KPI plan, scored against live Sinal data. Source: ${esc(SIMA.source)}.
+      Her eight Sinal goals were converted from <i>time-spent-hours</i> budgets to real counts on 23–25 December — the first time this work has been measurable. She still has no job title and no department in Sinal, so it surfaces on no Sinal report.</div></header>
+    <div class="body">
+      <div class="kpis" style="margin-bottom: 0">
+        <div class="kpi"><div class="k">On target</div><div class="v" style="color: var(--good-ink)">${n("pass")}</div><div class="n">of ${scored} scoreable</div></div>
+        <div class="kpi"><div class="k">Off target</div><div class="v" style="color: var(--crit)">${n("fail")}</div><div class="n">duplicates, entry quality, lead sources</div></div>
+        <div class="kpi"><div class="k">Needs a threshold</div><div class="v" style="color: var(--warn)">${n("undefined")}</div><div class="n">no number to score against</div></div>
+        <div class="kpi"><div class="k">Not readable</div><div class="v">${n("nodata")}</div><div class="n">no API for it</div></div>
+      </div>
+      <div class="note" style="margin-top: 14px">
+        <b style="color: var(--text-1)">The measurement problem has been fixed; the measurement itself still lags the work.</b>
+        On 2 December all eight goals read <b>1.5 hours</b> against targets of 6 to 28. They now carry real counts and move.
+        But the counts track effort, not result: Duplicate Cleaning reads 54% done while the outcome it exists for is all but
+        finished — <b>2 open pairs left of 27</b>. On her actual KPIs she is <b>on target for ${n("pass")} of the ${scored}</b> that can be scored.
+      </div>
+    </div>
+  </div>
+
+  ${SIMA.sections.map(s=>`
+  <div class="card">
+    <header><h3>${s.n}. ${esc(s.title)}</h3>
+      <div class="csub">${esc(s.goal)}<br><span style="color: var(--text-3)">${esc(s.timing)}</span></div></header>
+    <div class="body" style="padding-top: 10px"><div class="tscroll"><table>
+      <thead><tr><th>KPI</th><th>Target</th><th class="num">Live</th><th>State</th><th>Detail</th></tr></thead>
+      <tbody>${s.kpis.map(k=>`<tr>
+        <td><div class="pname" style="font-weight: 600">${esc(k.k)}</div>${k.method?`<div class="ptitle">${esc(k.method)}</div>`:""}</td>
+        <td style="white-space: normal">${esc(k.target)}</td>
+        <td class="num" style="font-weight: 600;font-size: 15px;color:${KSTATE[k.state].color}">${esc(k.live)}</td>
+        <td>${kTag(k.state)}</td>
+        <td style="white-space: normal;color: var(--text-2);font-size: 12.5px;max-width: 420px">${esc(k.detail)}</td>
+      </tr>`).join("")}</tbody></table></div></div>
+  </div>`).join("")}
+
+  <div class="card">
+    <header><h3>Her goals were rewritten on 23–25 December</h3>
+      <div class="csub">On 2 December all eight were hour budgets sitting at 1.5 hours each. They have since been converted to manual counts. This is where each one now stands, and what the KPI plan is really asking that goal to prove.</div></header>
+    <div class="body" style="padding-top: 10px"><div class="tscroll"><table>
+      <thead><tr><th>Goal</th><th class="num">Was (2 Dec)</th><th class="num">Now</th><th>What the KPI plan asks it to prove</th><th class="num">Live outcome</th></tr></thead>
+      <tbody>
+        <tr><td>Lead Source — Web Contact Form</td><td class="num">1.5 / 6 h</td><td class="num" style="color: var(--good-ink);font-weight: 600">6 / 6 · 100%</td><td>Web form leads land in Sinal tagged</td><td class="num" style="color: var(--crit);font-weight: 600">0 tagged</td></tr>
+        <tr><td>Sinal V0 — Stabilisation</td><td class="num">1.5 / 24 h</td><td class="num" style="font-weight: 600">20 / 24 · 83%</td><td>Daily active ≥ 70%</td><td class="num" style="color: var(--good-ink);font-weight: 600">97% (7d)</td></tr>
+        <tr><td>Lead Source — Email (Outlook)</td><td class="num">1.5 / 6 h</td><td class="num" style="font-weight: 600">5 / 6 · 83%</td><td>Email leads tagged to source</td><td class="num" style="color: var(--good-ink);font-weight: 600">56 tagged</td></tr>
+        <tr><td>Lead Source — WhatsApp Sales Line</td><td class="num">1.5 / 10 h</td><td class="num" style="font-weight: 600">8 / 10 · 80%</td><td>WhatsApp leads tagged to source</td><td class="num" style="color: var(--good-ink);font-weight: 600">34 tagged</td></tr>
+        <tr><td>Account–Contact Matching</td><td class="num">1.5 / 9 h</td><td class="num" style="font-weight: 600">7 / 9 · 78%</td><td>Accounts with a contact ≥ 80%</td><td class="num" style="color: var(--good-ink);font-weight: 600">86.4%</td></tr>
+        <tr><td>Rep Data Entry Quality Audit</td><td class="num">1.5 / 11 h</td><td class="num" style="font-weight: 600">6 / 11 · 55%</td><td>Store Log rows with an outcome → 100%</td><td class="num" style="color: var(--crit);font-weight: 600">76%</td></tr>
+        <tr><td>Duplicate Cleaning</td><td class="num">1.5 / 28 h</td><td class="num" style="font-weight: 600">15 / 28 · 54%</td><td>Open duplicate pairs → 0</td><td class="num" style="color: var(--good-ink);font-weight: 600">2 left</td></tr>
+        <tr><td>User Adoption — Sales</td><td class="num">1.5 / 16 h</td><td class="num" style="font-weight: 600">7 / 16 · 44%</td><td>Team working in Sinal independently</td><td class="num" style="color: var(--good-ink);font-weight: 600">97% signed in</td></tr>
+      </tbody></table></div></div>
+    <div class="tfoot">The gap left to close is the middle two columns against the last one. Duplicate Cleaning reads 54% complete while the outcome it exists for is all but finished — 2 pairs left of 27. The Web Contact Form reads 100% while no web lead has yet arrived tagged. The counts now move, but they are counts of work done, not of the result; pointing each goal at the number in the last column would close that gap.</div>
+  </div>`;
+}
+
+function renderAllGoals(){
+  const all = GOALS.slice();
+  const byPerson = {};
+  for (const g of all) (byPerson[g.person] = byPerson[g.person] || []).push(g);
+  const order = Object.keys(byPerson).sort((a,b)=>{
+    const ka = byPerson[a].some(g=>g.kind==="revenue") ? 0 : (a==="Sima Giray Alkan" ? 1 : 2);
+    const kb = byPerson[b].some(g=>g.kind==="revenue") ? 0 : (b==="Sima Giray Alkan" ? 1 : 2);
+    return ka-kb || byPerson[b].length-byPerson[a].length || a.localeCompare(b,"tr");
+  });
+  const KIND = {revenue:{l:"Revenue",c:"var(--s1)"}, revops:{l:"RevOps",c:"var(--s2)"},
+                project:{l:"Project",c:"var(--text-2)"}, lapsed:{l:"Lapsed",c:"var(--text-3)"}};
+  const fmtV = (g,v) => g.kind==="revenue" ? fmtM(v) : (v + (g.unit? " "+g.unit : (g.metricLabel==="Hours"?" h":"")));
+  const endedUnmet = all.filter(g=>g.ended && g.pct < 100).length;
+  const zeroEnded  = all.filter(g=>g.ended && g.actual === 0).length;
+
+  return `
+  <div class="kpis" style="margin-bottom: 16px">
+    <div class="kpi"><div class="k">Goals on this board</div><div class="v">${all.length}</div><div class="n">of 41 live in Sinal · 2 belong to a leaver (see Method)</div></div>
+    <div class="kpi"><div class="k">Revenue goals</div><div class="v">${all.filter(g=>g.kind==="revenue").length}</div><div class="n">19 people — 18 here, 1 a leaver</div></div>
+    <div class="kpi"><div class="k">RevOps goals</div><div class="v">${all.filter(g=>g.kind==="revops").length}</div><div class="n">all Sima's, now counted not timed</div></div>
+    <div class="kpi"><div class="k">Project goals</div><div class="v">${all.filter(g=>g.kind==="project").length}</div><div class="n">marketing, brand, management — no owner</div></div>
+    <div class="kpi"><div class="k">Periods ended unmet</div><div class="v" style="color: var(--crit)">${endedUnmet}</div><div class="n">${zeroEnded} of them finished at zero</div></div>
+  </div>
+
+  <div class="note" style="margin-bottom: 16px;line-height: 1.55">
+    <b style="color: var(--text-1)">Beyond sales, almost nothing is being written back.</b> Of the ${all.filter(g=>g.kind==="project").length} project goals,
+    ${all.filter(g=>g.kind==="project" && g.actual===0).length} sit at zero — and ${all.filter(g=>g.kind==="project"&&g.ended&&g.actual===0).length} of those have periods that closed weeks ago.
+    Three have no name at all. None of the thirteen carries an owner, so no one appears next to them on any report, and nothing prompts anybody to update them.
+    Sima's eight are the counter-example: they were converted from hour budgets to real counts on 23–25 December and immediately started showing progress.
+    The difference is not effort — it is that one set has a name against it and a number that can move.
+  </div>
+
+  ${order.map(name=>{
+    const gs = byPerson[name].slice().sort((a,b)=>b.pct-a.pct);
+    const isRev = gs.some(g=>g.kind==="revenue");
+    const p = isRev ? DATA.people.find(x=>x.name===name) : null;
+    return `<div class="card">
+      <header style="padding-bottom: 0"><h3 style="font-size: 14px">${esc(name)}
+        ${p?`<span style="font-weight: 400;color: var(--text-2);font-size: 12.5px"> · ${esc(p.title)} · ${DEPT[p.dept].label}</span>`
+           :(name==="Sima Giray Alkan"?`<span style="font-weight: 400;color: var(--s2);font-size: 12.5px"> · Revenue Operations</span>`:"")}</h3></header>
+      <div class="body" style="padding-top: 8px"><div class="tscroll"><table>
+        <thead><tr><th>Goal</th><th>Type</th><th class="num">Target</th><th class="num">Actual</th><th class="num" style="width: 180px">Progress</th><th>Period</th></tr></thead>
+        <tbody>${gs.map(g=>{
+          const col = g.pct>=100 ? "var(--good)" : (g.ended ? "var(--crit)" : "var(--s1)");
+          return `<tr>
+            <td><div class="pname" style="font-weight: 500">${esc(g.name)}</div>${g.project&&g.project!==g.name?`<div class="ptitle">${esc(g.project)}</div>`:""}</td>
+            <td><span class="deptpill"><i class="dot" style="background:${KIND[g.kind].c}"></i>${KIND[g.kind].l}</span></td>
+            <td class="num">${fmtV(g,g.target)}</td>
+            <td class="num">${fmtV(g,g.actual)}</td>
+            <td class="num"><div class="cellpct">
+              <div class="bar"><div class="f" style="width:${Math.min(100,g.pct)}%;background:${col}"></div></div>
+              <b style="color:${g.pct>=100?"var(--good-ink)":"inherit"}">${pct1(g.pct)}</b></div></td>
+            <td><span style="font-size: 11.5px;color: var(--text-2)">${shortDate(g.start)} – ${shortDate(g.end)}</span>
+              ${g.ended?`<span style="font-size: 11px;color: var(--crit)"> · closed</span>`:""}</td>
+          </tr>`;}).join("")}</tbody></table></div></div>
+    </div>`;}).join("")}`;
+}
+
+function renderGoalsTab(){ document.getElementById("panel-goals").innerHTML = renderAllGoals(); }
+function renderSimaTab(){ document.getElementById("panel-sima").innerHTML = renderSima(); }
+/* ============================ drawer ============================ */
+const scrim = document.getElementById("scrim"), drawer = document.getElementById("drawer");
+let lastFocus = null;
+const shortDate = s => { const d = new Date(s+"T12:00:00Z"); return isNaN(d) ? s : d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}); };
+const STAGE = {discovery:"Discovery", proposal:"Proposal", negotiation:"Negotiation", verbal_commit:"Verbal commit"};
+
+function sparkMonths(p){
+  const max = Math.max(1, ...p.m);
+  const names = ["Oct","Nov","Dec"];
+  return `<div style="display: flex;gap: 10px;align-items: flex-end;height: 96px;margin-top: 6px">` +
+    p.m.map((v,i) => `<div style="flex: 1;display: flex;flex-direction: column;justify-content: flex-end;height: 100%;gap: 5px">
+      <div style="font-size: 11px;font-weight: 600;text-align: center;font-variant-numeric: tabular-nums">${fmtM(v)}</div>
+      <div style="height:${Math.max(2, v/max*58)}px;background:${DEPT[p.dept].color};border-radius: 4px"></div>
+      <div style="font-size: 11px;color: var(--text-2);text-align: center">${names[i]}</div>
+    </div>`).join("") + `</div>`;
+}
+
+function openDrawer(p){
+  lastFocus = document.activeElement;
+  const st = STATUS[p.status];
+  const acts = [["Calls",p.ac],["Meetings",p.am],["Emails",p.ae],["Site visits",p.av],["To-dos",p.atd]].filter(a=>a[1]>0);
+  drawer.innerHTML = `
+    <div class="dhead">
+      <button class="closeb" id="closeDrawer" aria-label="Close">×</button>
+      <h2 style="font-size: 19px;margin: 0;padding-right: 40px">${esc(p.name)}</h2>
+      <div class="muted" style="font-size: 12.5px;margin-top: 3px">${esc(p.title)} · ${DEPT[p.dept].full}${p.loc?" · "+esc(p.loc):""}${p.mgr?" · reports to "+esc(p.mgr):""}</div>
+      <div style="margin-top: 12px;display: flex;align-items: center;gap: 12px;flex-wrap: wrap">
+        <div style="font-size: 30px;font-weight: 600;letter-spacing: -0.02em;color:${p.pct>=100?"var(--good-ink)":"inherit"}">${pct1(p.pct)}</div>
+        ${statusTag(p.status)}
+        <div class="muted" style="font-size: 12.5px">${fmtFull(p.won)} of ${fmtFull(p.target)}</div>
+      </div>
+      <div class="meter ${p.pct>=100?"good":(p.pct>=PACE*100?"":"crit")}" style="margin-top: 10px">
+        <div class="fill" style="width:${Math.min(100,p.pct)}%"></div><div class="pace" style="left:${PACE*100}%"></div></div>
+      <div class="muted" style="font-size: 11.5px;margin-top: 6px">Pace marker: ${pct1(PACE*100)} of the quarter has elapsed</div>
+    </div>
+    <div class="dbody">
+
+      <div class="tiles">
+        <div class="tile"><div class="k">Gap left</div><div class="v">${p.gap?fmtM(p.gap):"—"}</div></div>
+        <div class="tile"><div class="k">Per day needed</div><div class="v">${p.gap?fmtM(p.perDay):"—"}</div></div>
+        <div class="tile"><div class="k">Deals won</div><div class="v">${p.wonN}</div></div>
+        <div class="tile"><div class="k">Deals lost</div><div class="v">${p.lostN}</div></div>
+      </div>
+
+      <div class="sect"><h4>Won by month</h4>${sparkMonths(p)}</div>
+
+      <div class="sect"><h4>Pipeline closing in Q4</h4>
+        <div class="tiles" style="margin-top: 0">
+          <div class="tile"><div class="k">Open value</div><div class="v">${fmtM(p.openQv)}</div></div>
+          <div class="tile"><div class="k">Weighted</div><div class="v">${fmtM(p.openQw)}</div></div>
+          <div class="tile"><div class="k">Open deals</div><div class="v">${p.openQn}</div></div>
+          <div class="tile"><div class="k">Gap cover</div><div class="v" style="color:${!p.gap?"inherit":(p.cov>=1?"var(--good-ink)":"var(--crit)")}">${p.gap?p.cov.toFixed(1)+"×":"met"}</div></div>
+        </div>
+        ${p.openAllv > p.openQv ? `<div class="muted" style="font-size: 12px;margin-top: 4px">Plus ${fmtM(p.openAllv-p.openQv)} open with a close date beyond this quarter (${p.openAlln-p.openQn} deals).</div>`:""}
+      </div>
+
+      ${p.top.length ? `<div class="sect"><h4>Biggest open deals due this quarter</h4>
+        ${p.top.map(d=>`<div class="dealrow">
+          <div class="dl"><div class="dn">${esc(d.n)}</div>
+            <div class="da">${d.a?esc(d.a)+" · ":""}${STAGE[d.s]||d.s} · ${d.p}% · closes ${shortDate(d.c)}${d.st?` · <span style="color: var(--crit)">${d.d}d in stage, past the limit</span>`:""}</div></div>
+          <div class="dv"><b>${fmtM(d.v)}</b><div class="dm">${fmtM(d.v*d.p/100)} weighted</div></div></div>`).join("")}
+      </div>` : `<div class="sect"><h4>Biggest open deals due this quarter</h4>
+        <div class="note">No open deals with a Q4 close date. ${p.wonN>20?"This is a high-volume, fast-turn book — deals are opened and closed inside the period rather than carried as pipeline.":"Everything on the book has already closed or sits beyond the quarter."}</div></div>`}
+
+      <div class="sect"><h4>Quotes this quarter</h4>
+        <div class="tiles" style="margin-top: 0">
+          <div class="tile"><div class="k">Created</div><div class="v">${p.qc}</div></div>
+          <div class="tile"><div class="k">Sent</div><div class="v">${p.qs}</div></div>
+          <div class="tile"><div class="k">Accepted</div><div class="v">${p.qa}</div></div>
+          <div class="tile"><div class="k">Accept rate</div><div class="v">${p.qs?pct1(p.accept):"—"}</div></div>
+        </div>
+        <div class="muted" style="font-size: 12px;margin-top: 4px">${fmtM(p.qv)} quoted · ${fmtM(p.qav)} accepted${p.qd?` · <b style="color:${p.qd>=20?"var(--crit)":"inherit"}">${p.qd} still in draft</b>`:""}</div>
+      </div>
+
+      <div class="sect"><h4>Activity logged</h4>
+        ${acts.length ? `<div class="tiles" style="margin-top: 0">${acts.map(a=>`<div class="tile"><div class="k">${a[0]}</div><div class="v">${a[1]}</div></div>`).join("")}</div>`
+          : `<div class="note">Nothing logged against a task this quarter.</div>`}
+        ${p.sla ? `<div class="muted" style="font-size: 12px;margin-top: 6px">Store Log: ${p.sla} walk-ins and calls claimed · ${p.sls} ended in a sale · ${p.slq} in a quote request.</div>`:""}
+      </div>
+
+      <div class="sect"><h4>Risk</h4>
+        <div class="tiles" style="margin-top: 0">
+          <div class="tile"><div class="k">Overdue tasks</div><div class="v" style="color:${p.tover>=15?"var(--crit)":"inherit"}">${p.tover}</div></div>
+          <div class="tile"><div class="k">Open tasks</div><div class="v">${p.topen}</div></div>
+          <div class="tile"><div class="k">Stale deals</div><div class="v" style="color:${p.stale>=10?"var(--crit)":"inherit"}">${p.stale}</div></div>
+          <div class="tile"><div class="k">Gone quiet</div><div class="v" style="color:${p.quiet>=5?"var(--crit)":"inherit"}">${p.quiet}</div></div>
+        </div>
+      </div>
+
+      <div class="sect"><h4>Read of the quarter</h4><div class="note">${readOf(p)}</div></div>
+    </div>`;
+  scrim.classList.add("on"); drawer.classList.add("on");
+  document.getElementById("closeDrawer").onclick = closeDrawer;
+  drawer.focus();
+}
+function closeDrawer(){
+  scrim.classList.remove("on"); drawer.classList.remove("on");
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+scrim.onclick = closeDrawer;
+addEventListener("keydown", e => { if (e.key === "Escape" && drawer.classList.contains("on")) closeDrawer(); });
+
+function readOf(p){
+  const bits = [];
+  if (p.pct >= 100) bits.push(`Past goal with ${M.remaining} days still to run — ${fmtM(p.won - p.target)} clear.`);
+  else if (p.status === "pace") bits.push(`Ahead of the clock: ${pct1(p.pct)} attained against ${pct1(PACE*100)} of the quarter gone.`);
+  else bits.push(`Behind the clock — ${pct1(p.pct)} attained with ${pct1(PACE*100)} of the quarter gone. ${fmtM(p.gap)} left, ${fmtM(p.perDay)} a day.`);
+  if (p.gap > 0) bits.push(p.cov >= 1
+    ? `The weighted forecast (${fmtM(p.openQw)}) covers the gap, so this is a closing problem, not a sourcing one.`
+    : `The weighted forecast is only ${fmtM(p.openQw)} against a ${fmtM(p.gap)} gap — the pipeline due this quarter cannot close it alone.`);
+  if (p.qd >= 20) bits.push(`${p.qd} quotes sit in draft, never sent — the largest single pool of unconverted work here.`);
+  if (p.tover >= 15) bits.push(`${p.tover} tasks are overdue.`);
+  if (p.stale >= 10) bits.push(`${p.stale} open deals are past their stage age limit.`);
+  if (p.m[1] > p.m[0] * 2 && p.m[0] > 0) bits.push(`November was ${(p.m[1]/p.m[0]).toFixed(1)}× October.`);
+  if (p.wonN >= 30 && p.target <= 350000) bits.push(`High-volume book: ${p.wonN} deals won, averaging ${fmtM(p.won/p.wonN)}.`);
+  return bits.join(" ");
+}
+
+/* ============================ wiring ============================ */
+function renderAll(){
+  measureCW();
+  renderKpis(); renderDepts();
+  renderBoard(); renderFlagsTab(); renderAttain(); renderMoment(); renderRisk(); renderGoalsTab(); renderSimaTab(); renderRevops(); renderAbout();
+}
+let rsz;
+addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => {
+  const was = CW; if (Math.abs(measureCW() - was) > 24) renderAll();
+}, 180); });
+document.querySelectorAll(".chip[data-dept]").forEach(c => c.onclick = () => {
+  S.dept = c.dataset.dept;
+  document.querySelectorAll(".chip[data-dept]").forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+  renderAll();
+});
+document.querySelectorAll(".chip[data-stat]").forEach(c => c.onclick = () => {
+  S.stat = c.dataset.stat;
+  document.querySelectorAll(".chip[data-stat]").forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+  renderAll();
+});
+document.getElementById("q").addEventListener("input", e => {
+  S.q = e.target.value.trim().toLocaleLowerCase("tr"); renderAll();
+});
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  S.tab = t.dataset.tab;
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", String(x === t)));
+  ["board","flags","attain","moment","risk","goals","sima","revops","about"].forEach(k =>
+    document.getElementById("panel-" + k).classList.toggle("hidden", k !== S.tab));
+});
+const themeBtn = document.getElementById("themeBtn");
+themeBtn.onclick = () => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  themeBtn.textContent = dark ? "Dark" : "Light";
+  renderAll();
+};
+if (matchMedia("(prefers-color-scheme: dark)").matches){
+  document.documentElement.dataset.theme = "dark"; themeBtn.textContent = "Light";
+}
+document.getElementById("printBtn").onclick = () => print();
+addEventListener("scroll", hideTip, {passive:true});
+
+renderAll();
+
+</script>
+</body>
+</html>
