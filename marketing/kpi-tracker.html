@@ -5,54 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KPI Tracker — Marketing — Mozaik Insights</title>
 <style>
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:linear-gradient(180deg,rgba(167,139,250,.16),rgba(167,139,250,0) 360px),#070b17;color:#e5e7eb;margin:0}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 80px}
-.head h1{font-size:1.6rem;font-weight:700;color:#fff;margin:0 0 6px}
-.head p{color:#94a3b8;margin:0;font-size:14px}
-.banner{background:#0c1426;border:1px solid #1f2a44;border-left:3px solid #3b82f6;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#94a3b8;margin:16px 0 0}
-.banner b{color:#cbd5e1}
-.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 24px}
-.sum-card{background:linear-gradient(180deg,#0f1830,#0c1426);border:1px solid #1f2a44;border-radius:14px;padding:16px 18px}
-.sum-card .n{font-size:26px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
-.sum-card .l{color:#94a3b8;font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
-.sum-card.live{border-color:#10b98155}
-.sum-card.connect{border-color:#3b82f655}
-.sum-card.tbd{border-color:#f59e0b55}
-.sum-card.manual{border-color:#94a3b855}
-.group{margin-bottom:26px}
-.group h2{font-size:14px;font-weight:700;color:#e2e8f0;margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.group p.note{color:#64748b;font-size:12.5px;margin:0 0 12px}
-table{width:100%;border-collapse:collapse;background:linear-gradient(180deg,#0f1830,#0c1426);border:1px solid #1f2a44;border-radius:14px;overflow:hidden}
-th{text-align:left;color:#64748b;font-weight:600;padding:10px 14px;border-bottom:1px solid #1f2a44;font-size:11px;text-transform:uppercase;letter-spacing:.03em;background:#0c1426}
-td{padding:11px 14px;border-bottom:1px solid #16203a;font-size:13.5px;color:#cbd5e1;vertical-align:middle}
-tr:last-child td{border-bottom:none}
-.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
-.chip-live{background:#065f46;color:#a7f3d0}
-.chip-connect{background:#1e3a8a;color:#bfdbfe}
-.chip-tbd{background:#78350f;color:#fed7aa}
-.chip-manual{background:#334155;color:#cbd5e1}
-.chip-ontarget{background:#065f46;color:#a7f3d0}
-.chip-near{background:#78350f;color:#fed7aa}
-.chip-off{background:#7f1d1d;color:#fecaca}
-.chip-nogoal{background:#1e293b;color:#64748b}
-.chip-nodata{background:#1e293b;color:#64748b}
-.channel{color:#94a3b8;font-size:12px}
-.kpi-name{color:#fff;font-weight:600}
-.source{color:#94a3b8;font-size:12.5px}
-.actual{font-variant-numeric:tabular-nums;color:#e5e7eb;font-weight:600}
-.range-vals{font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rv-floor{color:#94a3b8}.rv-target{color:#fff;font-weight:700}.rv-stretch{color:#a7f3d0}
-.rv-sep{color:#475569;margin:0 5px}
-.bar{height:6px;border-radius:999px;background:#16203a;width:150px;margin-top:6px;position:relative}
-.bar div{height:100%;border-radius:999px}
-.bar .tick{position:absolute;top:-2px;width:2px;height:10px;background:#64748b;border-radius:1px}
-.bar .tick-stretch{background:#34d399}
-.note-inline{color:#64748b;font-size:11px;display:block;margin-top:3px}
-footer{color:#475569;font-size:12px;text-align:center;margin-top:20px}
-@media (max-width:700px){.summary{grid-template-columns:repeat(2,1fr)}}
+body{font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background: linear-gradient(180deg,rgba(167,139,250,.16),rgba(167,139,250,0) 360px),#0b1220;color: #d2d8e6;margin: 0}
+.wrap{max-width: 1180px;margin: 0 auto;padding: 28px 24px 80px}
+.head h1{font-size: 1.6rem;font-weight: 700;color: #e8ecf5;margin: 0 0 6px}
+.head p{color: #b0bad1;margin: 0;font-size: 14px}
+.banner{background: #0f1829;border: 1px solid #233352;border-left: 3px solid #3b82f6;border-radius: 10px;padding: 10px 14px;font-size: 12.5px;color: #b0bad1;margin: 16px 0 0}
+.banner b{color: #bbc4d8}
+.summary{display: grid;grid-template-columns: repeat(4,1fr);gap: 14px;margin: 20px 0 24px}
+.sum-card{background: linear-gradient(180deg,#131d32,#0f1829);border: 1px solid #233352;border-radius: 14px;padding: 16px 18px}
+.sum-card .n{font-size: 26px;font-weight: 700;color: #e8ecf5;font-variant-numeric: tabular-nums}
+.sum-card .l{color: #b0bad1;font-size: 12.5px;font-weight: 600;text-transform: uppercase;letter-spacing: .03em;margin-top: 2px}
+.sum-card.live{border-color: #10b98155}
+.sum-card.connect{border-color: #3b82f655}
+.sum-card.tbd{border-color: #f59e0b55}
+.sum-card.manual{border-color: #23335255}
+.group{margin-bottom: 26px}
+.group h2{font-size: 14px;font-weight: 700;color: #dde2ee;margin: 0 0 10px;display: flex;align-items: center;gap: 8px}
+.group p.note{color: #a5b0c9;font-size: 12.5px;margin: 0 0 12px}
+table{width: 100%;border-collapse: collapse;background: linear-gradient(180deg,#131d32,#0f1829);border: 1px solid #233352;border-radius: 14px;overflow: hidden}
+th{text-align: left;color: #a5b0c9;font-weight: 600;padding: 10px 14px;border-bottom: 1px solid #233352;font-size: 11px;text-transform: uppercase;letter-spacing: .03em;background: #0f1829}
+td{padding: 11px 14px;border-bottom: 1px solid #233352;font-size: 13.5px;color: #bbc4d8;vertical-align: middle}
+tr:last-child td{border-bottom: none}
+.chip{display: inline-block;padding: 3px 10px;border-radius: 999px;font-size: 11px;font-weight: 700;letter-spacing: .02em;white-space: nowrap}
+.chip-live{background: #065f46;color: #a7f3d0}
+.chip-connect{background: #1e3a8a;color: #bfdbfe}
+.chip-tbd{background: #78350f;color: #fed7aa}
+.chip-manual{background: #202e4c;color: #bbc4d8}
+.chip-ontarget{background: #065f46;color: #a7f3d0}
+.chip-near{background: #78350f;color: #fed7aa}
+.chip-off{background: #7f1d1d;color: #c7cedf}
+.chip-nogoal{background: #1c2843;color: #a5b0c9}
+.chip-nodata{background: #1c2843;color: #a5b0c9}
+.channel{color: #b0bad1;font-size: 12px}
+.kpi-name{color: #e8ecf5;font-weight: 600}
+.source{color: #b0bad1;font-size: 12.5px}
+.actual{font-variant-numeric: tabular-nums;color: #d2d8e6;font-weight: 600}
+.range-vals{font-size: 12.5px;font-variant-numeric: tabular-nums;white-space: nowrap}
+.rv-floor{color: #b0bad1}.rv-target{color: #e8ecf5;font-weight: 700}.rv-stretch{color: #a7f3d0}
+.rv-sep{color: #9aa6c2;margin: 0 5px}
+.bar{height: 6px;border-radius: 999px;background: #18223a;width: 150px;margin-top: 6px;position: relative}
+.bar div{height: 100%;border-radius: 999px}
+.bar .tick{position: absolute;top: -2px;width: 2px;height: 10px;background: #243355;border-radius: 1px}
+.bar .tick-stretch{background: #34d399}
+.note-inline{color: #a5b0c9;font-size: 11px;display: block;margin-top: 3px}
+footer{color: #9aa6c2;font-size: 12px;text-align: center;margin-top: 20px}
+@media (max-width:700px){.summary{grid-template-columns: repeat(2,1fr)}}
 </style>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
+<script src="/assets/auth.js"></script>
 </head>
 <body>
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/marketing/">Marketing</a></div>
 <div class="wrap">
 <div class="head">
 <h1>Brand Awareness KPI Tracker</h1>
@@ -214,8 +217,8 @@ function renderGroups(){
       const st = statusFor(actualVal, range);
       const actualCell = actualVal
         ? '<span class="actual">'+fmt(actualVal)+'</span><span class="note-inline">'+r.actual.period+(r.actual.note ? ' · '+r.actual.note : '')+'</span>'
-        : '<span style="color:#475569">—</span>';
-      let goalCell = '<span style="color:#475569">—</span>';
+        : '<span style="color: #c1c9dc">—</span>';
+      let goalCell = '<span style="color: #c1c9dc">—</span>';
       if(range){
         const barPct = st.pct != null ? Math.min(100, st.pct) : 0;
         const stretchPct = Math.min(100, range.stretch / range.target * 100);
@@ -226,16 +229,16 @@ function renderGroups(){
           '<span class="rv-sep">→</span><span class="rv rv-target" title="Target — floor +15%">'+fmt(range.target)+'</span>' +
           '<span class="rv-sep">→</span><span class="rv rv-stretch" title="Stretch — best month of 2026">'+fmt(range.stretch)+'</span></span>' +
           '<div class="bar" title="Bar = actual vs target. Ticks = floor and stretch.">' +
-            '<div style="width:'+barPct+'%;background:'+barColor+'"></div>' +
-            '<span class="tick" style="left:'+floorPct+'%"></span>' +
-            '<span class="tick tick-stretch" style="left:'+stretchPct+'%"></span>' +
+            '<div style="width:  '+barPct+'%;background: '+barColor+'"></div>' +
+            '<span class="tick" style="left:  '+floorPct+'%"></span>' +
+            '<span class="tick tick-stretch" style="left:  '+stretchPct+'%"></span>' +
           '</div>';
       }
       return '<tr><td class="channel">'+r.channel+'</td><td class="kpi-name">'+r.kpi+'</td><td class="source">'+r.source+'</td>'+
         '<td>'+actualCell+'</td><td>'+goalCell+'</td>'+
         '<td><span class="chip '+st.chip+'">'+st.label+'</span></td></tr>';
     }).join('');
-    return '<div class="group"><h2>'+g.icon+' '+g.title+' <span style="color:#475569;font-weight:400">('+rows.length+')</span></h2>'+
+    return '<div class="group"><h2>'+g.icon+' '+g.title+' <span style="color: #c1c9dc;font-weight: 400">('+rows.length+')</span></h2>'+
       '<p class="note">'+g.note+'</p>'+
       '<table><thead><tr><th>Channel</th><th>KPI</th><th>Intended source</th><th>Actual</th><th>Goal · floor → target → stretch</th><th>On target?</th></tr></thead><tbody>'+trs+'</tbody></table></div>';
   }).join('');

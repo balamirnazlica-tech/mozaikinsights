@@ -10,145 +10,146 @@
 <style id="nav-fallback">
 /* Baseline nav styling so the page still looks right when assets/style.css is unavailable
    (e.g. opened from disk). Declared BEFORE the real stylesheet, so the real one wins on the live site. */
-.nav{background:#0F172A}
-.nav-inner{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.nav .brand{display:flex;align-items:center;gap:9px;text-decoration:none}
-.nav .brand-mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#6366F1,#A855F7);display:block;flex:0 0 auto}
-.nav .brand-name{color:#fff;font-weight:700;font-size:16px;letter-spacing:-.01em}
-.nav .brand-sub{color:#64748B;font-size:12px;margin-left:2px}
-.nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
-.nav .link{display:block;padding:7px 13px;border-radius:7px;color:#9AA6C2;text-decoration:none;font-size:14px;font-weight:500}
-.nav .link:hover{color:#E8ECF5}
-.nav .link.active{background:#16223D;color:#E8ECF5}
+.nav{background: #0b1220}
+.nav-inner{max-width: 1280px;margin: 0 auto;padding: 10px 20px;display: flex;align-items: center;justify-content: space-between;gap: 16px;flex-wrap: wrap}
+.nav .brand{display: flex;align-items: center;gap: 9px;text-decoration: none}
+.nav .brand-mark{width: 26px;height: 26px;border-radius: 7px;background: linear-gradient(135deg,#6366F1,#A855F7);display: block;flex: 0 0 auto}
+.nav .brand-name{color: #9aa6c2;font-weight: 700;font-size: 16px;letter-spacing: -.01em}
+.nav .brand-sub{color: #c1c9dc;font-size: 12px;margin-left: 2px}
+.nav ul{display: flex;gap: 2px;list-style: none;margin: 0;padding: 0;flex-wrap: wrap}
+.nav .link{display: block;padding: 7px 13px;border-radius: 7px;color: #aeb8cf;text-decoration: none;font-size: 14px;font-weight: 500}
+.nav .link:hover{color: #a0acc6}
+.nav .link.active{background: #0e1525;color: #a0acc6}
 </style>
 <link rel="stylesheet" href="../assets/style.css?v=11">
 <script src="/assets/auth.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="./data.js?v=20261228b"></script>
 <style>
-:root{--mk-bg:#F4F5F7;--mk-surface:#fff;--mk-surface-2:#EEF0F3;--mk-line:#E1E4E9;--mk-ink:#0F172A;--mk-ink-2:#475569;--mk-muted:#7C8494;
-  --mk-accent:#0F172A;--mk-brass:#9A6B1E;--mk-brass-soft:#F5EBD6;--mk-good:#1E7A46;--mk-good-soft:#E3F2E8;--mk-warn:#A2620A;--mk-warn-soft:#FBF0DA;--mk-bad:#B42318;--mk-bad-soft:#FBE4E1;
-  --mk-meta:#2563EB;--mk-google:#EA4335;--mk-outlet:#F59E0B}
-*{box-sizing:border-box}
-body.mkt{margin:0;background:var(--mk-bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
-.mk-wrap{max-width:1280px;margin:0 auto;padding:18px 20px 56px;color:var(--mk-ink)}
-.mk-hero{background:var(--mk-accent);border-radius:12px;padding:18px 20px 0;margin-bottom:12px}
-.mk-hero-in{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
-.mk-hero h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0;color:#fff;line-height:1.1}
-.mk-hero .sub{color:#94A3B8;font-size:12.5px;margin:4px 0 0}
-.mk-updated{text-align:right;line-height:1.3}
-.mk-updated .l{display:block;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#64748B}
-.mk-updated .v{font-size:13px;font-weight:600;color:#E2E8F0}
-.tabs{display:flex;gap:4px;margin:16px 0 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:#94A3B8;padding:10px 15px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;position:relative;top:1px}
-.tabs button:hover{color:#E2E8F0;background:rgba(255,255,255,.07)}
-.tabs button.on{background:var(--mk-bg);color:var(--mk-ink)}
-.tabs button:focus{outline:none}.tabs button:focus-visible{box-shadow:inset 0 0 0 2px var(--mk-brass)}
-.mk-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px;background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:10px;padding:10px 14px}
-.mk-ctx{font-size:13px;color:var(--mk-ink-2);font-weight:600}
-.mk-ctx span{color:var(--mk-muted);font-weight:400}
-.filter{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.filter label{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mk-muted);margin-bottom:4px}
-.sel{border:1px solid var(--mk-line);background:var(--mk-surface);border-radius:6px;padding:7px 10px;color:var(--mk-ink);font:inherit;font-size:13px}
-.seg{display:inline-flex;border:1px solid var(--mk-line);border-radius:6px;overflow:hidden;background:var(--mk-surface)}
-.seg button{border:0;background:transparent;color:var(--mk-ink-2);font:inherit;font-size:12px;padding:7px 11px;cursor:pointer}
-.seg button.on{background:var(--mk-accent);color:#fff}
-.seg button:disabled{opacity:.4;cursor:not-allowed}
-.seg button:focus-visible{outline:2px solid var(--mk-brass);outline-offset:-2px}
-.filter.dates-off .datectl{display:none}
-.fnote-pill{display:none;font-size:11px;color:var(--mk-brass);background:var(--mk-brass-soft);border:1px solid #E8D9BC;border-radius:999px;padding:6px 12px;font-weight:600;white-space:nowrap}
-.filter.dates-off .fnote-pill{display:inline-block}
-.fnote{display:none}
-.mk-wrap .panel[hidden]{display:none}
+:root{--mk-bg: #1c2945;--mk-surface: #243355;--mk-surface-2: #18223a;--mk-line: #233352;--mk-ink: #e8ecf5;--mk-ink-2: #ced5e4;--mk-muted: #bac3d7;
+  --mk-accent: #0b1220;--mk-brass: #9A6B1E;--mk-brass-soft: #10192b;--mk-good: #429064;--mk-good-soft: #121c30;--mk-warn: #ae7628;--mk-warn-soft: #121c30;--mk-bad: #c9625a;--mk-bad-soft: #151f35;
+  --mk-meta: #2563EB;--mk-google: #EA4335;--mk-outlet: #F59E0B}
+*{box-sizing: border-box}
+body.mkt{margin: 0;background: var(--mk-bg);font-family: Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size: 14px;line-height: 1.45;font-variant-numeric: tabular-nums}
+.mk-wrap{max-width: 1280px;margin: 0 auto;padding: 18px 20px 56px;color: var(--mk-ink)}
+.mk-hero{background: var(--mk-accent);border-radius: 12px;padding: 18px 20px 0;margin-bottom: 12px}
+.mk-hero-in{display: flex;flex-wrap: wrap;gap: 16px;align-items: flex-end;justify-content: space-between}
+.mk-hero h1{font-size: 28px;font-weight: 700;letter-spacing: -.02em;margin: 0;color: #9aa6c2;line-height: 1.1}
+.mk-hero .sub{color: #b4bdd3;font-size: 12.5px;margin: 4px 0 0}
+.mk-updated{text-align: right;line-height: 1.3}
+.mk-updated .l{display: block;font-size: 10px;letter-spacing: .11em;text-transform: uppercase;color: #c1c9dc}
+.mk-updated .v{font-size: 13px;font-weight: 600;color: #a7b2ca}
+.tabs{display: flex;gap: 4px;margin: 16px 0 0;overflow-x: auto;overflow-y: hidden;scrollbar-width: none;-ms-overflow-style: none}
+.tabs::-webkit-scrollbar{display: none}
+.tabs button{border: 0;background: transparent;font: inherit;font-size: 14px;font-weight: 600;color: #b4bdd3;padding: 10px 15px;border-radius: 8px 8px 0 0;cursor: pointer;white-space: nowrap;position: relative;top: 1px}
+.tabs button:hover{color: #a7b2ca;background: rgba(36,51,85,.07)}
+.tabs button.on{background: var(--mk-bg);color: var(--mk-ink)}
+.tabs button:focus{outline: none}.tabs button:focus-visible{box-shadow: inset 0 0 0 2px var(--mk-brass)}
+.mk-controls{display: flex;flex-wrap: wrap;gap: 14px;align-items: center;justify-content: space-between;margin-bottom: 16px;background: var(--mk-surface);border: 1px solid var(--mk-line);border-radius: 10px;padding: 10px 14px}
+.mk-ctx{font-size: 13px;color: var(--mk-ink-2);font-weight: 600}
+.mk-ctx span{color: var(--mk-muted);font-weight: 400}
+.filter{display: flex;gap: 10px;flex-wrap: wrap;align-items: flex-end}
+.filter label{display: block;font-size: 10px;letter-spacing: .1em;text-transform: uppercase;color: var(--mk-muted);margin-bottom: 4px}
+.sel{border: 1px solid var(--mk-line);background: var(--mk-surface);border-radius: 6px;padding: 7px 10px;color: var(--mk-ink);font: inherit;font-size: 13px}
+.seg{display: inline-flex;border: 1px solid var(--mk-line);border-radius: 6px;overflow: hidden;background: var(--mk-surface)}
+.seg button{border: 0;background: transparent;color: var(--mk-ink-2);font: inherit;font-size: 12px;padding: 7px 11px;cursor: pointer}
+.seg button.on{background: var(--mk-accent);color: #9aa6c2}
+.seg button:disabled{opacity: .4;cursor: not-allowed}
+.seg button:focus-visible{outline: 2px solid var(--mk-brass);outline-offset: -2px}
+.filter.dates-off .datectl{display: none}
+.fnote-pill{display: none;font-size: 11px;color: var(--mk-brass);background: var(--mk-brass-soft);border: 1px solid #233352;border-radius: 999px;padding: 6px 12px;font-weight: 600;white-space: nowrap}
+.filter.dates-off .fnote-pill{display: inline-block}
+.fnote{display: none}
+.mk-wrap .panel[hidden]{display: none}
 
-.mk-wrap .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
-#outCamp th.oc-s{cursor:pointer;user-select:none;white-space:nowrap}
-#outCamp th.oc-s:hover{color:var(--mk-ink,#0F172A)}
-#outCamp th.oc-s[aria-sort=descending]::after{content:" \25BC";font-size:9px;opacity:.75}
-#outCamp th.oc-s[aria-sort=ascending]::after{content:" \25B2";font-size:9px;opacity:.75}
-#outCamp tfoot .oc-tot td{border-top:2px solid var(--mk-line);font-weight:700;background:rgba(15,23,42,.025)}
-.oc-seg{margin-left:8px;vertical-align:middle}
-.oc-seg button{padding:4px 9px;font-size:11px}
-#outCamp td,#outCamp th{white-space:nowrap}
-.mktile{background:var(--mk-surface);border:1px solid var(--mk-line);border-left:3px solid var(--mk-soft-accent,var(--mk-line));border-radius:8px;padding:12px 14px;min-width:0}
-.mk-wrap .tiles .mktile:nth-child(1){--mk-soft-accent:#0F172A}.tiles .mktile:nth-child(2){--mk-soft-accent:#2563EB}.tiles .mktile:nth-child(3){--mk-soft-accent:#9A6B1E}.tiles .mktile:nth-child(4){--mk-soft-accent:#1E7A46}.tiles .mktile:nth-child(5){--mk-soft-accent:#DB2777}
-.mktile .l{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mk-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mktile .v{font-size:26px;font-weight:700;line-height:1.1;margin-top:6px;letter-spacing:-.01em}
-.mktile .d{font-size:12px;font-weight:600;margin-top:6px}.mktile .s{font-size:11px;color:var(--mk-muted);margin-top:3px}
-.up{color:var(--mk-good)}.down{color:var(--mk-bad)}.flat{color:var(--mk-muted)}
-.mk-wrap .grid{display:grid;gap:12px;margin-bottom:12px;align-items:start}.g-2{grid-template-columns:2fr 1fr}.g-3{grid-template-columns:1fr 1fr 1fr}.g-11{grid-template-columns:1fr 1fr}
-.mkcard{background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:8px;padding:14px;min-width:0}
-.mkcard h3{font-size:13px;font-weight:600;margin:0 0 2px}.mkcard .meta{font-size:11px;color:var(--mk-muted);margin:0 0 10px}
-.mkcard canvas{max-height:260px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mk-muted);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--mk-line);white-space:nowrap}
-td{padding:8px;border-bottom:1px solid var(--mk-line);vertical-align:middle}
-td.n,th.n{text-align:right}
-tr.group td{background:var(--mk-surface-2);font-weight:600;font-size:12px}
-tr.sub td:first-child{padding-left:22px;color:var(--mk-ink-2)}
-.mkbar{height:6px;background:var(--mk-surface-2);border-radius:3px;overflow:hidden;min-width:60px}.mkbar i{display:block;height:100%;background:var(--mk-brass)}
-.mkchip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.mkchip.scale{background:var(--mk-good-soft);color:var(--mk-good)}.mkchip.hold{background:var(--mk-surface-2);color:var(--mk-ink-2)}
-.mkchip.review{background:var(--mk-warn-soft);color:var(--mk-warn)}.mkchip.cut{background:var(--mk-bad-soft);color:var(--mk-bad)}
-.mkchip.live{background:var(--mk-good-soft);color:var(--mk-good)}.mkchip.todo{background:var(--mk-surface-2);color:var(--mk-ink-2)}
-.mk-wrap .owner{color:var(--mk-muted);font-size:12px}
-.mkcalls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.mkcall{background:var(--mk-surface);border:1px solid var(--mk-line);border-left:3px solid var(--mk-brass);border-radius:8px;padding:10px 12px}
-.mkcall b{display:block;font-size:13px;margin-bottom:2px}.mkcall span{font-size:12px;color:var(--mk-ink-2)}
-.mkcall.bad{border-left-color:var(--mk-bad)}.mkcall.good{border-left-color:var(--mk-good)}
-details.notes{margin-top:6px}details.notes summary{font-size:12px;color:var(--mk-muted);cursor:pointer}
-details.notes .body{font-size:12px;color:var(--mk-ink-2);margin-top:8px;max-width:75ch}details.notes .body p{margin:0 0 6px}
-.mk-wrap .tw{overflow-x:auto}
-.mk-wrap .mkcard{position:relative}
-.mk-wrap .mkcard[data-w="2"]{grid-column:span 2}
-.wgrip{position:absolute;top:0;right:0;width:14px;height:100%;cursor:col-resize;z-index:3;display:flex;align-items:center;justify-content:center}
-.wgrip::before{content:"";width:3px;height:40px;border-radius:2px;background:var(--mk-line);opacity:0;transition:opacity .12s,background .12s}
-.mkcard:hover .wgrip::before{opacity:.9}
-.wgrip:hover::before,.mkcard.dragging .wgrip::before{opacity:1;background:var(--mk-brass)}
-.mkcard.dragging{outline:2px solid var(--mk-brass);outline-offset:-1px}
-body.col-resizing{cursor:col-resize;user-select:none}
-@media (max-width:980px){.wgrip{display:none}}
-.mk-wrap .mkcard[data-w="3"]{grid-column:1 / -1}
-.xp{position:absolute;top:8px;right:16px;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--mk-line);background:var(--mk-surface);color:var(--mk-muted);border-radius:6px;height:26px;padding:0 9px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;opacity:0;transition:opacity .12s}
-.mkcard:hover .xp,.xp:focus-visible{opacity:1}
-.xp:hover,.xp:focus-visible{color:var(--mk-ink);border-color:var(--mk-brass);outline:none}
-.mkcard[data-w] .xp{opacity:.75}
-@media (max-width:980px){.mk-wrap .mkcard[data-w]{grid-column:auto}}
-.mk-wrap .mkcard h3{padding-right:32px}
-.mkcard canvas{max-height:260px;transition:max-height .15s}.legend{font-size:11px;color:var(--mk-muted);margin-top:8px}
-.mk-wrap .insight{background:linear-gradient(0deg,var(--mk-brass-soft),var(--mk-brass-soft));border:1px solid #E8D9BC;border-left:4px solid var(--mk-brass);border-radius:10px;padding:14px 18px;margin-bottom:12px}
-.mk-wrap .insight .l{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--mk-brass);font-weight:700}
-.mk-wrap .oneline{font-size:16px;line-height:1.55;margin:5px 0 0;color:var(--mk-ink);max-width:95ch}
-.mk-wrap .health{display:grid;gap:8px}.h-item{border-left:3px solid var(--mk-warn);padding:6px 10px;background:var(--mk-surface-2);border-radius:0 6px 6px 0;font-size:12px}
-.h-item.bad{border-left-color:var(--mk-bad)}.h-item.info{border-left-color:var(--mk-muted)}.h-item b{display:block;font-size:12px}
-.links{font-size:12px;color:var(--mk-muted);margin-top:14px}.links a{color:var(--mk-ink-2)}
-@media (max-width:980px){.tiles{grid-template-columns:repeat(3,1fr)}.g-2,.g-3,.g-11{grid-template-columns:1fr}.mkcalls{grid-template-columns:1fr}}
-@media (max-width:560px){.tiles{grid-template-columns:1fr 1fr}.mk-top h1{font-size:22px}}
+.mk-wrap .tiles{display: grid;grid-template-columns: repeat(5,1fr);gap: 10px;margin-bottom: 14px}
+#outCamp th.oc-s{cursor: pointer;user-select: none;white-space: nowrap}
+#outCamp th.oc-s:hover{color: var(--mk-ink,#e8ecf5)}
+#outCamp th.oc-s[aria-sort=descending]::after{content: " \25BC";font-size: 9px;opacity: .75}
+#outCamp th.oc-s[aria-sort=ascending]::after{content: " \25B2";font-size: 9px;opacity: .75}
+#outCamp tfoot .oc-tot td{border-top: 2px solid var(--mk-line);font-weight: 700;background: rgba(11,18,32,.025)}
+.oc-seg{margin-left: 8px;vertical-align: middle}
+.oc-seg button{padding: 4px 9px;font-size: 11px}
+#outCamp td,#outCamp th{white-space: nowrap}
+.mktile{background: var(--mk-surface);border: 1px solid var(--mk-line);border-left: 3px solid var(--mk-soft-accent,var(--mk-line));border-radius: 8px;padding: 12px 14px;min-width: 0}
+.mk-wrap .tiles .mktile:nth-child(1){--mk-soft-accent: #233352}.tiles .mktile:nth-child(2){--mk-soft-accent: #2563EB}.tiles .mktile:nth-child(3){--mk-soft-accent: #9A6B1E}.tiles .mktile:nth-child(4){--mk-soft-accent: #1E7A46}.tiles .mktile:nth-child(5){--mk-soft-accent: #DB2777}
+.mktile .l{font-size: 10px;letter-spacing: .1em;text-transform: uppercase;color: var(--mk-muted);white-space: nowrap;overflow: hidden;text-overflow: ellipsis}
+.mktile .v{font-size: 26px;font-weight: 700;line-height: 1.1;margin-top: 6px;letter-spacing: -.01em}
+.mktile .d{font-size: 12px;font-weight: 600;margin-top: 6px}.mktile .s{font-size: 11px;color: var(--mk-muted);margin-top: 3px}
+.up{color: var(--mk-good)}.down{color: var(--mk-bad)}.flat{color: var(--mk-muted)}
+.mk-wrap .grid{display: grid;gap: 12px;margin-bottom: 12px;align-items: start}.g-2{grid-template-columns: 2fr 1fr}.g-3{grid-template-columns: 1fr 1fr 1fr}.g-11{grid-template-columns: 1fr 1fr}
+.mkcard{background: var(--mk-surface);border: 1px solid var(--mk-line);border-radius: 8px;padding: 14px;min-width: 0}
+.mkcard h3{font-size: 13px;font-weight: 600;margin: 0 0 2px}.mkcard .meta{font-size: 11px;color: var(--mk-muted);margin: 0 0 10px}
+.mkcard canvas{max-height: 260px}
+table{width: 100%;border-collapse: collapse;font-size: 13px}
+th{font-size: 10px;letter-spacing: .08em;text-transform: uppercase;color: var(--mk-muted);text-align: left;font-weight: 600;padding: 6px 8px;border-bottom: 1px solid var(--mk-line);white-space: nowrap}
+td{padding: 8px;border-bottom: 1px solid var(--mk-line);vertical-align: middle}
+td.n,th.n{text-align: right}
+tr.group td{background: var(--mk-surface-2);font-weight: 600;font-size: 12px}
+tr.sub td:first-child{padding-left: 22px;color: var(--mk-ink-2)}
+.mkbar{height: 6px;background: var(--mk-surface-2);border-radius: 3px;overflow: hidden;min-width: 60px}.mkbar i{display: block;height: 100%;background: var(--mk-brass)}
+.mkchip{display: inline-block;font-size: 11px;font-weight: 600;padding: 2px 8px;border-radius: 999px;white-space: nowrap}
+.mkchip.scale{background: var(--mk-good-soft);color: var(--mk-good)}.mkchip.hold{background: var(--mk-surface-2);color: var(--mk-ink-2)}
+.mkchip.review{background: var(--mk-warn-soft);color: var(--mk-warn)}.mkchip.cut{background: var(--mk-bad-soft);color: var(--mk-bad)}
+.mkchip.live{background: var(--mk-good-soft);color: var(--mk-good)}.mkchip.todo{background: var(--mk-surface-2);color: var(--mk-ink-2)}
+.mk-wrap .owner{color: var(--mk-muted);font-size: 12px}
+.mkcalls{display: grid;grid-template-columns: repeat(3,1fr);gap: 10px;margin-bottom: 12px}
+.mkcall{background: var(--mk-surface);border: 1px solid var(--mk-line);border-left: 3px solid var(--mk-brass);border-radius: 8px;padding: 10px 12px}
+.mkcall b{display: block;font-size: 13px;margin-bottom: 2px}.mkcall span{font-size: 12px;color: var(--mk-ink-2)}
+.mkcall.bad{border-left-color: var(--mk-bad)}.mkcall.good{border-left-color: var(--mk-good)}
+details.notes{margin-top: 6px}details.notes summary{font-size: 12px;color: var(--mk-muted);cursor: pointer}
+details.notes .body{font-size: 12px;color: var(--mk-ink-2);margin-top: 8px;max-width: 75ch}details.notes .body p{margin: 0 0 6px}
+.mk-wrap .tw{overflow-x: auto}
+.mk-wrap .mkcard{position: relative}
+.mk-wrap .mkcard[data-w="2"]{grid-column: span 2}
+.wgrip{position: absolute;top: 0;right: 0;width: 14px;height: 100%;cursor: col-resize;z-index: 3;display: flex;align-items: center;justify-content: center}
+.wgrip::before{content: "";width: 3px;height: 40px;border-radius: 2px;background: var(--mk-line);opacity: 0;transition: opacity .12s,background .12s}
+.mkcard:hover .wgrip::before{opacity: .9}
+.wgrip:hover::before,.mkcard.dragging .wgrip::before{opacity: 1;background: var(--mk-brass)}
+.mkcard.dragging{outline: 2px solid var(--mk-brass);outline-offset: -1px}
+body.col-resizing{cursor: col-resize;user-select: none}
+@media (max-width:980px){.wgrip{display: none}}
+.mk-wrap .mkcard[data-w="3"]{grid-column: 1 / -1}
+.xp{position: absolute;top: 8px;right: 16px;display: inline-flex;align-items: center;gap: 5px;border: 1px solid var(--mk-line);background: var(--mk-surface);color: var(--mk-muted);border-radius: 6px;height: 26px;padding: 0 9px;font: inherit;font-size: 11px;font-weight: 600;cursor: pointer;opacity: 0;transition: opacity .12s}
+.mkcard:hover .xp,.xp:focus-visible{opacity: 1}
+.xp:hover,.xp:focus-visible{color: var(--mk-ink);border-color: var(--mk-brass);outline: none}
+.mkcard[data-w] .xp{opacity: .75}
+@media (max-width:980px){.mk-wrap .mkcard[data-w]{grid-column: auto}}
+.mk-wrap .mkcard h3{padding-right: 32px}
+.mkcard canvas{max-height: 260px;transition: max-height .15s}.legend{font-size: 11px;color: var(--mk-muted);margin-top: 8px}
+.mk-wrap .insight{background: linear-gradient(0deg,var(--mk-brass-soft),var(--mk-brass-soft));border: 1px solid #233352;border-left: 4px solid var(--mk-brass);border-radius: 10px;padding: 14px 18px;margin-bottom: 12px}
+.mk-wrap .insight .l{font-size: 10px;letter-spacing: .11em;text-transform: uppercase;color: var(--mk-brass);font-weight: 700}
+.mk-wrap .oneline{font-size: 16px;line-height: 1.55;margin: 5px 0 0;color: var(--mk-ink);max-width: 95ch}
+.mk-wrap .health{display: grid;gap: 8px}.h-item{border-left: 3px solid var(--mk-warn);padding: 6px 10px;background: var(--mk-surface-2);border-radius: 0 6px 6px 0;font-size: 12px}
+.h-item.bad{border-left-color: var(--mk-bad)}.h-item.info{border-left-color: var(--mk-muted)}.h-item b{display: block;font-size: 12px}
+.links{font-size: 12px;color: var(--mk-muted);margin-top: 14px}.links a{color: var(--mk-ink-2)}
+@media (max-width:980px){.tiles{grid-template-columns: repeat(3,1fr)}.g-2,.g-3,.g-11{grid-template-columns: 1fr}.mkcalls{grid-template-columns: 1fr}}
+@media (max-width:560px){.tiles{grid-template-columns: 1fr 1fr}.mk-top h1{font-size: 22px}}
 </style>
 <style>
-.mkpartial{border:1px solid #e5e7eb;border-left:3px solid #9A6B1E;border-radius:10px;background:#fffdf7;padding:10px 14px;margin:0 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px}
-.mkpartial .pl{display:flex;align-items:center;gap:8px;font-size:12px;color:#6b7280}
-.mkpartial .pl b{color:#0F172A;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
-.mkpartial .dot{width:7px;height:7px;border-radius:50%;background:#9A6B1E;display:inline-block}
-.mkpartial .pv{display:flex;flex-wrap:wrap;gap:8px 26px}
-.mkpartial .pi{display:flex;flex-direction:column;line-height:1.25}
-.mkpartial .pi .k{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#6b7280}
-.mkpartial .pi .n{font-size:15px;font-weight:650;color:#0F172A}
-.sahaband{border:1px solid #e5e7eb;border-radius:12px;background:#fff;padding:14px 16px;margin:0 0 14px}
-.sahaband h2{margin:0 0 4px;font-size:16px}
-.sahaband p{margin:0;font-size:13px;color:#4b5563;line-height:1.55}
-.sahalist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.sahalist li{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:#1f2937}
-.sahalist li .b{flex:0 0 7px;height:7px;border-radius:50%;background:#9A6B1E;margin-top:7px}
-.brandrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9}
-.brandrow:last-child{border-bottom:0}
-.brandrow .nm{flex:1 1 auto;font-size:13px;font-weight:600;color:#0F172A}
-.brandrow .meta2{font-size:11px;color:#6b7280;font-weight:400;display:block;margin-top:1px}
-.brandrow .bar{flex:0 0 110px;height:7px;border-radius:4px;background:#f1f5f9;overflow:hidden}
-.brandrow .bar i{display:block;height:100%;background:#9A6B1E}
-.brandrow .pc{flex:0 0 46px;text-align:right;font-size:12px;color:#334155;font-variant-numeric:tabular-nums}
+.mkpartial{border: 1px solid #233352;border-left: 3px solid #9A6B1E;border-radius: 10px;background: #223050;padding: 10px 14px;margin: 0 0 14px;display: flex;flex-wrap: wrap;align-items: center;gap: 10px 26px}
+.mkpartial .pl{display: flex;align-items: center;gap: 8px;font-size: 12px;color: #c8cfe0}
+.mkpartial .pl b{color: #e8ecf5;font-size: 12px;letter-spacing: .03em;text-transform: uppercase}
+.mkpartial .dot{width: 7px;height: 7px;border-radius: 50%;background: #9A6B1E;display: inline-block}
+.mkpartial .pv{display: flex;flex-wrap: wrap;gap: 8px 26px}
+.mkpartial .pi{display: flex;flex-direction: column;line-height: 1.25}
+.mkpartial .pi .k{font-size: 10px;letter-spacing: .04em;text-transform: uppercase;color: #c8cfe0}
+.mkpartial .pi .n{font-size: 15px;font-weight: 650;color: #e8ecf5}
+.sahaband{border: 1px solid #233352;border-radius: 12px;background: #243355;padding: 14px 16px;margin: 0 0 14px}
+.sahaband h2{margin: 0 0 4px;font-size: 16px}
+.sahaband p{margin: 0;font-size: 13px;color: #d4dae8;line-height: 1.55}
+.sahalist{list-style: none;margin: 0;padding: 0;display: flex;flex-direction: column;gap: 10px}
+.sahalist li{display: flex;gap: 10px;align-items: flex-start;font-size: 13px;line-height: 1.5;color: #e2e6f1}
+.sahalist li .b{flex: 0 0 7px;height: 7px;border-radius: 50%;background: #9A6B1E;margin-top: 7px}
+.brandrow{display: flex;align-items: center;gap: 10px;padding: 9px 0;border-bottom: 1px solid #233352}
+.brandrow:last-child{border-bottom: 0}
+.brandrow .nm{flex: 1 1 auto;font-size: 13px;font-weight: 600;color: #e8ecf5}
+.brandrow .meta2{font-size: 11px;color: #c8cfe0;font-weight: 400;display: block;margin-top: 1px}
+.brandrow .bar{flex: 0 0 110px;height: 7px;border-radius: 4px;background: #1a2640;overflow: hidden}
+.brandrow .bar i{display: block;height: 100%;background: #9A6B1E}
+.brandrow .pc{flex: 0 0 46px;text-align: right;font-size: 12px;color: #dbe0ec;font-variant-numeric: tabular-nums}
 </style>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
 </head>
 <body class="mkt">
 <nav class="nav">
@@ -203,7 +204,7 @@ body.col-resizing{cursor:col-resize;user-select:none}
       <div class="l" id="pulseLineHead">Last full month in one line</div>
       <p class="oneline" id="pulseLine">—</p>
     </div>
-    <div class="mkcard"><h3>Revenue vs ad spend</h3><p class="meta">Monthly · store revenue (Metorik), total ad spend, and return per ₺1 of ads · the month in progress is the lighter last bar, “so far”, never compared</p><canvas id="cPulse" style="max-height:340px"></canvas>
+    <div class="mkcard"><h3>Revenue vs ad spend</h3><p class="meta">Monthly · store revenue (Metorik), total ad spend, and return per ₺1 of ads · the month in progress is the lighter last bar, “so far”, never compared</p><canvas id="cPulse" style="max-height: 340px"></canvas>
       <details class="notes"><summary>How each tile is built</summary><div class="body">
         <p><b>Revenue</b> — total online store revenue from Metorik. The sub-line is the share Meta's pixel claims; the pixel over-credits, so read it as an upper bound.</p>
         <p><b>Sessions</b> — GA4, mozaikdesign.com, Türkiye-only (bot traffic from other countries excluded).</p>
@@ -218,15 +219,15 @@ body.col-resizing{cursor:col-resize;user-select:none}
   <!-- BUDGET -->
   <section class="panel" data-p="budget" hidden>
 <style>
-.mkgran{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin:0 0 12px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
-.mkgran .datectl{display:flex;flex-direction:column;gap:4px}
-.mkgran label{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#6b7280}
-.mkgran.month-mode .wkonly{display:none}
-.mkgran .fnote{font-size:11px;color:#6b7280;align-self:center}
-.mkspark{display:block}
-.mkstat{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.03em;padding:2px 6px;border-radius:999px;border:1px solid}
-.mkstat.live{color:#166534;border-color:#bbf7d0;background:#f0fdf4}
-.mkstat.idle{color:#92400e;border-color:#fde68a;background:#fffbeb}
+.mkgran{display: flex;flex-wrap: wrap;align-items: flex-end;gap: 14px;margin: 0 0 12px;padding: 10px 12px;border: 1px solid #233352;border-radius: 10px;background: #243355}
+.mkgran .datectl{display: flex;flex-direction: column;gap: 4px}
+.mkgran label{font-size: 11px;letter-spacing: .04em;text-transform: uppercase;color: #c8cfe0}
+.mkgran.month-mode .wkonly{display: none}
+.mkgran .fnote{font-size: 11px;color: #c8cfe0;align-self: center}
+.mkspark{display: block}
+.mkstat{display: inline-block;font-size: 10px;font-weight: 600;letter-spacing: .03em;padding: 2px 6px;border-radius: 999px;border: 1px solid}
+.mkstat.live{color: #538d69;border-color: #bbf7d0;background: #1f2c4a}
+.mkstat.idle{color: #af734e;border-color: #fde68a;background: #1a2640}
 </style>
 <div class="mkgran" id="budgetCtl">
 <div class="datectl"><label>Grain</label><div class="seg" id="granSeg"><button class="on" data-g="week">Week</button><button data-g="month">Month</button></div></div>
@@ -236,7 +237,7 @@ body.col-resizing{cursor:col-resize;user-select:none}
 <span class="fnote" id="bfnote"></span>
 </div>
     <div class="mkcalls" id="calls"></div>
-    <div class="mkcard" style="margin-bottom:12px">
+    <div class="mkcard" style="margin-bottom: 12px">
       <h3>Allocation</h3><p class="meta">Every row you can move money between. Verdict is rule-based (rules below). Owner: Tuana Başak.</p>
 <div class="tw"><table id="alloc"><thead><tr><th>Channel / campaign</th><th>Status</th><th class="n">Spend</th><th>Share</th><th>Trend</th><th class="n">Tracked rev.</th><th class="n">ROAS</th><th class="n">Spend vs prior</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
 <p class="legend">Every campaign with spend in the window is listed — no top-N cut. <b>Status</b> is delivery-based: <i>Live</i> spent in the most recent selected week, <i>Idle</i> did not. <b>Trend</b> bars are weekly spend, the blue line is ROAS. Google campaign rows show no revenue or ROAS: Google’s imported conversion value over-counts. GA4 revenue exists only at month grain, so the Google channel line shows ROAS in <b>Month</b> grain only — switch grain to judge Google. Meta rows use pixel revenue throughout. Traffic and awareness campaigns are judged on the Outlet tab, not on ROAS.</p>
@@ -258,7 +259,7 @@ body.col-resizing{cursor:col-resize;user-select:none}
       <div class="mkcard"><h3>Revenue by channel</h3><p class="meta">GA4 last-click · monthly</p><canvas id="cRevCh"></canvas></div>
       <div class="mkcard"><h3>Branded vs non-branded search</h3><p class="meta">Search Console · clicks</p><canvas id="cSearch"></canvas></div>
     </div>
-    <div class="mkcard"><h3>Conversion &amp; order value</h3><p class="meta">Monthly · the two numbers that turn traffic into revenue</p><canvas id="cCvr" style="max-height:200px"></canvas></div>
+    <div class="mkcard"><h3>Conversion &amp; order value</h3><p class="meta">Monthly · the two numbers that turn traffic into revenue</p><canvas id="cCvr" style="max-height: 200px"></canvas></div>
     <details class="notes"><summary>Sources &amp; caveats</summary><div class="body">
       <p>Sessions and conversion: GA4 property 369077286, Türkiye-only. Revenue by channel: GA4 last-click, China/Singapore excluded; GA4 credits the last click, so paid social reads lower here than in Meta's pixel. Earlier gaps (zero organic-search revenue in May, zero paid-search in June) have since been backfilled by GA4 and now read ₺128,812 and ₺97,413 respectively. Order value and orders: Metorik. Branded / non-branded: Google Search Console.</p>
     </div></details>
@@ -270,12 +271,12 @@ body.col-resizing{cursor:col-resize;user-select:none}
     <div class="tiles" id="brandRow"></div>
     <div class="grid g-2">
       <div class="mkcard"><h3>Instagram reach</h3><p class="meta">Monthly · total unique accounts reached (Instagram Insights). Paid is a subset, shown as the line.</p><canvas id="cIg"></canvas></div>
-<div class="mkcard"><h3>Instagram organic reach</h3><p class="meta">Monthly · people reached without paid support, read from Meta Business Suite. Shown on its own scale because the chart above is dominated by ads. Orange line = organic as a share of total reach.</p><canvas id="cIgOrg" style="max-height:300px"></canvas></div>
+<div class="mkcard"><h3>Instagram organic reach</h3><p class="meta">Monthly · people reached without paid support, read from Meta Business Suite. Shown on its own scale because the chart above is dominated by ads. Orange line = organic as a share of total reach.</p><canvas id="cIgOrg" style="max-height: 300px"></canvas></div>
     </div>
       <div class="mkcard"><h3>Measurement roadmap</h3><p class="meta">What is live and what still needs a source</p><div class="tw"><table id="kpiTbl"><thead><tr><th>KPI</th><th>Source</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
     <div class="grid g-11">
-      <div class="mkcard"><h3>Facebook Page — unique viewers</h3><p class="meta" id="fbMeta">Monthly</p><canvas id="cFb" style="max-height:200px"></canvas></div>
-      <div class="mkcard"><h3>LinkedIn Page — impressions &amp; new followers</h3><p class="meta" id="liMeta">Monthly</p><canvas id="cLi" style="max-height:200px"></canvas></div>
+      <div class="mkcard"><h3>Facebook Page — unique viewers</h3><p class="meta" id="fbMeta">Monthly</p><canvas id="cFb" style="max-height: 200px"></canvas></div>
+      <div class="mkcard"><h3>LinkedIn Page — impressions &amp; new followers</h3><p class="meta" id="liMeta">Monthly</p><canvas id="cLi" style="max-height: 200px"></canvas></div>
     </div>
     <details class="notes"><summary>Sources &amp; caveats</summary><div class="body"><p>Instagram's reach metric already includes promoted posts, so paid reach is a <b>subset</b> of the total, not something to add to it. Meta only computes reach over 1-, 7- and 28-day windows, so a calendar-month figure is Meta's own approximation. Facebook and LinkedIn are frozen at their last successful pull under the current Supermetrics licence. Branded search is Search Console clicks on brand terms.</p></div></details>
       <p class="links">Which posts actually drive reach — all 81 posts from August to October, classified by content type — is on the <a href="./instagram-content.html">Instagram content page</a>. Monthly KPI actuals against their goal ranges are on the <a href="./kpi-tracker.html">KPI tracker</a>.</p>
@@ -304,8 +305,8 @@ body.col-resizing{cursor:col-resize;user-select:none}
       <p class="meta">Analytics went on to the showroom catalogue on 8 December 2026. The first unlocks appear here the day after someone uses it. The weeks before that were never measured, and that cannot be recovered.</p>
     </div>
     <div class="grid g-2" id="katCharts">
-      <div class="mkcard"><h3>Unlocks per day</h3><p class="meta">Someone getting past the password &middot; GA4 catalogue_unlock</p><canvas id="cKatDaily" style="max-height:300px"></canvas></div>
-      <div class="mkcard"><h3>Which tabs get opened</h3><p class="meta">Katalog &middot; G&uuml;ncel Stok &middot; Hal&#x131; &middot; Ayd&#x131;nlatma</p><canvas id="cKatPages" style="max-height:300px"></canvas></div>
+      <div class="mkcard"><h3>Unlocks per day</h3><p class="meta">Someone getting past the password &middot; GA4 catalogue_unlock</p><canvas id="cKatDaily" style="max-height: 300px"></canvas></div>
+      <div class="mkcard"><h3>Which tabs get opened</h3><p class="meta">Katalog &middot; G&uuml;ncel Stok &middot; Hal&#x131; &middot; Ayd&#x131;nlatma</p><canvas id="cKatPages" style="max-height: 300px"></canvas></div>
     </div>
     <details class="notes"><summary>What this tab measures</summary><div class="body"><p id="katNote"></p></div></details>
   </section>
@@ -330,11 +331,11 @@ body.col-resizing{cursor:col-resize;user-select:none}
     <div class="grid g-2">
       <div class="mkcard"><h3>Müşteri bize nereden geliyor</h3>
         <p class="meta" id="sahaChMeta">—</p>
-        <canvas id="cSahaCh" style="max-height:280px"></canvas>
+        <canvas id="cSahaCh" style="max-height: 280px"></canvas>
       </div>
       <div class="mkcard"><h3>Siteye gelen kişi ve online sipariş</h3>
         <p class="meta">Son 12 tam ay · mozaikdesign.com, Türkiye</p>
-        <canvas id="cSahaTrend" style="max-height:280px"></canvas>
+        <canvas id="cSahaTrend" style="max-height: 280px"></canvas>
       </div>
     </div>
     <details class="notes"><summary>Bu sayfadaki rakamlar nereden geliyor</summary><div class="body">
@@ -545,7 +546,7 @@ function renderBudget(){
     const d=delta(r.spend,r.prevSpend); const v=verdict(r,scale);
     const st=r.group?'':'<span class="mkstat '+(r.live?'live':'idle')+'">'+(r.live?'Live':'Idle')+'</span>';
     return '<tr class="'+(r.group?'group':'sub')+'"><td>'+r.name+'</td><td>'+st+'</td><td class="n">'+TLk(r.spend)+'</td>'
-      +'<td><div class="mkbar"><i style="width:'+Math.min(100,r.share).toFixed(0)+'%"></i></div></td>'
+      +'<td><div class="mkbar"><i style="width:  '+Math.min(100,r.share).toFixed(0)+'%"></i></div></td>'
       +'<td>'+(r.group?'':spark(r.series))+'</td>'
       +'<td class="n">'+(r.rev==null?'—':TLk(r.rev))+(r.revNote?' <span class="owner">'+r.revNote+'</span>':'')+'</td>'
       +'<td class="n">'+(r.roas==null?(r.traffic?'n/a':'—'):r.roas.toFixed(2)+'x')+'</td>'
@@ -776,7 +777,7 @@ function renderSaha(){
     return '<div class="brandrow"><span class="nm">'+x.name+
       '<span class="meta2">'+TLk(x.spend)+' · '+trNum(x.clicks)+' tıklama · '+x.n+' kampanya · '+
       (x.prev>0?(Math.abs(d.d)<1?'geçen haftayla aynı':'geçen hafta '+(d.d>=0?'▲':'▼')+' %'+Math.abs(d.d).toFixed(0)):'geçen hafta yoktu')+'</span></span>'+
-      '<span class="bar"><i style="width:'+Math.max(2,sh).toFixed(1)+'%"></i></span>'+
+      '<span class="bar"><i style="width:  '+Math.max(2,sh).toFixed(1)+'%"></i></span>'+
       '<span class="pc">%'+sh.toFixed(0)+'</span></div>';
   }).join('')||'<p class="meta">Bu hafta hiçbir kampanyada harcama yok.</p>';
   /* what to expect */
