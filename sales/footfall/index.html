@@ -3,68 +3,71 @@
 <title>Mozaik Showroom &#8212; Trafik Analizi</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
-.page{max-width:1480px;margin:0 auto;padding:22px}
-.store-nav{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
-.store-btn{background:#1e293b;color:#94a3b8;border:1px solid rgba(129,140,248,.2);padding:12px 24px;border-radius:12px;font-size:14.5px;font-weight:700;cursor:pointer;transition:all .25s;display:flex;align-items:center;gap:10px}
-.store-btn:hover{border-color:#818cf8;color:#e2e8f0}
-.store-btn.active{background:linear-gradient(135deg,rgba(129,140,248,.18),rgba(56,189,248,.1));border-color:#818cf8;color:#e2e8f0;box-shadow:0 0 20px rgba(129,140,248,.15)}
-.store-btn .store-icon{font-size:18px}
-.store-btn .store-tag{font-size:10px;text-transform:uppercase;letter-spacing:.1em;padding:3px 8px;border-radius:999px;font-weight:700}
-.store-btn .tag-active{background:rgba(52,211,153,.15);color:#34d399}
-.store-btn .tag-soon{background:rgba(251,146,60,.15);color:#fb923c}
-.store-section{display:none}
-.store-section.active{display:block}
-.coming-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:420px;text-align:center}
-.coming-soon .cs-icon{font-size:72px;margin-bottom:24px;opacity:.7}
-.coming-soon h2{font-size:28px;font-weight:800;background:linear-gradient(135deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px}
-.coming-soon p{color:#64748b;font-size:16px;max-width:420px;line-height:1.65}
-.coming-soon .cs-badge{margin-top:20px;background:rgba(251,146,60,.12);color:#fb923c;padding:10px 28px;border-radius:999px;font-size:14px;font-weight:700;border:1px solid rgba(251,146,60,.25)}
-.hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid rgba(129,140,248,.2)}
-.hdr h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.hdr p{color:#94a3b8;font-size:14px;margin-top:4px}
-.hdr-right{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.pill{background:rgba(129,140,248,.14);color:#a5b4fc;padding:7px 18px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid rgba(129,140,248,.3)}
-.sel{background:#1e293b;color:#e2e8f0;border:1px solid rgba(129,140,248,.35);padding:9px 14px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;min-width:220px}
-.sel:focus{outline:none;border-color:#818cf8}
-.rep-badge{background:linear-gradient(135deg,#818cf8,#38bdf8);color:#0f172a;padding:7px 16px;border-radius:999px;font-size:13px;font-weight:800}
-.tabs{display:flex;gap:6px;margin-bottom:20px;border-bottom:1px solid rgba(129,140,248,.15);flex-wrap:wrap}
-.tab{background:transparent;border:none;color:#64748b;padding:14px 22px;cursor:pointer;font-size:14.5px;font-weight:600;border-bottom:3px solid transparent;transition:all .2s}
-.tab:hover{color:#a5b4fc}
-.tab.on{color:#818cf8;border-bottom-color:#818cf8}
-.pnl{display:none}
-.pnl.on{display:block}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:18px}
-.kpi{background:#1e293b;border:1px solid rgba(148,163,184,.08);border-radius:14px;padding:18px;border-left:4px solid var(--c,#818cf8)}
-.kpi-l{color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
-.kpi-v{font-size:34px;font-weight:800;color:#f1f5f9}
-.kpi-n{color:#64748b;font-size:13px;margin-top:4px}
-.cd{background:#1e293b;border:1px solid rgba(148,163,184,.08);border-radius:14px;padding:18px;margin-bottom:16px}
-.ct{font-size:13.5px;font-weight:700;color:#e2e8f0;margin-bottom:4px}
-.cs{font-size:12.5px;color:#64748b;margin-bottom:12px}
-.r2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-@media(max-width:900px){.r2{grid-template-columns:1fr}}
-.h260{height:260px;position:relative}
-.h320{height:320px;position:relative}
-table{width:100%;border-collapse:collapse}
-thead th{color:#94a3b8;font-size:12px;font-weight:600;text-align:left;padding:10px 8px;border-bottom:1px solid rgba(148,163,184,.12);text-transform:uppercase;letter-spacing:.05em}
-tbody td{padding:10px 8px;font-size:14.5px;color:#cbd5e1;border-bottom:1px solid rgba(148,163,184,.06)}
-td.big{font-weight:700;color:#f1f5f9;font-size:15px}
-td.num{text-align:right;color:#a5b4fc;font-variant-numeric:tabular-nums}
-.rank{color:#64748b;font-weight:700;font-size:13px;width:32px}
-.b{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
-.bg{background:rgba(52,211,153,.15);color:#34d399}
-.bv{background:rgba(129,140,248,.15);color:#a5b4fc}
-.bo{background:rgba(251,146,60,.15);color:#fb923c}
-.br{background:rgba(100,116,139,.2);color:#94a3b8}
-.ins{background:linear-gradient(135deg,rgba(129,140,248,.08),rgba(56,189,248,.05));border:1px solid rgba(129,140,248,.2);border-radius:14px;padding:20px;margin-bottom:18px}
-.ins h3{color:#a5b4fc;font-size:14.5px;margin-bottom:10px;font-weight:700}
-.ins ul{list-style:none;padding:0}
-.ins li{color:#cbd5e1;font-size:14px;padding:7px 0;padding-left:22px;position:relative;line-height:1.55}
-.ins li:before{content:"\25B8";color:#818cf8;position:absolute;left:4px;font-weight:900}
-.empty{text-align:center;padding:40px;color:#64748b;font-size:14px}
-</style><style>.upd{display:inline-block;margin:0 0 16px;padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:600;letter-spacing:.4px;color:#64748b;background:rgba(129,140,248,.08);border:1px solid rgba(129,140,248,.18)}@media(max-width:680px){.upd{font-size:9.5px;padding:4px 9px;margin-bottom:10px}}</style></head><body><div class="page">
+*{margin: 0;padding: 0;box-sizing: border-box}
+body{font-family: -apple-system,'Segoe UI',Roboto,sans-serif;background: #0b1220;color: #d8deeb;min-height: 100vh}
+.page{max-width: 1480px;margin: 0 auto;padding: 22px}
+.store-nav{display: flex;gap: 8px;margin-bottom: 20px;flex-wrap: wrap}
+.store-btn{background: #18223a;color: #b9c2d6;border: 1px solid rgba(129,140,248,.2);padding: 12px 24px;border-radius: 12px;font-size: 14.5px;font-weight: 700;cursor: pointer;transition: all .25s;display: flex;align-items: center;gap: 10px}
+.store-btn:hover{border-color: #818cf8;color: #d8deeb}
+.store-btn.active{background: linear-gradient(135deg,rgba(129,140,248,.18),rgba(56,189,248,.1));border-color: #818cf8;color: #d8deeb;box-shadow: 0 0 20px rgba(129,140,248,.15)}
+.store-btn .store-icon{font-size: 18px}
+.store-btn .store-tag{font-size: 10px;text-transform: uppercase;letter-spacing: .1em;padding: 3px 8px;border-radius: 999px;font-weight: 700}
+.store-btn .tag-active{background: rgba(52,211,153,.15);color: #34d399}
+.store-btn .tag-soon{background: rgba(251,146,60,.15);color: #fb923c}
+.store-section{display: none}
+.store-section.active{display: block}
+.coming-soon{display: flex;flex-direction: column;align-items: center;justify-content: center;min-height: 420px;text-align: center}
+.coming-soon .cs-icon{font-size: 72px;margin-bottom: 24px;opacity: .7}
+.coming-soon h2{font-size: 28px;font-weight: 800;background: linear-gradient(135deg,#818cf8,#38bdf8);-webkit-background-clip: text;-webkit-text-fill-color: transparent;margin-bottom: 12px}
+.coming-soon p{color: #aab4cc;font-size: 16px;max-width: 420px;line-height: 1.65}
+.coming-soon .cs-badge{margin-top: 20px;background: rgba(251,146,60,.12);color: #fb923c;padding: 10px 28px;border-radius: 999px;font-size: 14px;font-weight: 700;border: 1px solid rgba(251,146,60,.25)}
+.hdr{display: flex;justify-content: space-between;align-items: center;flex-wrap: wrap;gap: 16px;margin-bottom: 20px;padding-bottom: 18px;border-bottom: 1px solid rgba(129,140,248,.2)}
+.hdr h1{font-size: 28px;font-weight: 800;background: linear-gradient(135deg,#818cf8,#38bdf8);-webkit-background-clip: text;-webkit-text-fill-color: transparent}
+.hdr p{color: #b9c2d6;font-size: 14px;margin-top: 4px}
+.hdr-right{display: flex;gap: 12px;align-items: center;flex-wrap: wrap}
+.pill{background: rgba(129,140,248,.14);color: #a5b4fc;padding: 7px 18px;border-radius: 999px;font-size: 13px;font-weight: 600;border: 1px solid rgba(129,140,248,.3)}
+.sel{background: #18223a;color: #d8deeb;border: 1px solid rgba(129,140,248,.35);padding: 9px 14px;border-radius: 10px;font-size: 14px;font-weight: 600;cursor: pointer;min-width: 220px}
+.sel:focus{outline: none;border-color: #818cf8}
+.rep-badge{background: linear-gradient(135deg,#818cf8,#38bdf8);color: #9aa6c2;padding: 7px 16px;border-radius: 999px;font-size: 13px;font-weight: 800}
+.tabs{display: flex;gap: 6px;margin-bottom: 20px;border-bottom: 1px solid rgba(129,140,248,.15);flex-wrap: wrap}
+.tab{background: transparent;border: none;color: #aab4cc;padding: 14px 22px;cursor: pointer;font-size: 14.5px;font-weight: 600;border-bottom: 3px solid transparent;transition: all .2s}
+.tab:hover{color: #a5b4fc}
+.tab.on{color: #818cf8;border-bottom-color: #818cf8}
+.pnl{display: none}
+.pnl.on{display: block}
+.kpis{display: grid;grid-template-columns: repeat(auto-fit,minmax(180px,1fr));gap: 14px;margin-bottom: 18px}
+.kpi{background: #18223a;border: 1px solid rgba(35,51,82,.08);border-radius: 14px;padding: 18px;border-left: 4px solid var(--c,#818cf8)}
+.kpi-l{color: #b9c2d6;font-size: 12px;text-transform: uppercase;letter-spacing: .08em;margin-bottom: 6px}
+.kpi-v{font-size: 34px;font-weight: 800;color: #e8ecf5}
+.kpi-n{color: #aab4cc;font-size: 13px;margin-top: 4px}
+.cd{background: #18223a;border: 1px solid rgba(35,51,82,.08);border-radius: 14px;padding: 18px;margin-bottom: 16px}
+.ct{font-size: 13.5px;font-weight: 700;color: #d8deeb;margin-bottom: 4px}
+.cs{font-size: 12.5px;color: #aab4cc;margin-bottom: 12px}
+.r2{display: grid;grid-template-columns: 1fr 1fr;gap: 16px;margin-bottom: 16px}
+@media(max-width:900px){.r2{grid-template-columns: 1fr}}
+.h260{height: 260px;position: relative}
+.h320{height: 320px;position: relative}
+table{width: 100%;border-collapse: collapse}
+thead th{color: #b9c2d6;font-size: 12px;font-weight: 600;text-align: left;padding: 10px 8px;border-bottom: 1px solid rgba(35,51,82,.12);text-transform: uppercase;letter-spacing: .05em}
+tbody td{padding: 10px 8px;font-size: 14.5px;color: #c9d0e1;border-bottom: 1px solid rgba(35,51,82,.06)}
+td.big{font-weight: 700;color: #e8ecf5;font-size: 15px}
+td.num{text-align: right;color: #a5b4fc;font-variant-numeric: tabular-nums}
+.rank{color: #aab4cc;font-weight: 700;font-size: 13px;width: 32px}
+.b{display: inline-block;padding: 3px 10px;border-radius: 999px;font-size: 12px;font-weight: 600}
+.bg{background: rgba(52,211,153,.15);color: #34d399}
+.bv{background: rgba(129,140,248,.15);color: #a5b4fc}
+.bo{background: rgba(251,146,60,.15);color: #fb923c}
+.br{background: rgba(36,51,85,.2);color: #b9c2d6}
+.ins{background: linear-gradient(135deg,rgba(129,140,248,.08),rgba(56,189,248,.05));border: 1px solid rgba(129,140,248,.2);border-radius: 14px;padding: 20px;margin-bottom: 18px}
+.ins h3{color: #a5b4fc;font-size: 14.5px;margin-bottom: 10px;font-weight: 700}
+.ins ul{list-style: none;padding: 0}
+.ins li{color: #c9d0e1;font-size: 14px;padding: 7px 0;padding-left: 22px;position: relative;line-height: 1.55}
+.ins li:before{content: "\25B8";color: #818cf8;position: absolute;left: 4px;font-weight: 900}
+.empty{text-align: center;padding: 40px;color: #aab4cc;font-size: 14px}
+</style><style>.upd{display: inline-block;margin: 0 0 16px;padding: 5px 12px;border-radius: 999px;font-size: 11.5px;font-weight: 600;letter-spacing: .4px;color: #aab4cc;background: rgba(129,140,248,.08);border: 1px solid rgba(129,140,248,.18)}@media(max-width:680px){.upd{font-size: 9.5px;padding: 4px 9px;margin-bottom: 10px}}</style><link rel="stylesheet" href="/assets/theme.css?v=1">
+<script src="/assets/auth.js"></script>
+</head><body>
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/sales/">Sales</a></div><div class="page">
 
 <div class="store-nav">
   <button class="store-btn active" onclick="switchStore('ortakoy',this)">
@@ -95,7 +98,7 @@ td.num{text-align:right;color:#a5b4fc;font-variant-numeric:tabular-nums}
   <div><h1 id="storeTitle">MOZAIK SHOWROOM &#8212; ORTAK&#214;Y</h1><p id="storeSub">Trafik &amp; Personel Analizi &#183; 15 Y&#305;ll&#305;k Veri &#183; 2012&#8211;2026</p></div>
   <div class="hdr-right">
     <span class="pill">Toplam <span id="hdrTotal">&#8212;</span></span>
-    <select id="yearSel" class="sel" style="min-width:150px"></select>
+    <select id="yearSel" class="sel" style="min-width: 150px"></select>
     <select id="repSel" class="sel"></select>
     <span id="repBadge" class="rep-badge">T&#252;m Personel</span>
   </div>
@@ -141,7 +144,7 @@ td.num{text-align:right;color:#a5b4fc;font-variant-numeric:tabular-nums}
     <div class="cd"><div class="ct">Ara&#231; Markalar&#305; &#8212; Top 11</div><div class="cs">Marka kay&#305;tlar&#305;</div><div class="h260"><canvas id="cTpB"></canvas></div></div>
   </div>
   <div class="cd"><div class="ct">Marka Detay</div><div class="cs">Premium m&#252;&#351;teri profili</div>
-    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Marka</th><th style="text-align:right">Ziyaret</th><th style="text-align:right">Pay</th></tr></thead><tbody id="tpBrandTbl"></tbody></table></div>
+    <div style="overflow-x: auto"><table><thead><tr><th>#</th><th>Marka</th><th style="text-align: right">Ziyaret</th><th style="text-align: right">Pay</th></tr></thead><tbody id="tpBrandTbl"></tbody></table></div>
   </div>
 </div>
 
@@ -149,7 +152,7 @@ td.num{text-align:right;color:#a5b4fc;font-variant-numeric:tabular-nums}
 <div class="upd" data-upd>Son g&uuml;ncelleme: 15 Eyl&uuml;l 2026</div>
   <div class="kpis" id="viKpis"></div>
   <div class="cd"><div class="ct">Top 20 Ziyaret&#231;i</div><div class="cs">En sad&#305;k m&#252;&#351;teriler &#8212; tekrar ziyaret say&#305;s&#305;</div>
-    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>&#304;sim</th><th style="text-align:right">Ziyaret</th><th>Profil</th></tr></thead><tbody id="viTbl"></tbody></table></div>
+    <div style="overflow-x: auto"><table><thead><tr><th>#</th><th>&#304;sim</th><th style="text-align: right">Ziyaret</th><th>Profil</th></tr></thead><tbody id="viTbl"></tbody></table></div>
   </div>
 </div>
 
@@ -164,7 +167,7 @@ td.num{text-align:right;color:#a5b4fc;font-variant-numeric:tabular-nums}
 
 </div>
 
-<div id="comingsoon" class="coming-soon" style="display:none">
+<div id="comingsoon" class="coming-soon" style="display: none">
   <div class="cs-icon">&#128205;</div>
   <h2 id="soonName">Ma&#287;aza</h2>
   <p>Bu ma&#287;azan&#305;n trafik verileri haz&#305;rlan&#305;yor. A&#231;&#305;l&#305;&#351; sonras&#305; t&#252;m veriler burada g&#246;r&#252;nt&#252;lenecektir.</p>
@@ -215,7 +218,7 @@ function switchStore(store,btn){
         fr.style.display='none'; nat.style.display='';
         var order=(d&&d.rep_order)||[], reps=(d&&d.reps)||{};
         if(!order.length){
-          nat.innerHTML='<div class="cd" style="padding:22px"><div class="ct">Personel</div>'+
+          nat.innerHTML='<div class="cd" style="padding: 22px"><div class="ct">Personel</div>'+
             '<div class="cs">Bu ma\u011fazan\u0131n kay\u0131t defterinde hen\u00fcz personel (temsilci) alan\u0131 doldurulmuyor \u2014 '+
             'temsilci bilgisi girilmeye ba\u015flad\u0131\u011f\u0131nda bu sekme otomatik dolacak.</div></div>';
         }else{
@@ -229,10 +232,10 @@ function switchStore(store,btn){
               '<td class="num">'+((v.ytd_2026||0).toLocaleString('tr-TR'))+'</td>'+
               '<td class="num">'+((v.unique_visitors||0).toLocaleString('tr-TR'))+'</td></tr>';
           }).join('');
-          nat.innerHTML='<div class="cd" style="padding:22px">'+
+          nat.innerHTML='<div class="cd" style="padding: 22px">'+
             '<div class="ct">Personel Da\u011f\u0131l\u0131m\u0131</div>'+
             '<div class="cs">'+order.length+' temsilci \u00b7 ortak kar\u015f\u0131lanan ziyaretler her ikisine say\u0131l\u0131r</div>'+
-            '<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Personel</th><th class="num">Ziyaret</th>'+
+            '<div style="overflow-x: auto"><table><thead><tr><th>#</th><th>Personel</th><th class="num">Ziyaret</th>'+
             '<th class="num">Pay</th><th class="num">2026</th><th class="num">Benzersiz</th></tr></thead>'+
             '<tbody>'+rows+'</tbody></table></div></div>';
         }
@@ -303,24 +306,24 @@ function render(repKey){
     var mDiv = (isCur && DATA.elapsed_months) ? DATA.elapsed_months : ((DATA.year_months||{})[selYear]||12);
     var mNote = isCur ? 'YTD ort. · '+cutLbl+' itibariyle' : (mDiv!==12 ? selYear+' · '+mDiv+' ay' : selYear+' · 12 ay');
     ovKpis =
-      '<div class="kpi" style="--c:#818cf8"><div class="kpi-l">'+selYear+' Ziyaret</div><div class="kpi-v">'+fmt(yVal)+'</div><div class="kpi-n">Se\u00e7ili y\u0131l'+(isCur?' \u00b7 devam ediyor':'')+'</div></div>'+
-      '<div class="kpi" style="--c:#34d399"><div class="kpi-l">De\u011fi\u015fim'+(prevIsYtd?' (YTD)':'')+'</div><div class="kpi-v">'+(chg===null?'\u2014':(chg>=0?'+':'')+chg.toFixed(1).replace('.',',')+'%')+'</div><div class="kpi-n">'+chgNote+'</div></div>'+
-      '<div class="kpi" style="--c:#38bdf8"><div class="kpi-l">T\u00fcm Zaman Pay\u0131</div><div class="kpi-v">'+share.toFixed(1).replace('.',',')+'%</div><div class="kpi-n">Toplam '+fmt(d.total)+'</div></div>'+
-      '<div class="kpi" style="--c:#facc15"><div class="kpi-l">Y\u0131l S\u0131ralamas\u0131</div><div class="kpi-v">#'+rank+'</div><div class="kpi-n">'+rankNote+'</div></div>'+
-      '<div class="kpi" style="--c:#fb923c"><div class="kpi-l">Zirve Y\u0131l\u0131</div><div class="kpi-v">'+(peakYear||'\u2014')+'</div><div class="kpi-n">'+fmt(maxY)+' ziyaret</div></div>'+
-      '<div class="kpi" style="--c:#f472b6"><div class="kpi-l">Ayl\u0131k Ortalama</div><div class="kpi-v">'+fmt(Math.round(yVal/mDiv))+'</div><div class="kpi-n">'+mNote+'</div></div>';
+      '<div class="kpi" style="--c: #818cf8"><div class="kpi-l">'+selYear+' Ziyaret</div><div class="kpi-v">'+fmt(yVal)+'</div><div class="kpi-n">Se\u00e7ili y\u0131l'+(isCur?' \u00b7 devam ediyor':'')+'</div></div>'+
+      '<div class="kpi" style="--c: #34d399"><div class="kpi-l">De\u011fi\u015fim'+(prevIsYtd?' (YTD)':'')+'</div><div class="kpi-v">'+(chg===null?'\u2014':(chg>=0?'+':'')+chg.toFixed(1).replace('.',',')+'%')+'</div><div class="kpi-n">'+chgNote+'</div></div>'+
+      '<div class="kpi" style="--c: #38bdf8"><div class="kpi-l">T\u00fcm Zaman Pay\u0131</div><div class="kpi-v">'+share.toFixed(1).replace('.',',')+'%</div><div class="kpi-n">Toplam '+fmt(d.total)+'</div></div>'+
+      '<div class="kpi" style="--c: #facc15"><div class="kpi-l">Y\u0131l S\u0131ralamas\u0131</div><div class="kpi-v">#'+rank+'</div><div class="kpi-n">'+rankNote+'</div></div>'+
+      '<div class="kpi" style="--c: #fb923c"><div class="kpi-l">Zirve Y\u0131l\u0131</div><div class="kpi-v">'+(peakYear||'\u2014')+'</div><div class="kpi-n">'+fmt(maxY)+' ziyaret</div></div>'+
+      '<div class="kpi" style="--c: #f472b6"><div class="kpi-l">Ayl\u0131k Ortalama</div><div class="kpi-v">'+fmt(Math.round(yVal/mDiv))+'</div><div class="kpi-n">'+mNote+'</div></div>';
   } else {
   ovKpis =
-    '<div class="kpi" style="--c:#818cf8"><div class="kpi-l">Toplam Ziyaret</div><div class="kpi-v">'+fmt(d.total)+'</div><div class="kpi-n">'+(YR.length?(YR[0]+(YR.length>1?('\u2013'+YR[YR.length-1]):'')):'')+'</div></div>'+
-    '<div class="kpi" style="--c:#34d399"><div class="kpi-l">Zirve Y\u0131l\u0131</div><div class="kpi-v">'+(peakYear||'\u2014')+'</div><div class="kpi-n">'+fmt(maxY)+' ziyaret</div></div>'+
+    '<div class="kpi" style="--c: #818cf8"><div class="kpi-l">Toplam Ziyaret</div><div class="kpi-v">'+fmt(d.total)+'</div><div class="kpi-n">'+(YR.length?(YR[0]+(YR.length>1?('\u2013'+YR[YR.length-1]):'')):'')+'</div></div>'+
+    '<div class="kpi" style="--c: #34d399"><div class="kpi-l">Zirve Y\u0131l\u0131</div><div class="kpi-v">'+(peakYear||'\u2014')+'</div><div class="kpi-n">'+fmt(maxY)+' ziyaret</div></div>'+
     (YR.length>1
-      ? '<div class="kpi" style="--c:#38bdf8"><div class="kpi-l">'+YR[YR.length-2]+'</div><div class="kpi-v">'+fmt(prev2025)+'</div><div class="kpi-n">Ge\u00E7en y\u0131l</div></div>'
-      : '<div class="kpi" style="--c:#38bdf8"><div class="kpi-l">Aktif Ay</div><div class="kpi-v">'+fmt(d.MC.filter(function(v){return v>0;}).length)+'</div><div class="kpi-n">kay\u0131t giren ay say\u0131s\u0131</div></div>')+
-    '<div class="kpi" style="--c:#facc15"><div class="kpi-l">'+YR[YR.length-1]+' YTD</div><div class="kpi-v">'+fmt(ytd)+'</div><div class="kpi-n">'+((DATA.cutoff_label||'')+' itibariyle').trim()+'</div></div>'+
-    '<div class="kpi" style="--c:#fb923c"><div class="kpi-l">Benzersiz Ziyaret\u00E7i</div><div class="kpi-v">'+fmt(d.unique_visitors)+'</div><div class="kpi-n">Tekil isim</div></div>'+
+      ? '<div class="kpi" style="--c: #38bdf8"><div class="kpi-l">'+YR[YR.length-2]+'</div><div class="kpi-v">'+fmt(prev2025)+'</div><div class="kpi-n">Ge\u00E7en y\u0131l</div></div>'
+      : '<div class="kpi" style="--c: #38bdf8"><div class="kpi-l">Aktif Ay</div><div class="kpi-v">'+fmt(d.MC.filter(function(v){return v>0;}).length)+'</div><div class="kpi-n">kay\u0131t giren ay say\u0131s\u0131</div></div>')+
+    '<div class="kpi" style="--c: #facc15"><div class="kpi-l">'+YR[YR.length-1]+' YTD</div><div class="kpi-v">'+fmt(ytd)+'</div><div class="kpi-n">'+((DATA.cutoff_label||'')+' itibariyle').trim()+'</div></div>'+
+    '<div class="kpi" style="--c: #fb923c"><div class="kpi-l">Benzersiz Ziyaret\u00E7i</div><div class="kpi-v">'+fmt(d.unique_visitors)+'</div><div class="kpi-n">Tekil isim</div></div>'+
     (tr.arac>0
-      ? '<div class="kpi" style="--c:#f472b6"><div class="kpi-l">Ara\u00E7la Gelen</div><div class="kpi-v">'+araPct+'%</div><div class="kpi-n">'+fmt(tr.arac)+' kay\u0131t</div></div>'
-      : '<div class="kpi" style="--c:#f472b6"><div class="kpi-l">Pik Ay</div><div class="kpi-v">'+(MO[d.peak_mo_idx]||'\u2014')+'</div><div class="kpi-n">'+fmt(d.MC[d.peak_mo_idx]||0)+' ziyaret \u00b7 t\u00fcm y\u0131llar</div></div>');
+      ? '<div class="kpi" style="--c: #f472b6"><div class="kpi-l">Ara\u00E7la Gelen</div><div class="kpi-v">'+araPct+'%</div><div class="kpi-n">'+fmt(tr.arac)+' kay\u0131t</div></div>'
+      : '<div class="kpi" style="--c: #f472b6"><div class="kpi-l">Pik Ay</div><div class="kpi-v">'+(MO[d.peak_mo_idx]||'\u2014')+'</div><div class="kpi-n">'+fmt(d.MC[d.peak_mo_idx]||0)+' ziyaret \u00b7 t\u00fcm y\u0131llar</div></div>');
   }
   document.getElementById('ovKpis').innerHTML = ovKpis;
   document.getElementById('trKpis').innerHTML = ovKpis;
@@ -362,10 +365,10 @@ function render(repKey){
 
   var tpTotal = tr.arac+tr.yaya+tr.motor+tr.unk;
   document.getElementById('tpKpis').innerHTML =
-    '<div class="kpi" style="--c:#818cf8"><div class="kpi-l">Ara\u00E7la</div><div class="kpi-v">'+fmt(tr.arac)+'</div><div class="kpi-n">'+(tpTotal?((tr.arac/tpTotal*100).toFixed(1)):0)+'%</div></div>'+
-    '<div class="kpi" style="--c:#34d399"><div class="kpi-l">Yaya</div><div class="kpi-v">'+fmt(tr.yaya)+'</div><div class="kpi-n">'+(tpTotal?((tr.yaya/tpTotal*100).toFixed(1)):0)+'%</div></div>'+
-    '<div class="kpi" style="--c:#fb923c"><div class="kpi-l">Kay\u0131t Yok</div><div class="kpi-v">'+fmt(tr.unk)+'</div><div class="kpi-n">'+(tpTotal?((tr.unk/tpTotal*100).toFixed(1)):0)+'%</div></div>'+
-    '<div class="kpi" style="--c:#38bdf8"><div class="kpi-l">Motor</div><div class="kpi-v">'+fmt(tr.motor)+'</div><div class="kpi-n">'+(tpTotal?((tr.motor/tpTotal*100).toFixed(1)):0)+'%</div></div>';
+    '<div class="kpi" style="--c: #818cf8"><div class="kpi-l">Ara\u00E7la</div><div class="kpi-v">'+fmt(tr.arac)+'</div><div class="kpi-n">'+(tpTotal?((tr.arac/tpTotal*100).toFixed(1)):0)+'%</div></div>'+
+    '<div class="kpi" style="--c: #34d399"><div class="kpi-l">Yaya</div><div class="kpi-v">'+fmt(tr.yaya)+'</div><div class="kpi-n">'+(tpTotal?((tr.yaya/tpTotal*100).toFixed(1)):0)+'%</div></div>'+
+    '<div class="kpi" style="--c: #fb923c"><div class="kpi-l">Kay\u0131t Yok</div><div class="kpi-v">'+fmt(tr.unk)+'</div><div class="kpi-n">'+(tpTotal?((tr.unk/tpTotal*100).toFixed(1)):0)+'%</div></div>'+
+    '<div class="kpi" style="--c: #38bdf8"><div class="kpi-l">Motor</div><div class="kpi-v">'+fmt(tr.motor)+'</div><div class="kpi-n">'+(tpTotal?((tr.motor/tpTotal*100).toFixed(1)):0)+'%</div></div>';
   mk('cTpU',{type:'doughnut',data:{labels:['Ara\u00E7la','Yaya','Motor','Bilinmiyor'],datasets:[{data:[tr.arac,tr.yaya,tr.motor,tr.unk],backgroundColor:['#818cf8','#34d399','#fb923c','#334155'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:11}}}}}});
   var tb = d.top_brands||[];
   mk('cTpB',{type:'bar',data:{labels:tb.map(function(x){return x[0];}),datasets:[{data:tb.map(function(x){return x[1];}),backgroundColor:P.map(function(c){return c+'cc';}),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:G},y:{grid:{display:false}}}}});
@@ -376,9 +379,9 @@ function render(repKey){
   }).join(''):'<tr><td colspan="4" class="empty">Marka kayd\u0131 yok</td></tr>';
 
   document.getElementById('viKpis').innerHTML =
-    '<div class="kpi" style="--c:#818cf8"><div class="kpi-l">Benzersiz</div><div class="kpi-v">'+fmt(d.unique_visitors)+'</div><div class="kpi-n">Tekil ziyaret\u00E7i</div></div>'+
-    '<div class="kpi" style="--c:#34d399"><div class="kpi-l">Toplam Ziyaret</div><div class="kpi-v">'+fmt(d.total)+'</div><div class="kpi-n">T\u00FCm d\u00F6nem</div></div>'+
-    '<div class="kpi" style="--c:#facc15"><div class="kpi-l">#1 VIP</div><div class="kpi-v" style="font-size:20px">'+(d.top_visitors[0]?d.top_visitors[0][0]:'\u2014')+'</div><div class="kpi-n">'+(d.top_visitors[0]?fmt(d.top_visitors[0][1])+' ziyaret':'')+'</div></div>';
+    '<div class="kpi" style="--c: #818cf8"><div class="kpi-l">Benzersiz</div><div class="kpi-v">'+fmt(d.unique_visitors)+'</div><div class="kpi-n">Tekil ziyaret\u00E7i</div></div>'+
+    '<div class="kpi" style="--c: #34d399"><div class="kpi-l">Toplam Ziyaret</div><div class="kpi-v">'+fmt(d.total)+'</div><div class="kpi-n">T\u00FCm d\u00F6nem</div></div>'+
+    '<div class="kpi" style="--c: #facc15"><div class="kpi-l">#1 VIP</div><div class="kpi-v" style="font-size: 20px">'+(d.top_visitors[0]?d.top_visitors[0][0]:'\u2014')+'</div><div class="kpi-n">'+(d.top_visitors[0]?fmt(d.top_visitors[0][1])+' ziyaret':'')+'</div></div>';
   var tv = d.top_visitors||[];
   document.getElementById('viTbl').innerHTML = tv.length?tv.map(function(v,i){
     var lbl = v[1]>=40?'VIP \u2B50':v[1]>=10?'Sad\u0131k':'Tekrarlayan';
@@ -414,8 +417,8 @@ function render(repKey){
 switchStore('ortakoy', document.querySelector('.store-btn'));
 </script><div class="pnl" id="p-pr">
 <div class="upd" data-upd>Son g&uuml;ncelleme: 15 Eyl&uuml;l 2026</div>
-  <div id="repsNative" style="display:none"></div>
-  <iframe id="repsFrame" data-src="footfall-reps.html" title="Personel / Per Rep" style="width:100%;height:2400px;border:0;border-radius:12px;background:#0b1020"></iframe>
+  <div id="repsNative" style="display: none"></div>
+  <iframe id="repsFrame" data-src="footfall-reps.html" title="Personel / Per Rep" style="width: 100%;height: 2400px;border: 0;border-radius: 12px;background: #18223a"></iframe>
 </div>
 <script>function loadReps(){var f=document.getElementById("repsFrame");if(f&&!f.getAttribute("src")){f.src=f.dataset.src;}}</script>
 </body></html>

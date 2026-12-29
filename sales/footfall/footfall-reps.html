@@ -6,43 +6,46 @@
 <title>Footfall Traffic – Per Rep Analysis</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0b1020;color:#e0e6f0;min-height:100vh}
-.header{background:linear-gradient(135deg,#0f1a2e 0%,#162040 100%);padding:24px 32px;border-bottom:1px solid rgba(255,255,255,.06)}
-.header h1{font-size:22px;font-weight:600;color:#fff;margin-bottom:4px}
-.header p{font-size:13px;color:#8892a8;margin-top:2px}
-.badge{display:inline-block;background:#1a73e8;color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;margin-left:10px;vertical-align:middle}
-.container{max-width:1400px;margin:0 auto;padding:24px 32px}
-.section-title{font-size:17px;font-weight:600;color:#fff;margin:28px 0 16px;display:flex;align-items:center;gap:8px}
-.section-title .dot{width:8px;height:8px;border-radius:50%;background:#1a73e8}
-.chart-card{background:linear-gradient(135deg,#111827 0%,#0f172a 100%);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:24px;margin-bottom:24px}
-.chart-card h3{font-size:14px;font-weight:500;color:#8892a8;margin-bottom:16px}
-.chart-wrap{position:relative;height:400px}
-.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
-.kpi{background:linear-gradient(135deg,#111827 0%,#0f172a 100%);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:16px 18px}
-.kpi .label{font-size:10px;color:#8892a8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
-.kpi .value{font-size:22px;font-weight:700;color:#fff}
-.kpi .sub{font-size:11px;color:#64748b;margin-top:2px}
-.toggle-row{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
-.toggle-btn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#8892a8;font-size:11px;padding:5px 10px;border-radius:6px;cursor:pointer;transition:all .2s}
-.toggle-btn:hover{background:rgba(26,115,232,.1);color:#60a5fa}
-.toggle-btn.active{background:rgba(26,115,232,.15);color:#60a5fa;border-color:rgba(26,115,232,.3)}
-.table-wrap{overflow-x:auto;margin-top:16px}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{padding:8px 10px;text-align:right;border-bottom:1px solid rgba(255,255,255,.04)}
-th{color:#8892a8;font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.4px;background:rgba(255,255,255,.02);position:sticky;top:0}
-td{color:#cbd5e1}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#0f172a;z-index:1}
-tr:hover td{background:rgba(26,115,232,.04)}
-.rank-1{color:#fbbf24;font-weight:600}
-.rank-2{color:#94a3b8;font-weight:600}
-.rank-3{color:#cd7f32;font-weight:600}
-.total-row td{font-weight:600;color:#fff;border-top:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.02)}
+*{margin: 0;padding: 0;box-sizing: border-box}
+body{font-family: 'Segoe UI',system-ui,-apple-system,sans-serif;background: #0b1220;color: #d8deeb;min-height: 100vh}
+.header{background: linear-gradient(135deg,#1a2640 0%,#1f2c4a 100%);padding: 24px 32px;border-bottom: 1px solid rgba(35,51,82,.06)}
+.header h1{font-size: 22px;font-weight: 600;color: #e8ecf5;margin-bottom: 4px}
+.header p{font-size: 13px;color: #aab4cc;margin-top: 2px}
+.badge{display: inline-block;background: #1a73e8;color: #e8ecf5;font-size: 11px;font-weight: 600;padding: 3px 10px;border-radius: 20px;margin-left: 10px;vertical-align: middle}
+.container{max-width: 1400px;margin: 0 auto;padding: 24px 32px}
+.section-title{font-size: 17px;font-weight: 600;color: #e8ecf5;margin: 28px 0 16px;display: flex;align-items: center;gap: 8px}
+.section-title .dot{width: 8px;height: 8px;border-radius: 50%;background: #1a73e8}
+.chart-card{background: linear-gradient(135deg,#10192b 0%,#151f35 100%);border: 1px solid rgba(35,51,82,.06);border-radius: 14px;padding: 24px;margin-bottom: 24px}
+.chart-card h3{font-size: 14px;font-weight: 500;color: #aab4cc;margin-bottom: 16px}
+.chart-wrap{position: relative;height: 400px}
+.kpi-row{display: grid;grid-template-columns: repeat(auto-fit,minmax(160px,1fr));gap: 14px;margin-bottom: 24px}
+.kpi{background: linear-gradient(135deg,#10192b 0%,#151f35 100%);border: 1px solid rgba(35,51,82,.06);border-radius: 12px;padding: 16px 18px}
+.kpi .label{font-size: 10px;color: #aab4cc;text-transform: uppercase;letter-spacing: .5px;margin-bottom: 4px}
+.kpi .value{font-size: 22px;font-weight: 700;color: #e8ecf5}
+.kpi .sub{font-size: 11px;color: #9aa6c2;margin-top: 2px}
+.toggle-row{display: flex;gap: 6px;margin-bottom: 16px;flex-wrap: wrap}
+.toggle-btn{background: rgba(36,51,85,.04);border: 1px solid rgba(35,51,82,.08);color: #aab4cc;font-size: 11px;padding: 5px 10px;border-radius: 6px;cursor: pointer;transition: all .2s}
+.toggle-btn:hover{background: rgba(26,115,232,.1);color: #60a5fa}
+.toggle-btn.active{background: rgba(26,115,232,.15);color: #60a5fa;border-color: rgba(26,115,232,.3)}
+.table-wrap{overflow-x: auto;margin-top: 16px}
+table{width: 100%;border-collapse: collapse;font-size: 12px}
+th,td{padding: 8px 10px;text-align: right;border-bottom: 1px solid rgba(35,51,82,.04)}
+th{color: #aab4cc;font-weight: 500;font-size: 10px;text-transform: uppercase;letter-spacing: .4px;background: rgba(36,51,85,.02);position: sticky;top: 0}
+td{color: #c9d0e1}
+th:first-child,td:first-child{text-align: left;position: sticky;left: 0;background: #151f35;z-index: 1}
+tr:hover td{background: rgba(26,115,232,.04)}
+.rank-1{color: #fbbf24;font-weight: 600}
+.rank-2{color: #b9c2d6;font-weight: 600}
+.rank-3{color: #cd7f32;font-weight: 600}
+.total-row td{font-weight: 600;color: #e8ecf5;border-top: 2px solid rgba(35,51,82,.1);background: rgba(36,51,85,.02)}
 </style>
-<style>.upd{display:inline-block;margin:0 0 16px;padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:600;letter-spacing:.4px;color:#64748b;background:rgba(129,140,248,.08);border:1px solid rgba(129,140,248,.18)}@media(max-width:680px){.upd{font-size:9.5px;padding:4px 9px;margin-bottom:10px}}</style>
+<style>.upd{display: inline-block;margin: 0 0 16px;padding: 5px 12px;border-radius: 999px;font-size: 11.5px;font-weight: 600;letter-spacing: .4px;color: #9aa6c2;background: rgba(129,140,248,.08);border: 1px solid rgba(129,140,248,.18)}@media(max-width:680px){.upd{font-size: 9.5px;padding: 4px 9px;margin-bottom: 10px}}</style>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
+<script src="/assets/auth.js"></script>
 </head>
 <body>
-<div style="padding:16px 20px 0"><div class="upd">Son g&uuml;ncelleme: 15 Eyl&uuml;l 2026 &middot; Ortak&ouml;y</div></div>
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/sales/">Sales</a></div>
+<div style="padding: 16px 20px 0"><div class="upd">Son g&uuml;ncelleme: 15 Eyl&uuml;l 2026 &middot; Ortak&ouml;y</div></div>
 <div class="header">
   <h1>Footfall Traffic <span class="badge">Per Rep</span></h1>
   <p>Showroom visitor attendance by sales representative — Jan 2025 to Aug 2026</p>
@@ -105,7 +108,7 @@ const mChart=new Chart(mCtx,{
 // Monthly toggles
 const mT=document.getElementById('monthToggle');
 REPS.forEach((r,i)=>{const b=document.createElement('button');b.className='toggle-btn'+(i<10?' active':'');
-b.innerHTML=`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${COLORS[i]};margin-right:4px"></span>${r}`;
+b.innerHTML=`<span style="display: inline-block;width: 8px;height: 8px;border-radius: 50%;background:${COLORS[i]};margin-right: 4px"></span>${r}`;
 b.onclick=()=>{mChart.data.datasets[i].hidden=!mChart.data.datasets[i].hidden;mChart.update();b.classList.toggle('active')};mT.appendChild(b)});
 
 // Weekly stacked bar
@@ -121,7 +124,7 @@ const wChart=new Chart(wCtx,{
 // Weekly toggles
 const wT=document.getElementById('weekToggle');
 REPS.forEach((r,i)=>{const b=document.createElement('button');b.className='toggle-btn'+(i<10?' active':'');
-b.innerHTML=`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${COLORS[i]};margin-right:4px"></span>${r}`;
+b.innerHTML=`<span style="display: inline-block;width: 8px;height: 8px;border-radius: 50%;background:${COLORS[i]};margin-right: 4px"></span>${r}`;
 b.onclick=()=>{wChart.data.datasets[i].hidden=!wChart.data.datasets[i].hidden;wChart.update();b.classList.toggle('active')};wT.appendChild(b)});
 
 // Monthly table
