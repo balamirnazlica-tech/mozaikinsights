@@ -6,106 +6,109 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:#070b17;color:#e5e7eb;margin:0}
-.card{background:linear-gradient(180deg,#0f1830,#0c1426);border:1px solid #1f2a44;border-radius:14px}
-.kpi{transition:all .2s}.kpi:hover{transform:translateY(-2px);border-color:#3b82f6;box-shadow:0 8px 24px rgba(59,130,246,.15)}
-.tab{cursor:pointer;padding:10px 18px;border-radius:10px;font-weight:600;font-size:13px;transition:all .2s;user-select:none}
-.tab.active{background:#3b82f6;color:#fff;box-shadow:0 6px 20px rgba(59,130,246,.4)}
-.tab:not(.active){background:#111a2e;border:1px solid #1f2a44}
-.tab:not(.active):hover{background:#1a2540;border-color:#3b82f6}
-.row{transition:background .15s;cursor:pointer}.row:hover{background:#162039}
-.row.selected{background:#1e2b4d;border-left:3px solid #3b82f6}
-.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600}
-.sec{border-top:1px solid #1f2937;margin-top:14px}
-.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;
-  padding:14px 2px;min-height:48px;color:#9ca3af;user-select:none;-webkit-tap-highlight-color:transparent}
-.sec>summary .ico{font-size:19px;line-height:1;flex:none}
-.sec>summary .lbl{font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:600}
-.sec>summary::-webkit-details-marker{display:none}
-.sec>summary:hover{color:#e5e7eb}
-.sec>summary .caret{transition:transform .15s;color:#64748b;font-size:11px;flex:none;width:12px}
-.sec[open]>summary .caret{transform:rotate(90deg)}
-.sec>summary .sum{margin-left:auto;text-align:right;font-size:13px;color:#94a3b8;white-space:nowrap}
-.sec>summary{flex-wrap:wrap}
-@media(max-width:520px){.sec>summary .sum{white-space:normal}}
+body{font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background: #0b1220;color: #c1c9dc;margin: 0}
+.card{background: linear-gradient(180deg,#151f35,#0e1525);border: 1px solid #233352;border-radius: 14px}
+.kpi{transition: all .2s}.kpi:hover{transform: translateY(-2px);border-color: #3b82f6;box-shadow: 0 8px 24px rgba(59,130,246,.15)}
+.tab{cursor: pointer;padding: 10px 18px;border-radius: 10px;font-weight: 600;font-size: 13px;transition: all .2s;user-select: none}
+.tab.active{background: #3b82f6;color: #e8ecf5;box-shadow: 0 6px 20px rgba(59,130,246,.4)}
+.tab:not(.active){background: #151f35;border: 1px solid #233352}
+.tab:not(.active):hover{background: #1f2c4a;border-color: #3b82f6}
+.row{transition: background .15s;cursor: pointer}.row:hover{background: #1a2640}
+.row.selected{background: #243355;border-left: 3px solid #3b82f6}
+.chip{display: inline-block;padding: 3px 10px;border-radius: 999px;font-size: 11px;font-weight: 600}
+.sec{border-top: 1px solid #233352;margin-top: 14px}
+.sec>summary{list-style: none;cursor: pointer;display: flex;align-items: center;gap: 10px;
+  padding: 14px 2px;min-height: 48px;color: #a4afc8;user-select: none;-webkit-tap-highlight-color: transparent}
+.sec>summary .ico{font-size: 19px;line-height: 1;flex: none}
+.sec>summary .lbl{font-size: 12px;letter-spacing: .07em;text-transform: uppercase;font-weight: 600}
+.sec>summary::-webkit-details-marker{display: none}
+.sec>summary:hover{color: #c1c9dc}
+.sec>summary .caret{transition: transform .15s;color: #9aa6c2;font-size: 11px;flex: none;width: 12px}
+.sec[open]>summary .caret{transform: rotate(90deg)}
+.sec>summary .sum{margin-left: auto;text-align: right;font-size: 13px;color: #aeb8cf;white-space: nowrap}
+.sec>summary{flex-wrap: wrap}
+@media(max-width:520px){.sec>summary .sum{white-space: normal}}
 /* filter toolbar: wrap on narrow screens rather than pushing the page sideways */
-.toolbar{flex:1 1 auto;justify-content:flex-end}
-.toolbar>*{min-width:0}
-.toolbar input{max-width:150px}
-@media(max-width:640px){.toolbar{justify-content:flex-start}.toolbar input,.toolbar select{flex:1 1 140px;max-width:none}}
-.sec .body{padding-bottom:12px}
-.repname{font-size:19px;font-weight:700;line-height:1.2}
-.repmeta{font-size:12px;color:#9ca3af;margin-top:3px}
-.repmeta b{color:#d1d5db;font-weight:600}
-.kpi-blk{margin-top:16px;padding:14px;border-radius:10px;background:#0f1729;border:1px solid #1e293b}
-.sec-h{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#94a3b8;margin-bottom:10px;font-weight:600}
-.kpi-lead{font-size:14px;color:#cbd5e1;margin-bottom:12px;line-height:1.45}
-.kpi-lead b{color:#f1f5f9;font-weight:700}
-.kpi-dim{color:#64748b;font-size:13px}
-.tile-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{background:#172033;border-radius:8px;padding:12px 8px;text-align:center}
-.tile-v{font-size:22px;font-weight:700;color:#e2e8f0;line-height:1.15}
-.tile-l{font-size:12px;color:#94a3b8;margin-top:4px}
-.bar{height:8px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:12px}
-.bar-f{height:100%;border-radius:4px}
-.kpi-line{font-size:14px;color:#cbd5e1;margin-top:10px;line-height:1.5}
-.kpi-sub{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#94a3b8;margin-top:16px;margin-bottom:7px;font-weight:600}
-.kpi-list{font-size:13px;color:#cbd5e1;line-height:1.6}
-.kpi-note{font-size:13px;color:#94a3b8;margin-top:10px;line-height:1.5}
-.kpi-warn{font-size:13px;color:#fbbf24;margin-top:10px;line-height:1.5}
+.toolbar{flex: 1 1 auto;justify-content: flex-end}
+.toolbar>*{min-width: 0}
+.toolbar input{max-width: 150px}
+@media(max-width:640px){.toolbar{justify-content: flex-start}.toolbar input,.toolbar select{flex: 1 1 140px;max-width: none}}
+.sec .body{padding-bottom: 12px}
+.repname{font-size: 19px;font-weight: 700;line-height: 1.2}
+.repmeta{font-size: 12px;color: #a4afc8;margin-top: 3px}
+.repmeta b{color: #b7c0d5;font-weight: 600}
+.kpi-blk{margin-top: 16px;padding: 14px;border-radius: 10px;background: #10192b;border: 1px solid #233352}
+.sec-h{font-size: 11px;letter-spacing: .09em;text-transform: uppercase;color: #aeb8cf;margin-bottom: 10px;font-weight: 600}
+.kpi-lead{font-size: 14px;color: #b7c0d5;margin-bottom: 12px;line-height: 1.45}
+.kpi-lead b{color: #dee3ef;font-weight: 700}
+.kpi-dim{color: #9aa6c2;font-size: 13px}
+.tile-row{display: grid;grid-template-columns: repeat(3,1fr);gap: 8px}
+.tile{background: #18223a;border-radius: 8px;padding: 12px 8px;text-align: center}
+.tile-v{font-size: 22px;font-weight: 700;color: #cbd2e2;line-height: 1.15}
+.tile-l{font-size: 12px;color: #aeb8cf;margin-top: 4px}
+.bar{height: 8px;background: #1c2945;border-radius: 4px;overflow: hidden;margin-top: 12px}
+.bar-f{height: 100%;border-radius: 4px}
+.kpi-line{font-size: 14px;color: #b7c0d5;margin-top: 10px;line-height: 1.5}
+.kpi-sub{font-size: 11px;letter-spacing: .07em;text-transform: uppercase;color: #aeb8cf;margin-top: 16px;margin-bottom: 7px;font-weight: 600}
+.kpi-list{font-size: 13px;color: #b7c0d5;line-height: 1.6}
+.kpi-note{font-size: 13px;color: #aeb8cf;margin-top: 10px;line-height: 1.5}
+.kpi-warn{font-size: 13px;color: #fbbf24;margin-top: 10px;line-height: 1.5}
 @media(max-width:420px){
-  .tile-v{font-size:19px}.tile-l{font-size:11px}
-  .tile{padding:10px 4px}
-  .kpi-blk{padding:12px 10px}
-  .repname{font-size:17px}
-  .sec>summary{padding:11px 2px;min-height:44px;gap:8px}
-  .sec>summary .lbl{font-size:11px;letter-spacing:.05em}
-  .sec>summary .sum{font-size:12px}
-  .sec>summary .ico{font-size:17px}
+  .tile-v{font-size: 19px}.tile-l{font-size: 11px}
+  .tile{padding: 10px 4px}
+  .kpi-blk{padding: 12px 10px}
+  .repname{font-size: 17px}
+  .sec>summary{padding: 11px 2px;min-height: 44px;gap: 8px}
+  .sec>summary .lbl{font-size: 11px;letter-spacing: .05em}
+  .sec>summary .sum{font-size: 12px}
+  .sec>summary .ico{font-size: 17px}
 }
-.dep-tag{display:inline-block;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;border:1px solid #475569;border-radius:4px;padding:0 5px;margin-left:5px;white-space:nowrap;vertical-align:middle;line-height:1.5}
-.departed{opacity:.5}
-.chip-retail{background:#1e3a8a;color:#bfdbfe}
-.chip-enterprise{background:#065f46;color:#a7f3d0}
-.chip-lighting{background:#7c2d12;color:#fed7aa}
-.chip-marketing{background:#581c87;color:#e9d5ff}
-select,input{background:#0f1729;border:1px solid #1f2a44;color:#e5e7eb;border-radius:8px;padding:8px 12px;font-size:13px}
-.bar{height:6px;border-radius:999px;background:#1f2a44;overflow:hidden}
-.bar>div{height:100%;background:linear-gradient(90deg,#3b82f6,#60a5fa)}
-.pulse{animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
-.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:700;color:white}
-table{border-collapse:collapse;width:100%}
-th,td{padding:10px 8px;font-size:13px;white-space:nowrap}
+.dep-tag{display: inline-block;font-size: 9px;font-weight: 600;text-transform: uppercase;letter-spacing: .05em;color: #aeb8cf;border: 1px solid #233352;border-radius: 4px;padding: 0 5px;margin-left: 5px;white-space: nowrap;vertical-align: middle;line-height: 1.5}
+.departed{opacity: .5}
+.chip-retail{background: #1e3a8a;color: #bfdbfe}
+.chip-enterprise{background: #065f46;color: #a7f3d0}
+.chip-lighting{background: #7c2d12;color: #fed7aa}
+.chip-marketing{background: #581c87;color: #d4dae8}
+select,input{background: #10192b;border: 1px solid #233352;color: #c1c9dc;border-radius: 8px;padding: 8px 12px;font-size: 13px}
+.bar{height: 6px;border-radius: 999px;background: #223050;overflow: hidden}
+.bar>div{height: 100%;background: linear-gradient(90deg,#3b82f6,#60a5fa)}
+.pulse{animation: pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity: 1}50%{opacity: .5}}
+.logo{width: 36px;height: 36px;border-radius: 10px;background: linear-gradient(135deg,#3b82f6,#8b5cf6);display: flex;align-items: center;justify-content: center;font-weight: 700;color: #e8ecf5}
+table{border-collapse: collapse;width: 100%}
+th,td{padding: 10px 8px;font-size: 13px;white-space: nowrap}
 @media(max-width:768px){
- th,td{padding:8px 4px;font-size:11px}
- .tab{padding:8px 12px;font-size:12px}
- h1{font-size:18px!important}
- .logo{width:32px;height:32px;font-size:12px}
- .card{border-radius:10px}
- select{font-size:12px;padding:6px 8px}
- .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ th,td{padding: 8px 4px;font-size: 11px}
+ .tab{padding: 8px 12px;font-size: 12px}
+ h1{font-size: 18px!important}
+ .logo{width: 32px;height: 32px;font-size: 12px}
+ .card{border-radius: 10px}
+ select{font-size: 12px;padding: 6px 8px}
+ .scroll-x{overflow-x: auto;-webkit-overflow-scrolling: touch}
 }
-thead th{text-align:left;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #1f2a44}
-tbody td{border-bottom:1px solid #121c34}
-.seg{display:inline-flex;border:1px solid #1f2a44;border-radius:8px;overflow:hidden}
-.seg button{background:#0f1729;color:#94a3b8;border:none;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}
-.seg button.on{background:#3b82f6;color:#fff}
-.seg button:disabled{opacity:.4;cursor:not-allowed}
-#customRangeWrap select{padding:6px 8px;font-size:12px;color-scheme:dark}
-    th.th-sort{cursor:pointer;user-select:none;white-space:nowrap}
-    th.th-sort:hover{color:#e2e8f0}
-    th.th-active{color:#93c5fd}
-    .sort-caret{font-size:9px;margin-left:4px;opacity:.9}
-    .sort-caret.sort-idle{opacity:.25}
-    #repSearch{padding:5px 8px;font-size:12px;border-radius:6px;background:#0f172a;border:1px solid #1f2a44;color:#cbd5e1;width:120px}
-    .mini-toggle{padding:5px 9px;font-size:11px;border-radius:6px;background:#0f172a;border:1px solid #1f2a44;color:#94a3b8;cursor:pointer}
-    .mini-toggle:hover{color:#e2e8f0;border-color:#334155}
-    .mini-toggle.on{background:#1d4ed8;border-color:#3b82f6;color:#fff}
+thead th{text-align: left;color: #9aa6c2;font-size: 11px;text-transform: uppercase;letter-spacing: .05em;border-bottom: 1px solid #233352}
+tbody td{border-bottom: 1px solid #233352}
+.seg{display: inline-flex;border: 1px solid #233352;border-radius: 8px;overflow: hidden}
+.seg button{background: #10192b;color: #aeb8cf;border: none;padding: 8px 12px;font-size: 13px;font-weight: 600;cursor: pointer}
+.seg button.on{background: #3b82f6;color: #e8ecf5}
+.seg button:disabled{opacity: .4;cursor: not-allowed}
+#customRangeWrap select{padding: 6px 8px;font-size: 12px;color-scheme: dark}
+    th.th-sort{cursor: pointer;user-select: none;white-space: nowrap}
+    th.th-sort:hover{color: #cbd2e2}
+    th.th-active{color: #93c5fd}
+    .sort-caret{font-size: 9px;margin-left: 4px;opacity: .9}
+    .sort-caret.sort-idle{opacity: .25}
+    #repSearch{padding: 5px 8px;font-size: 12px;border-radius: 6px;background: #121c30;border: 1px solid #233352;color: #b7c0d5;width: 120px}
+    .mini-toggle{padding: 5px 9px;font-size: 11px;border-radius: 6px;background: #121c30;border: 1px solid #233352;color: #aeb8cf;cursor: pointer}
+    .mini-toggle:hover{color: #cbd2e2;border-color: #233352}
+    .mini-toggle.on{background: #1d4ed8;border-color: #3b82f6;color: #e8ecf5}
 </style>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
+<script src="/assets/auth.js"></script>
 </head>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <body class="p-3 md:p-6">
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/sales/">Sales</a></div>
 <div class="max-w-[1500px] mx-auto">
   <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
     <div class="flex items-center gap-3">
@@ -129,7 +132,7 @@ tbody td{border-bottom:1px solid #121c34}
         <option value="last6">Last 6 months</option>
         <option value="custom">Custom range…</option>
       </select>
-      <div id="customRangeWrap" class="items-center gap-1" style="display:none">
+      <div id="customRangeWrap" class="items-center gap-1" style="display: none">
         <select id="customFrom" title="From month"></select>
         <span class="text-gray-500 text-xs">→</span>
         <select id="customTo" title="To month"></select>
@@ -261,7 +264,7 @@ function leaveBlock(n){
       <div class="bg-gray-800/50 p-2 rounded-lg"><div class="text-lg font-bold text-emerald-400">${L.rem}</div><div class="text-[10px] text-gray-500 uppercase">Remaining</div></div>
       <div class="bg-gray-800/50 p-2 rounded-lg"><div class="text-lg font-bold text-blue-400">${L.ent}</div><div class="text-[10px] text-gray-500 uppercase">${L.carry?'Available':'Entitlement'}</div></div>
     </div>
-    <div class="mt-2"><div style="height:6px;background:#1f2937;border-radius:3px;overflow:hidden"><div style="width:${Math.min(pct,100)}%;height:100%;background:${bar}"></div></div>
+    <div class="mt-2"><div style="height: 6px;background: #18223a;border-radius: 3px;overflow: hidden"><div style="width:${Math.min(pct,100)}%;height: 100%;background:${bar}"></div></div>
     <div class="text-[10px] text-gray-500 mt-1">${pct}% of ${L.carry?'available days':'entitlement'} used · hired ${L.hired}</div>
     ${L.carry?`<div class="text-[10px] text-gray-500 mt-1">Includes days carried over from previous years${L.annual?`, so the ${L.ent} is not an annual figure — this year's right is ${L.annual} days`:' — confirmed correct by HR, 12 Sep 26'}.</div>`:''}</div>
   </div>`;
@@ -490,7 +493,7 @@ function kpiBlock(n){
   const who = q.rollup?`The team`:disp(n);
 
   const lead = q.rollup
-    ? `Team target for the year: <b>${moneyK(conv(q.annual))}</b>${q.teamSize?` <span class="kpi-dim">(${disp(n)} plus ${listJoin(q.team)})</span>`:''}`+(q.T.teamNote?`<div class="kpi-dim" style="margin-top:4px">${q.T.teamNote}</div>`:'')
+    ? `Team target for the year: <b>${moneyK(conv(q.annual))}</b>${q.teamSize?` <span class="kpi-dim">(${disp(n)} plus ${listJoin(q.team)})</span>`:''}`+(q.T.teamNote?`<div class="kpi-dim" style="margin-top: 4px">${q.T.teamNote}</div>`:'')
     : `Target for the year: <b>${moneyK(conv(q.annual))}</b>${q.mult!==1?` <span class="kpi-dim">(half an Ortaköy target, because ${q.store})</span>`:''}${q.prorated?` <span class="kpi-dim">(reduced from ${moneyK(conv(q.fullQ))} — started ${q.hired}, ${RAMP_LEN}-month ramp)</span>`:''}`;
 
   // Still inside the joining month: no number was ever theirs, so say that instead of
@@ -512,7 +515,7 @@ function kpiBlock(n){
   const gap = runrate-q.annual;
 
   const verdict = pct===null ? 'No target to compare against.'
-    : pct>=100 ? `<b style="color:#10b981">Ahead of target.</b> ${who} has sold ${moneyK(conv(q.rev-q.pace))} more than expected by the end of August.`
+    : pct>=100 ? `<b style="color: #10b981">Ahead of target.</b> ${who} has sold ${moneyK(conv(q.rev-q.pace))} more than expected by the end of August.`
     : `<b style="color:${col}">${Math.round(100-pct)}% behind.</b> ${moneyK(conv(q.pace-q.rev))} short of where ${q.rollup?'it':'they'} should be by the end of August.`;
 
   // Months 2 and 3 are scored at a reduced weight — spell that out rather than leaving
@@ -550,7 +553,7 @@ function kpiBlock(n){
                {v:moneyK(conv(q.ownRev)),l:'Sold personally'},
                {v:moneyK(conv(q.ownPace)),l:'Should have sold'}])+
         bar(op,oc)+
-        `<div class="kpi-line">Personal target ${moneyK(conv(q.ownQ))} for the year. ${op===null?'':op>=100?`<b style="color:#10b981">Ahead by ${moneyK(conv(q.ownRev-q.ownPace))}.</b>`:`<b style="color:${oc}">${moneyK(conv(q.ownPace-q.ownRev))} behind.</b>`} These sales are also inside the team figure above.</div>`;
+        `<div class="kpi-line">Personal target ${moneyK(conv(q.ownQ))} for the year. ${op===null?'':op>=100?`<b style="color: #10b981">Ahead by ${moneyK(conv(q.ownRev-q.ownPace))}.</b>`:`<b style="color:${oc}">${moneyK(conv(q.ownPace-q.ownRev))} behind.</b>`} These sales are also inside the team figure above.</div>`;
     })():'')+
     (HIRE_UNKNOWN[n]?warn(HIRE_UNKNOWN[n]):'')
   );
@@ -810,7 +813,7 @@ function renderOverview(){
             <span><span class="text-gray-500 mr-1">#${i+1}</span>${disp(r.name)}${depTag(r.name)} <span class="chip chip-${r.dept.toLowerCase()} ml-1">${r.dept}</span></span>
             <span class="font-bold">${FMT.format(r.units)} orders</span>
           </div>
-          <div class="bar"><div style="width:${pct}%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+          <div class="bar"><div style="width:${pct}%;background: linear-gradient(90deg,#10b981,#34d399)"></div></div>
         </div>`}).join('')}
     </div>
     <div class="card p-5">
@@ -1270,7 +1273,7 @@ function renderFunnel(){
       </tr></thead><tbody>
       ${sorted.map(d=>`<tr class="row">
         <td class="font-semibold">${d.rep}</td>
-        <td class="text-gray-300" style="max-width:200px;overflow:hidden;text-overflow:ellipsis" title="${d.project}">${d.project}</td>
+        <td class="text-gray-300" style="max-width: 200px;overflow: hidden;text-overflow: ellipsis" title="${d.project}">${d.project}</td>
         <td class="text-right font-bold text-blue-400">${moneyK(d.value)}</td>
         <td class="text-gray-400">${d.closeDate}</td>
         <td class="text-center">${d.proposal==='yes'?'<span class="text-emerald-400">✓</span>':d.proposal==='no'?'<span class="text-red-400">✗</span>':'<span class="text-gray-600">—</span>'}</td>
@@ -1386,7 +1389,7 @@ function renderPartners(){
   </div>
 
   <div class="flex gap-2 mb-4 flex-wrap items-center">
-    <input id="partnerSearch" type="text" placeholder="🔍 Search partner..." value="${(state.partnerSearch||'').replace(/"/g,'&quot;')}" oninput="const _y=window.scrollY;state.partnerSearch=this.value;state.selectedPartner=null;render();window.scrollTo({top:_y,behavior:'instant'});const _i=document.getElementById('partnerSearch');if(_i){_i.focus();_i.setSelectionRange(_i.value.length,_i.value.length);}" class="bg-slate-800 border border-slate-600 text-slate-200 px-3 py-1.5 rounded text-sm" style="min-width:220px">
+    <input id="partnerSearch" type="text" placeholder="🔍 Search partner..." value="${(state.partnerSearch||'').replace(/"/g,'&quot;')}" oninput="const _y=window.scrollY;state.partnerSearch=this.value;state.selectedPartner=null;render();window.scrollTo({top:_y,behavior:'instant'});const _i=document.getElementById('partnerSearch');if(_i){_i.focus();_i.setSelectionRange(_i.value.length,_i.value.length);}" class="bg-slate-800 border border-slate-600 text-slate-200 px-3 py-1.5 rounded text-sm" style="min-width: 220px">
     <select onchange="state.partnerRange=this.value;state.selectedPartner=null;render();">
       <option value="all" ${(state.partnerRange||'all')==='all'?'selected':''}>All Time (Jan 25 – May 26)</option>
       <option value="2025" ${state.partnerRange==='2025'?'selected':''}>2025 Only</option>
@@ -1429,13 +1432,13 @@ function renderPartners(){
       <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
         <h3 class="font-semibold">All Partners <span class="text-xs text-gray-500 font-normal">· ${all.length} firms · click row for payment history</span></h3>
       </div>
-      <div class="scroll-x" style="max-height:520px;overflow-y:auto"><table><thead><tr>
+      <div class="scroll-x" style="max-height: 520px;overflow-y: auto"><table><thead><tr>
         <th>#</th><th>Partner</th><th class="text-right">Total ₺</th><th class="text-right">Payments</th><th class="text-right">Avg ₺</th><th class="text-right">Share</th><th class="text-right">Last Payment</th>
       </tr></thead><tbody>
       ${sorted.map((p,i)=>{const share=(p.total/total*100).toFixed(1);const avg=p.total/p.count;return `
         <tr class="row ${sel===p.name?'selected':''}" onclick="selectPartner('${p.name.replace(/'/g,"\\'")}')">
           <td class="text-gray-500">${i+1}</td>
-          <td class="font-semibold" style="max-width:280px;white-space:normal">${p.name}</td>
+          <td class="font-semibold" style="max-width: 280px;white-space: normal">${p.name}</td>
           <td class="text-right font-semibold ${(sortKey==='total'||sortKey==='total_asc')?'text-blue-400':''}">${moneyKTL(p.total)}</td>
           <td class="text-right ${(sortKey==='count'||sortKey==='count_asc')?'text-emerald-400 font-semibold':''}">${p.count}</td>
           <td class="text-right ${(sortKey==='avg'||sortKey==='avg_asc')?'text-amber-400 font-semibold':'text-gray-400'}">${moneyKTL(avg)}</td>
@@ -1447,7 +1450,7 @@ function renderPartners(){
     <div class="card p-5">
       ${sel&&selData?`
         <div class="flex justify-between items-start mb-3">
-          <div><h3 class="font-bold text-base" style="word-break:break-word">${sel}</h3><span class="chip" style="background:#1e3a8a;color:#bfdbfe">Partner</span></div>
+          <div><h3 class="font-bold text-base" style="word-break: break-word">${sel}</h3><span class="chip" style="background: #1e3a8a;color: #bfdbfe">Partner</span></div>
           <button onclick="selectPartner(null)" class="text-gray-500 hover:text-white text-xl">×</button>
         </div>
         <div class="grid grid-cols-2 gap-2 mt-4">
@@ -1458,7 +1461,7 @@ function renderPartners(){
         </div>
         <div class="mt-4 border-t border-gray-800 pt-3">
           <div class="text-[10px] text-gray-500 uppercase mb-2">Payment History</div>
-          <div style="max-height:280px;overflow-y:auto">
+          <div style="max-height: 280px;overflow-y: auto">
           ${[...selData.payments].sort((a,b)=>parseDate(b.date)-parseDate(a.date)).map(p=>`
             <div class="flex justify-between items-center py-2 border-b border-gray-800 text-sm">
               <span class="text-gray-400">${p.date}</span>

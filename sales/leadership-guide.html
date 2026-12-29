@@ -7,53 +7,57 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="/assets/auth.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:"Inter",sans-serif;background:#0e1117;color:#c9d1d9;line-height:1.6;padding:32px 24px}
-.wrap{max-width:900px;margin:0 auto}
+*{margin: 0;padding: 0;box-sizing: border-box}
+body{font-family: "Inter",sans-serif;background: #0b1220;color: #9aa6c2;line-height: 1.6;padding: 32px 24px}
+.wrap{max-width: 900px;margin: 0 auto}
 
 /* Header */
-.hdr{border-bottom:3px solid #d32f2f;padding-bottom:20px;margin-bottom:32px}
-.hdr h1{font-size:1.75rem;font-weight:700;color:#fff}
-.hdr .sub{font-size:.85rem;color:rgba(255,255,255,.45);margin-top:4px}
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:rgba(211,47,47,.15);color:#ef5350;margin-bottom:10px}
+.hdr{border-bottom: 3px solid #d32f2f;padding-bottom: 20px;margin-bottom: 32px}
+.hdr h1{font-size: 1.75rem;font-weight: 700;color: #e8ecf5}
+.hdr .sub{font-size: .85rem;color: rgba(232,236,245,.45);margin-top: 4px}
+.badge{display: inline-block;padding: 3px 10px;border-radius: 999px;font-size: .7rem;font-weight: 600;letter-spacing: .04em;text-transform: uppercase;background: rgba(211,47,47,.15);color: #ef5350;margin-bottom: 10px}
 
 /* KPI row */
-.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:32px}
-.kpi{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:18px 16px;text-align:center}
-.kpi .val{font-size:1.5rem;font-weight:700;color:#fff}
-.kpi .lbl{font-size:.75rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
-.kpi.highlight{border-color:#d32f2f;background:rgba(211,47,47,.08)}
-.kpi.highlight .val{color:#ef5350}
+.kpi-row{display: grid;grid-template-columns: repeat(auto-fit,minmax(150px,1fr));gap: 14px;margin-bottom: 32px}
+.kpi{background: rgba(36,51,85,.04);border: 1px solid rgba(35,51,82,.08);border-radius: 12px;padding: 18px 16px;text-align: center}
+.kpi .val{font-size: 1.5rem;font-weight: 700;color: #e8ecf5}
+.kpi .lbl{font-size: .75rem;color: rgba(232,236,245,.45);text-transform: uppercase;letter-spacing: .03em;margin-top: 2px}
+.kpi.highlight{border-color: #d32f2f;background: rgba(211,47,47,.08)}
+.kpi.highlight .val{color: #ef5350}
 
 /* Sections */
-.section{margin-bottom:28px}
-.section h2{font-size:1.1rem;font-weight:600;color:#fff;margin-bottom:12px;padding-left:12px;border-left:3px solid #d32f2f}
-.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:18px 20px;margin-bottom:12px}
-.card h3{font-size:.9rem;font-weight:600;color:#e0e0e0;margin-bottom:6px}
-.card p{font-size:.85rem;color:rgba(255,255,255,.55)}
-mark{background:rgba(211,47,47,.2);color:#ef5350;padding:1px 6px;border-radius:4px;font-weight:600}
+.section{margin-bottom: 28px}
+.section h2{font-size: 1.1rem;font-weight: 600;color: #e8ecf5;margin-bottom: 12px;padding-left: 12px;border-left: 3px solid #d32f2f}
+.card{background: rgba(36,51,85,.03);border: 1px solid rgba(35,51,82,.07);border-radius: 10px;padding: 18px 20px;margin-bottom: 12px}
+.card h3{font-size: .9rem;font-weight: 600;color: #c1c9dc;margin-bottom: 6px}
+.card p{font-size: .85rem;color: rgba(232,236,245,.55)}
+mark{background: rgba(211,47,47,.2);color: #ef5350;padding: 1px 6px;border-radius: 4px;font-weight: 600}
 
 /* Table */
-.tbl{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}
-.tbl th{text-align:left;padding:8px 10px;background:rgba(211,47,47,.1);color:#ef5350;font-weight:600;border-bottom:1px solid rgba(255,255,255,.1)}
-.tbl td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.05);color:#c9d1d9}
-.tbl tr:hover td{background:rgba(255,255,255,.03)}
-.tbl .num{text-align:right;font-weight:600;color:#fff}
+.tbl{width: 100%;border-collapse: collapse;font-size: .82rem;margin-top: 8px}
+.tbl th{text-align: left;padding: 8px 10px;background: rgba(211,47,47,.1);color: #ef5350;font-weight: 600;border-bottom: 1px solid rgba(35,51,82,.1)}
+.tbl td{padding: 8px 10px;border-bottom: 1px solid rgba(35,51,82,.05);color: #9aa6c2}
+.tbl tr:hover td{background: rgba(36,51,85,.03)}
+.tbl .num{text-align: right;font-weight: 600;color: #e8ecf5}
 
 /* Tags */
-.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.7rem;font-weight:600}
-.tag-red{background:rgba(211,47,47,.15);color:#ef5350}
-.tag-green{background:rgba(76,175,80,.15);color:#66bb6a}
-.tag-amber{background:rgba(255,183,77,.15);color:#ffb74d}
+.tag{display: inline-block;padding: 2px 8px;border-radius: 6px;font-size: .7rem;font-weight: 600}
+.tag-red{background: rgba(211,47,47,.15);color: #ef5350}
+.tag-green{background: rgba(76,175,80,.15);color: #66bb6a}
+.tag-amber{background: rgba(255,183,77,.15);color: #ffb74d}
 
 /* Callout */
-.callout{border-left:3px solid #d32f2f;background:rgba(211,47,47,.06);padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0;font-size:.85rem}
-.callout strong{color:#ef5350}
+.callout{border-left: 3px solid #d32f2f;background: rgba(211,47,47,.06);padding: 14px 18px;border-radius: 0 10px 10px 0;margin: 16px 0;font-size: .85rem}
+.callout strong{color: #ef5350}
 
-.footer{margin-top:40px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08);font-size:.72rem;color:rgba(255,255,255,.3);text-align:center}
+.footer{margin-top: 40px;padding-top: 16px;border-top: 1px solid rgba(35,51,82,.08);font-size: .72rem;color: rgba(232,236,245,.3);text-align: center}
 </style>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
+<style id="mi-fix">/* 30% ink was legible on the old light page; lift it for the dark canvas. */
+.footer{color:rgba(232,236,245,.55) !important}</style>
 </head>
 <body>
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/sales/">Sales</a></div>
 <div class="wrap">
 
 <div class="hdr">
@@ -75,7 +79,7 @@ mark{background:rgba(211,47,47,.2);color:#ef5350;padding:1px 6px;border-radius:4
 <div class="section">
   <h2>Department Revenue</h2>
   <table class="tbl">
-    <tr><th>Department</th><th style="text-align:right">Revenue</th><th style="text-align:right">Share</th><th>Status</th></tr>
+    <tr><th>Department</th><th style="text-align: right">Revenue</th><th style="text-align: right">Share</th><th>Status</th></tr>
     <tr><td><strong>Retail</strong></td><td class="num">€37.31M</td><td class="num">55%</td><td><span class="tag tag-green">Leading</span></td></tr>
     <tr><td>Enterprise</td><td class="num">€21.52M</td><td class="num">32%</td><td><span class="tag tag-green">Strong</span></td></tr>
     <tr><td>Lighting</td><td class="num">€9.06M</td><td class="num">13%</td><td><span class="tag tag-amber">Growth</span></td></tr>
@@ -89,7 +93,7 @@ mark{background:rgba(211,47,47,.2);color:#ef5350;padding:1px 6px;border-radius:4
   <div class="card">
     <h3>By Revenue</h3>
     <table class="tbl">
-      <tr><th>#</th><th>Rep</th><th>Dept</th><th style="text-align:right">Revenue</th></tr>
+      <tr><th>#</th><th>Rep</th><th>Dept</th><th style="text-align: right">Revenue</th></tr>
       <tr><td>1</td><td><strong>Zeynep</strong></td><td>Enterprise</td><td class="num"><mark>€9.83M</mark></td></tr>
       <tr><td>2</td><td><strong>İdil</strong></td><td>Retail</td><td class="num">€7.02M</td></tr>
       <tr><td>3</td><td><strong>Burçin</strong></td><td>Enterprise</td><td class="num">€6.43M</td></tr>
@@ -100,7 +104,7 @@ mark{background:rgba(211,47,47,.2);color:#ef5350;padding:1px 6px;border-radius:4
   <div class="card">
     <h3>By Volume (Orders)</h3>
     <table class="tbl">
-      <tr><th>#</th><th>Rep</th><th>Dept</th><th style="text-align:right">Units</th></tr>
+      <tr><th>#</th><th>Rep</th><th>Dept</th><th style="text-align: right">Units</th></tr>
       <tr><td>1</td><td><strong>Ceren M.</strong></td><td>Marketing</td><td class="num"><mark>778</mark></td></tr>
       <tr><td>2</td><td><strong>Betül</strong></td><td>Retail</td><td class="num">556</td></tr>
       <tr><td>3</td><td><strong>Biricik</strong></td><td>Lighting</td><td class="num">518</td></tr>
