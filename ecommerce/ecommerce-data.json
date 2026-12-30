@@ -3,7 +3,7 @@
     "company": "Mozaik Design",
     "scope": "E-commerce (Metorik)",
     "currency": "TRY",
-    "generated": "2026-12-29",
+    "generated": "2026-12-30",
     "source": "Live via Metorik API"
   },
   "months": [
@@ -163,17 +163,17 @@
     },
     {
       "month": "2026-12",
-      "revenue": 5920095.89,
-      "net": 4796998.4,
-      "orders": 112,
-      "average_order_value": 52858,
-      "unique_customers": 97,
-      "total_refunds": 230106.91,
-      "new_customers": 71,
+      "revenue": 6466050.09,
+      "net": 5285449.26,
+      "orders": 116,
+      "average_order_value": 55741.8,
+      "unique_customers": 99,
+      "total_refunds": 238089,
+      "new_customers": 73,
       "returning_customers": 10,
       "returning_customers_rate": 0.4,
-      "lost_revenue": 6137014.33,
-      "lost_orders": 47
+      "lost_revenue": 6729561.25,
+      "lost_orders": 50
     }
   ],
   "products": [
@@ -189,9 +189,9 @@
     {
       "name": "Panton Sandalye",
       "sku": "",
-      "net_sales": 816582,
-      "net_orders": 22,
-      "gross_items_sold": 39,
+      "net_sales": 856026,
+      "net_orders": 23,
+      "gross_items_sold": 41,
       "in_stock": true,
       "stock_quantity": 0
     },
@@ -199,6 +199,15 @@
       "name": "Eames Tekli Koltuk ve Puf",
       "sku": "41212200200756601040101",
       "net_sales": 527911.2,
+      "net_orders": 1,
+      "gross_items_sold": 1,
+      "in_stock": false,
+      "stock_quantity": 0
+    },
+    {
+      "name": "Eames Tekli Koltuk ve Puf",
+      "sku": "",
+      "net_sales": 475585.2,
       "net_orders": 1,
       "gross_items_sold": 1,
       "in_stock": false,
@@ -257,15 +266,6 @@
       "gross_items_sold": 1,
       "in_stock": true,
       "stock_quantity": 1
-    },
-    {
-      "name": "Akari 15A Sarkıt",
-      "sku": "20150501",
-      "net_sales": 175560,
-      "net_orders": 2,
-      "gross_items_sold": 2,
-      "in_stock": true,
-      "stock_quantity": 3
     }
   ],
   "subscriptions": {
