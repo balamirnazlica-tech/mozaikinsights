@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme: dark;box-sizing: border-box;padding-top: env(safe-area-inset-top,0px);padding-bottom: env(safe-area-inset-bottom,0px)}html{scroll-padding-top: env(safe-area-inset-top,0px)}body{margin: 0;padding: 0;font: 14px -apple-system,BlinkMacSystemFont,sans-serif;background: #243355;color: #e8ecf5}img{max-width: 100%}[hidden]:not([hidden=until-found i]){display: none!important}</style><title>Sinal Product Plumbing</title><link rel="stylesheet" href="/assets/theme.css?v=1">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme: dark;box-sizing: border-box;padding-top: env(safe-area-inset-top,0px);padding-bottom: env(safe-area-inset-bottom,0px)}html{scroll-padding-top: env(safe-area-inset-top,0px)}body{margin: 0;padding: 0;font: 14px -apple-system,BlinkMacSystemFont,sans-serif;background: #0f3b6b;color: #eaf3ff}img{max-width: 100%}[hidden]:not([hidden=until-found i]){display: none!important}</style><title>Sinal Product Plumbing</title><link rel="stylesheet" href="/assets/theme.css?v=1">
 <script src="/assets/auth.js"></script>
 </head><body>
 <div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/product/">Product</a></div>
@@ -9,9 +9,9 @@
 /* Layout: one blueprint sheet. Tracer chips → full-width P&ID drawing → trace log + spec sheet → reference tables. Single deliberate blueprint look. */
 :root{
   color-scheme: dark;
-  --bp: #0f3b6b; --bp-deep: #0a2c52; --node: #6384a6; --node-hi: #5a84b2;
-  --grid: rgba(24,34,58,.055); --grid2: rgba(35,51,82,.11);
-  --ink: #9aa6c2; --ink-dim: #a9c6e8; --ink-faint: #7399c4; --pipe: #0b1220;
+  --bp: #0f3b6b; --bp-deep: #0a2c52; --node: #134678; --node-hi: #1a5594;
+  --grid: rgba(214,232,255,.055); --grid2: rgba(214,232,255,.11);
+  --ink: #eaf3ff; --ink-dim: #a9c6e8; --ink-faint: #7399c4; --pipe: #cfe2f8;
   --ai: #7fe0ff; --gate: #ffd27a; --leak: #ff9e8c; --ok: #9fe6b4; --heart: #ff7f93; --brain: #c7b3ff;
   --f-display: 'Barlow Condensed','Arial Narrow',sans-serif;
   --f-mono: 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
@@ -19,6 +19,8 @@
 }
 *{box-sizing: border-box}
 html,body{background: var(--bp);color: var(--ink)}
+/* theme.css forces the site canvas with !important; the blueprint keeps its own paper. */
+html,body{background-color: #0f3b6b !important}
 body{
   font-family: var(--f-body);font-size: 15px;line-height: 1.55;
   background-color: var(--bp);
