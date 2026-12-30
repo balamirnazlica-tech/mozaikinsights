@@ -2,7 +2,7 @@ name: Metorik sync
 
 on:
   schedule:
-    - cron: "0 5 * * *"   # daily at 05:00 UTC (~08:00 Turkey time)
+    - cron: "37 22 * * *"   # daily at 22:37 UTC (01:37 Turkey time) — overnight, and off the top of the hour, which GitHub queues hardest
   workflow_dispatch: {}    # lets you trigger it manually from the Actions tab
 
 jobs:
