@@ -718,9 +718,9 @@ function partialSpend(){if(!PMONTH)return 0;const t=DATA.meta.partial_spend;
 function renderPartial(){
   const box=$('#mkPartial'); if(!box) return;
   if(!PMONTH||!PDAYS){box.hidden=true;return;}
-  const a=tr(PMONTH); const o=(OUTLET.traffic||[]).find(r=>r.month===PMONTH);
+  const a=tr(PMONTH); const o=(OUTLET.traffic||[]).find(r=>r.month===PMONTH); const e=ecomRow(PMONTH); const eAs=(ECOM&&ECOM.meta&&ECOM.meta.generated)?' Figures run to '+ECOM.meta.generated+'.':'';
   const sp=partialSpend();
-  if(!a&&!o&&!sp){box.hidden=true;return;}
+  if(!a&&!o&&!sp&&!e){box.hidden=true;return;}
   const dim=new Date(+PMONTH.slice(0,4),+PMONTH.slice(5,7),0).getDate();
   const tr_=(PMONTH_TR[PMONTH.slice(5,7)]||monShort(PMONTH));
   box.hidden=false;
@@ -728,10 +728,10 @@ function renderPartial(){
   $('#mkPartialSub').textContent=PDAYS+' of '+dim+' days — month still running, so nothing below is compared against it.';
   const it=(k,n,t)=>'<div class="pi"'+(t?' title="'+t+'"':'')+'><span class="k">'+k+'</span><span class="n">'+n+'</span></div>';
   $('#mkPartialRow').innerHTML=
-    (a?it('Sessions',compact(a.sessions)):'')+
-    (a?it('Online orders · GA4',num(a.transactions),'GA4 purchase events on mozaikdesign.com, Türkiye-only. Not Metorik: GA4 undercounts the store, so this sits below the Metorik order count used in the chart below.'):'')+
-    (a?it('Online revenue · GA4',TLk(a.revenue),'GA4 purchase revenue, Türkiye-only — not Metorik. GA4 undercounts (ad blockers, consent, cross-device), so this sits below the Metorik revenue in the Revenue vs ad spend chart below.'):'')+
-    (sp?it('Ad spend'+((DATA.meta.partial_spend&&DATA.meta.partial_spend.month===PMONTH&&DATA.meta.partial_spend.from)?' · '+(+DATA.meta.partial_spend.from.slice(8))+'–'+PDAYS:''),TLk(sp)):'')+
+    (a?it('Sessions · GA4',compact(a.sessions),'GA4 sessions on mozaikdesign.com, Türkiye-only.'):'')+
+    (e?it('Online orders · Metorik',num(e.orders),'Metorik, the store system of record, on the same basis as the chart below.'+eAs):(a?it('Online orders · GA4',num(a.transactions),'GA4 purchase events — Metorik data did not load, so this is the GA4 count, which runs lower.'):''))+
+    (e?it('Online revenue · Metorik',TLk(e.revenue),'Metorik gross revenue, the same basis as the Revenue vs ad spend chart below.'+eAs):(a?it('Online revenue · GA4',TLk(a.revenue),'GA4 purchase revenue — Metorik data did not load, so this is the GA4 figure, which runs lower.'):''))+
+    (sp?it('Ad spend'+((DATA.meta.partial_spend&&DATA.meta.partial_spend.month===PMONTH&&DATA.meta.partial_spend.from)?' · '+(+DATA.meta.partial_spend.from.slice(8))+'–'+PDAYS:''),TLk(sp),'Meta Ads plus Google Ads, via Supermetrics.'):'')+
     (o?it('Catalogue visits',compact(o.sessions)):'');
 }
 
