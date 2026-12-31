@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sinal Usage Review — First Eight Weeks</title>
+<link rel="stylesheet" href="/assets/theme.css?v=1">
+<script src="/assets/auth.js"></script>
+<style>
+  @page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 9.6pt; line-height: 1.5; color: #22262b; margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 2px 0; letter-spacing: -0.4px; font-weight: 650; }
+  .sub { font-size: 10.5pt; color: #6b7280; margin: 0 0 14px 0; }
+  .meta { font-size: 8.4pt; color: #8a9099; border-top: 1px solid #e3e6ea; border-bottom: 1px solid #e3e6ea; padding: 7px 0; margin-bottom: 20px; display: flex; justify-content: space-between; }
+  h2 { font-size: 12pt; margin: 24px 0 8px 0; font-weight: 650; color: #14181d; border-bottom: 2px solid #1f6f5c; padding-bottom: 4px; }
+  p { margin: 0 0 8px 0; }
+  .verdict { background: #f4f7f6; border-left: 3px solid #1f6f5c; padding: 13px 16px; margin: 0 0 6px 0; }
+  .held { background: #fdf3dd; border-left: 3px solid #8a6412; padding: 11px 16px; margin: 14px 0; font-size: 9pt; color: #5c4409; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px 0; font-size: 8.5pt; }
+  th { text-align: left; background: #f0f2f4; font-weight: 650; padding: 6px 8px; border-bottom: 1.5px solid #c9cfd6; font-size: 8pt; text-transform: uppercase; }
+  td { padding: 6px 8px; border-bottom: 1px solid #e8ebee; vertical-align: top; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { display: inline-block; padding: 1.5px 6px; border-radius: 3px; font-size: 7.4pt; font-weight: 650; text-transform: uppercase; }
+  .act { background: #fde9e4; color: #9c3517; } .watch { background: #fdf3dd; color: #8a6412; }
+  .ok { background: #e2f0ea; color: #1a6049; } .info { background: #e9edf2; color: #4a5560; }
+  ul { margin: 4px 0 10px 0; padding-left: 17px; } li { margin-bottom: 3.5px; }
+  .foot { margin-top: 26px; padding-top: 9px; border-top: 1px solid #e3e6ea; font-size: 8pt; color: #8a9099; }
+  .up { color: #1a6049; font-weight: 650; } .down { color: #9c3517; font-weight: 650; }
+  html, body { background: #ffffff !important; }
+  @media screen { .report { max-width: 980px; margin: 0 auto; padding: 30px 26px 64px; } }
+  @media print { .mi-backbar { display: none; } .report { max-width: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/product/">Product</a></div>
+<div class="report">
+<h1>Sinal Usage Review</h1>
+<p class="sub">First eight weeks of live operation — 29 October to 21 December 2026</p>
+<div class="meta"><span>Mozaik Design &middot; All members, 29 accounts</span><span>Prepared for Balamir Nazlıca, CRO &middot; 28 December 2026</span></div>
+
+<div class="held"><strong>This is the system half of the report.</strong> The per-person activity table and the list of claims tested and withdrawn are not published on this page — they name individuals and sit better in the circulated file than on a web page. Ask Balamir for the full version.</div>
+
+<h2>Verdict</h2>
+<div class="verdict">
+<p><strong>Eight weeks in, the system is working and three of the four concerns from the November review have resolved themselves.</strong> Quotes are starting to leave through Sinal, and all three sales managers are now running reports.</p>
+<p><strong>This export covers every member, not only sales.</strong> Reception logged <strong>1,966 of the 2,127 showroom visits</strong>, and those visits produced just 262 links to a quote or a deal — <strong>at most 12.3%</strong>. The showroom-to-revenue trail is the one gap that has not improved.</p>
+</div>
+
+<h2>What changed since the 24 November review</h2>
+<table><thead><tr><th>Measure</th><th class="num">First 4 weeks</th><th class="num">Second 4 weeks</th><th>Reading</th></tr></thead>
+<tbody>
+<tr><td>Send events from Sinal, against quotes built</td><td class="num">5.1%</td><td class="num"><span class="up">23.8%</span></td><td>Real movement. Counts send events, not distinct quotes, so this is an upper bound.</td></tr>
+<tr><td>Share links created</td><td class="num">16</td><td class="num"><span class="up">102</span></td><td>Eleven people now use them, up from two.</td></tr>
+<tr><td>Leaderboard page opens</td><td class="num">0</td><td class="num">275</td><td>Confirms the November zero was a tracking artifact, not a bug.</td></tr>
+<tr><td>Showroom visits linked to a quote or deal</td><td class="num">not calculable</td><td class="num"><span class="down">&le;12.3%</span></td><td>Now measurable, and low. The one unresolved gap.</td></tr>
+</tbody></table>
+
+<h2>How to read this report</h2>
+<p>The source is Sinal's own usage export: pages opened, tracked buttons clicked, and server calls made. It contains <strong>no revenue, no targets, no win rates</strong> and nothing about why anyone acted as they did.</p>
+<p><strong>71 of the measures in this export did not exist in the November file.</strong> For these there is no baseline, and a low count may mean the feature is new rather than unused.</p>
+
+<h2>System findings</h2>
+<table><thead><tr><th>Finding</th><th>Evidence</th><th>Verdict</th><th>Owner &amp; action</th></tr></thead><tbody>
+<tr><td><strong>Showroom visits do not reach the pipeline</strong></td><td>2,127 visits in eight weeks, 1,966 by reception. 262 link events, so at most 12.3% of visits. Visits were edited 3,071 times, so the records are worked; they just are not connected to anything commercial.</td><td><span class="tag act">Act — top priority</span></td><td>RevOps and Retail heads.</td></tr>
+<tr><td><strong>The send gap is closing but not closed</strong></td><td>1,103 quotes built and 2,934 customer PDFs generated, against 118 share links and 42 emails sent from Sinal.</td><td><span class="tag ok">Improving</span></td><td>Product team. Find what changed and push it to the remaining reps.</td></tr>
+<tr><td><strong>Enterprise is still reactive</strong></td><td>1,298 outbound-type actions against 3,139 showroom-and-inbox actions. The Prospecting screen was opened 37 times company-wide in eight weeks.</td><td><span class="tag act">Unchanged</span></td><td>CEO. The SDR hire is the lever.</td></tr>
+<tr><td><strong>Reception rests on one person</strong></td><td>One person created 1,633 of the 2,127 visits across 45 active days.</td><td><span class="tag watch">Key-person risk</span></td><td>Retail heads. Showroom traffic data stops when she is away.</td></tr>
+<tr><td><strong>New capability is unused</strong></td><td>Voice notes: 0. Meeting recordings: 6. Tablet: 0.</td><td><span class="tag info">No action yet</span></td><td>Confirm ship dates first.</td></tr>
+</tbody></table>
+
+<h2>What this says about using usage data</h2>
+<p>Across the November review, seven people were flagged from the data and five of those readings were wrong. Every correction came from business knowledge the log did not contain — a role, a store closure, a vacancy, a job that was never sales. <strong>A filtered extract invites confident errors, and absence from a report is never evidence of absence in the business.</strong></p>
+<p>Usage data is good at showing <strong>where to look</strong> and unreliable at showing <strong>why</strong>. It should not be used to rank people, and a list of "bad users" built from it is not defensible.</p>
+
+<h2>Immediate actions</h2>
+<ul>
+<li><strong>Showroom linking</strong> — the only finding that has not improved in eight weeks. Start with the RevOps test.</li>
+<li><strong>Find what lifted the send rate</strong> and apply it to the reps still exporting PDFs.</li>
+<li><strong>Cover for reception</strong> — 92% of showroom visit records depend on one person.</li>
+<li><strong>SDR hire</strong> — eight weeks of data say Enterprise will not self-correct.</li>
+</ul>
+
+<h2>Next cycle</h2>
+<p>The same recommendation as November, now overdue: <strong>join usage to revenue.</strong> Every contested reading in both reviews was contested because there was no outcome column.</p>
+
+<p class="foot">Source: Sinal app usage export, 29 October – 21 December 2026, 29 active member accounts with org admins excluded, roughly 157,000 tracked actions. Figures are comparable between people for the same measure, not between different measures. Supersedes the review of 24 November 2026. Per-person detail omitted from this page.</p>
+</div>
+</body>
+</html>
