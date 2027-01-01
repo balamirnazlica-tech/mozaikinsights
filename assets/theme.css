@@ -69,3 +69,32 @@ body{ color:var(--mi-text); }
   html, body{ background:#fff !important; color:#000 !important; }
   .mi-backbar{ display:none; }
 }
+
+
+/* ---- Department cards: one accent per section --------------------------
+   The five hub cards were identical dark blue, so the eye had to read the
+   words to tell them apart. Each section now carries its own colour on the
+   eyebrow, the arrow, the top rule and a faint wash behind the heading. */
+.card[href="/marketing/"]  { --sec:#a78bfa; --wash:rgba(167,139,250,.10); }
+.card[href="/sales/"]      { --sec:#4f8cff; --wash:rgba(79,140,255,.10);  }
+.card[href="/operations/"] { --sec:#22d3ee; --wash:rgba(34,211,238,.10);  }
+.card[href="/surveys/"]    { --sec:#fbbf24; --wash:rgba(251,191,36,.10);  }
+.card[href="/product/"]    { --sec:#34d399; --wash:rgba(52,211,153,.10);  }
+
+.card[href="/marketing/"],.card[href="/sales/"],.card[href="/operations/"],
+.card[href="/surveys/"],.card[href="/product/"]{
+  border-top: 2px solid var(--sec);
+  background-image: linear-gradient(180deg, var(--wash) 0, transparent 160px);
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.card[href="/marketing/"] .tag,.card[href="/sales/"] .tag,.card[href="/operations/"] .tag,
+.card[href="/surveys/"] .tag,.card[href="/product/"] .tag,
+.card[href="/marketing/"] .arrow,.card[href="/sales/"] .arrow,.card[href="/operations/"] .arrow,
+.card[href="/surveys/"] .arrow,.card[href="/product/"] .arrow{ color: var(--sec); }
+
+.card[href="/marketing/"]:hover,.card[href="/sales/"]:hover,.card[href="/operations/"]:hover,
+.card[href="/surveys/"]:hover,.card[href="/product/"]:hover{
+  border-color: var(--sec);
+  box-shadow: 0 10px 30px -18px var(--sec), 0 0 0 1px var(--sec) inset;
+  transform: translateY(-2px);
+}
