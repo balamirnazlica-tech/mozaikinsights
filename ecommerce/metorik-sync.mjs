@@ -75,7 +75,9 @@ async function metorikGet(path, params = {}, retries = 4) {
 // Metorik: refunded orders stay in gross sales and their refund amounts are
 // subtracted via total_refunds/net instead (verified against Metorik's
 // dashboard for Jan 2026 to the lira).
-const SALE_STATUSES = ["completed", "processing", "on-hold", "refunded"];
+// The gcargo-* statuses are paid orders in transit with the courier; Metorik
+// counts them as sales too (added 1 Jan 2027, they were being dropped).
+const SALE_STATUSES = ["completed", "processing", "on-hold", "refunded", "gcargo-shipped", "gcargo-in-courier"];
 
 // Order totals for a date window, using the order_created_at "between" filter.
 async function orderTotalsForRange(start, end) {
