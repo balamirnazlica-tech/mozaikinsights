@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="../assets/style.css?v=11">
 <script src="/assets/auth.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="./data.js?v=20261230a"></script>
+<script src="./data.js?v=20270101a"></script>
 <style>
 :root{--mk-bg: #1c2945;--mk-surface: #243355;--mk-surface-2: #18223a;--mk-line: #233352;--mk-ink: #e8ecf5;--mk-ink-2: #ced5e4;--mk-muted: #bac3d7;
   --mk-accent: #0b1220;--mk-brass: #9A6B1E;--mk-brass-soft: #10192b;--mk-good: #429064;--mk-good-soft: #121c30;--mk-warn: #ae7628;--mk-warn-soft: #121c30;--mk-bad: #c9625a;--mk-bad-soft: #151f35;
@@ -127,6 +127,7 @@ body.col-resizing{cursor: col-resize;user-select: none}
 @media (max-width:560px){.tiles{grid-template-columns: 1fr 1fr}.mk-top h1{font-size: 22px}}
 </style>
 <style>
+.mkpartial[hidden]{display: none}
 .mkpartial{border: 1px solid #233352;border-left: 3px solid #9A6B1E;border-radius: 10px;background: #223050;padding: 10px 14px;margin: 0 0 14px;display: flex;flex-wrap: wrap;align-items: center;gap: 10px 26px}
 .mkpartial .pl{display: flex;align-items: center;gap: 8px;font-size: 12px;color: #c8cfe0}
 .mkpartial .pl b{color: #e8ecf5;font-size: 12px;letter-spacing: .03em;text-transform: uppercase}
@@ -204,12 +205,16 @@ body.col-resizing{cursor: col-resize;user-select: none}
       <div class="l" id="pulseLineHead">Last full month in one line</div>
       <p class="oneline" id="pulseLine">—</p>
     </div>
+    <div class="mkcard" id="srcCard" style="margin-bottom:12px" hidden><h3>Where the orders came from</h3><p class="meta" id="srcMeta"></p>
+      <div class="tw"><table id="srcTbl"><thead><tr><th>Source</th><th class="n">Orders</th><th class="n">Revenue</th><th class="n">Share</th><th class="n">Revenue vs prior</th><th class="n">Avg order</th><th class="n" title="Revenue from this source ÷ its ad spend in the same calendar month">Return per ₺1</th></tr></thead><tbody></tbody></table></div>
+      <p class="legend" id="srcFoot"></p></div>
     <div class="mkcard"><h3>Revenue vs ad spend</h3><p class="meta">Monthly · store revenue (Metorik), total ad spend, and return per ₺1 of ads · the month in progress is the lighter last bar, “so far”, never compared</p><canvas id="cPulse" style="max-height: 340px"></canvas>
       <details class="notes"><summary>How each tile is built</summary><div class="body">
         <p><b>Revenue</b> — total online store revenue from Metorik. The sub-line is the share Meta's pixel claims; the pixel over-credits, so read it as an upper bound.</p>
         <p><b>Sessions</b> — GA4, mozaikdesign.com, Türkiye-only (bot traffic from other countries excluded).</p>
         <p><b>Conversion</b> — online orders ÷ sessions from raw counts, not GA4's own rate, which is void while <code>view_item</code> is flagged as a key event. Showroom closes are not in here.</p>
-        <p><b>Meta ROAS</b> — Meta pixel revenue ÷ Meta spend. The spend beside it is Meta + Google combined.</p>
+        <p><b>Meta ROAS</b> — Meta pixel revenue ÷ Meta spend. The spend beside it is Meta + Google combined, both for the calendar month. The Budget tab counts whole weeks, so its monthly totals differ slightly.</p>
+        <p><b>Where the orders came from</b> — Metorik gives each order one source, so the rows add up to total revenue. Meta’s pixel also claims orders that Metorik files under other sources, which is why Meta’s return is lower here than in the ROAS tile.</p>
 <p><b>Brand reach</b> — Instagram <b>total</b> reach, which includes paid: Meta’s Profile reach counts anyone who saw the account’s content by any route, so the paid line is a subset of it, not a separate audience. True organic reach is read from Meta Business Suite, which is the only place Meta splits it — the data connection returns the combined figure only. It is also a <b>28-day</b> figure, not a calendar month — Meta computes profile reach over 1, 7 or 28 days only and clamps longer requests — so it sits on a different window from the paid line, which is a true calendar month. Read it as a leading indicator of next quarter’s demand, and do not read total minus paid as organic.</p>
         <p>The Pulse is fixed to the last complete month so the number is stable. The date filter drives the other tabs.</p>
       </div></details>
@@ -383,7 +388,7 @@ let ECOM=null, ECOM_SNAP=false;
 fetch('../ecommerce/ecommerce-data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null)
   .then(j=>{if(j&&j.months){ECOM=j;ECOM_SNAP=false;}else useSnap();render();}).catch(()=>{useSnap();render();});
 function useSnap(){ECOM={months:M.ECOM_FALLBACK};ECOM_SNAP=true;}
-const ecomRow=m=>ECOM&&(ECOM.months||[]).find(x=>x.month===m)||null;
+const ecomRow=m=>ECOM&&((ECOM.months||[]).find(x=>x.month===m)||(M.ECOM_FALLBACK||[]).find(x=>x.month===m))||null;   /* the live feed only holds 12 months */
 const ecomLast=()=>{const ms=(ECOM&&ECOM.months||[]).map(r=>r.month).sort();return ms.length?ms[ms.length-1]:null;};
 
 /* state */
@@ -409,6 +414,10 @@ const weeksSel=()=>{let a=wIdx(bstate.wFrom),b=wIdx(bstate.wTo);if(a<0)a=0;if(b<
 const priorWeeks=()=>{const c=weeksSel();const i=wIdx(c[0]);return CWEEKS.slice(Math.max(0,i-c.length),i);};
 const paidW=(ws,f)=>DATA.paid.filter(r=>ws.indexOf(r.week)>=0&&(!f||f(r)));
 const wRangeLabel=ws=>!ws.length?'—':(ws.length===1?ws[0]:ws[0]+' – '+ws[ws.length-1])+' · '+ws.length+' week'+(ws.length>1?'s':'');
+/* calendar-month ads for Pulse; falls back to the week-based rows */
+const CAL=M.PAID_CAL||{};
+const calSpend=m=>CAL[m]?CAL[m].meta+CAL[m].google:sum(paid([m]),'spend');
+const calMeta=(m,k)=>CAL[m]?(k==='spend'?CAL[m].meta:CAL[m].metaRev):sum(paid([m],isMeta),k);
 const tr=m=>SITE.find(r=>r.month===m)||null;
 const trSum=(ms,k)=>ms.reduce((s,m)=>{const r=tr(m);return s+(r?(r[k]||0):0);},0);
 const trHas=ms=>ms.some(m=>tr(m));
@@ -437,11 +446,11 @@ function renderPulse(){
   setPeriod(mLabel(Mn)+' vs '+mLabel(P));
   const el=ecomLast(); const rm=(el&&el<Mn)?el:Mn;
   const rev=ecomRow(rm)?ecomRow(rm).revenue:null, revP=ecomRow(prevMonth(rm))?ecomRow(prevMonth(rm)).revenue:null;
-  const metaRev=sum(paid([rm],isMeta),'revenue'); const share=(rev>0)?metaRev/rev*100:null;
+  const metaRev=calMeta(rm,'revenue'); const share=(rev>0)?metaRev/rev*100:null;
   const a=tr(Mn), b=tr(P);
   const cvr=a&&a.sessions?a.transactions/a.sessions*100:null, cvrP=b&&b.sessions?b.transactions/b.sessions*100:null;
-  const sp=sum(paid([Mn]),'spend'), spP=sum(paid([P]),'spend');
-  const ms=sum(paid([Mn],isMeta),'spend'), mr=sum(paid([Mn],isMeta),'revenue'), msP=sum(paid([P],isMeta),'spend'), mrP=sum(paid([P],isMeta),'revenue');
+  const sp=calSpend(Mn), spP=calSpend(P);
+  const ms=calMeta(Mn,'spend'), mr=calMeta(Mn,'revenue'), msP=calMeta(P,'spend'), mrP=calMeta(P,'revenue');
   const roas=ms?mr/ms:null, roasP=msP?mrP/msP:null;
   // NOTE: Instagram Insights `reach` ALREADY INCLUDES paid. Never add r.paid to it.
   const igC=(DATA.ig_reach||[]).filter(r=>r.total!=null&&r.month<=Mn); const igL=igC[igC.length-1], igQ=igC[igC.length-2];
@@ -453,6 +462,7 @@ function renderPulse(){
     tile('Conversion', cvr!=null?cvr.toFixed(3)+'%':'—', delta(cvr,cvrP), a?num(a.transactions)+' orders':'', 'Online orders ÷ sessions from raw counts. Not GA4’s conversion rate, which is void while view_item is a key event.')+
     tile('Meta ROAS', roas!=null?roas.toFixed(2)+'x':'—', delta(roas,roasP), 'spend '+TLk(sp)+' <span class="'+dS.cls+'">'+dS.txt+'</span>', 'Meta pixel revenue ÷ Meta spend. Spend shown is Meta + Google.')+
     tile('Brand reach'+(igL&&igL.month<Mn?' · '+monShort(igL.month):''), compact(reach), delta(reach,reachP), igL&&igL.paid?'incl. '+compact(igL.paid)+' paid':'Instagram', 'Instagram total reach — unique accounts that saw any of the profile\u2019s content. Meta\u2019s figure already includes promoted posts, so paid is a subset, not an addition.');
+  renderSources(Mn,P);
   /* one line */
   const parts=[];
   if(dS.d!=null&&rev!=null&&revP){const dr=delta(rev,revP).d; parts.push('Spend '+(dS.d>=0?'rose':'fell')+' '+Math.abs(dS.d).toFixed(0)+'% and revenue '+(dr>=0?'rose':'fell')+' '+Math.abs(dr).toFixed(0)+'%.');}
@@ -464,13 +474,25 @@ function renderPulse(){
   /* month in progress: appended as a lighter "so far" bar, never compared (see PARTIAL MONTH STRIP) */
   const pm=(typeof PMONTH!=='undefined'&&PMONTH&&PDAYS)?PMONTH:null;
   const ms12=CMONTHS.slice(pm?-11:-12).concat(pm?[pm]:[]); const isP=i=>pm&&i===ms12.length-1;
-  const revs=ms12.map(m=>ecomRow(m)?ecomRow(m).revenue:null), spends=ms12.map((m,i)=>isP(i)?partialSpend():sum(paid([m]),'spend'));
+  const revs=ms12.map(m=>ecomRow(m)?ecomRow(m).revenue:null), spends=ms12.map((m,i)=>isP(i)?partialSpend():calSpend(m));
   const labels=ms12.map((m,i)=>isP(i)?monShort(m)+' 1–'+PDAYS+' (so far)':monShort(m));
   chart('cPulse',{data:{labels:labels,datasets:[
     {type:'bar',label:'Store revenue',data:revs.map(v=>v==null?null:conv(v)),backgroundColor:ms12.map((m,i)=>isP(i)?'rgba(15,23,42,0.38)':C.ink),borderRadius:4,order:2,yAxisID:'y'},
     {type:'bar',label:'Ad spend',data:spends.map(conv),backgroundColor:ms12.map((m,i)=>isP(i)?'rgba(203,213,225,0.5)':C.soft),borderRadius:4,order:3,yAxisID:'y'},
     {type:'line',label:'Return per ₺1',data:ms12.map((m,i)=>revs[i]!=null&&spends[i]?revs[i]/spends[i]:null),borderColor:C.brass,backgroundColor:C.brass,borderWidth:2,pointRadius:3,tension:.3,order:1,yAxisID:'y2',segment:{borderDash:c=>pm&&c.p1DataIndex===ms12.length-1?[5,4]:undefined}}]},
     options:{scales:{y:{ticks:{callback:v=>TLk(unconv(v))}},y2:{position:'right',grid:{display:false},ticks:{callback:v=>v+'x'}}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.dataset.yAxisID==='y2'?c.parsed.y.toFixed(1)+'x':TL(unconv(c.parsed.y)))}}}}});
+}
+
+/* order sources (Metorik) */
+function renderSources(Mn,P){
+  const box=$('#srcCard'), mm=(M.METORIK&&M.METORIK.months)||{}, a=mm[Mn], b=mm[P];
+  if(!box) return; box.hidden=!a; if(!a) return;
+  const N=[['direct','Direct'],['organic','Google organic'],['google','Google Ads'],['meta','Meta Ads'],['other','Other / unknown']];
+  const tot=N.reduce((s,n)=>s+a.src[n[0]][1],0), ad={google:m=>CAL[m]&&CAL[m].google,meta:m=>CAL[m]&&CAL[m].meta};
+  $('#srcMeta').textContent=mLabel(Mn)+' vs '+mLabel(P)+' · source recorded on each order (Metorik)';
+  $('#srcTbl tbody').innerHTML=N.map(n=>{const c=a.src[n[0]], p=b&&b.src[n[0]], d=delta(c[1],p&&p[1]), s=ad[n[0]]&&ad[n[0]](Mn);
+    return '<tr><td>'+n[1]+'</td><td class="n">'+num(c[0])+'</td><td class="n">'+TLk(c[1])+'</td><td class="n">'+(c[1]/tot*100).toFixed(0)+'%</td><td class="n"><span class="'+d.cls+'">'+d.txt+'</span></td><td class="n">'+TLk(c[0]?c[1]/c[0]:null)+'</td><td class="n">'+(s?(c[1]/s).toFixed(1)+'x':'—')+'</td></tr>';}).join('');
+  $('#srcFoot').textContent=num(a.returning)+' of '+num(a.customers)+' customers were returning ('+Math.round(a.returning/a.customers*100)+'%)'+(b?', vs '+Math.round(b.returning/b.customers*100)+'% in '+monShort(P):'')+'.';
 }
 
 /* ============ BUDGET ============ */
