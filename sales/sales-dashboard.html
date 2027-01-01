@@ -173,37 +173,39 @@ const depLabel=n=>DEPARTED[n]?disp(n)+' (inactive)':disp(n);
 const ACADEMY_AMBIGUOUS={"Elif":"This Academy row may belong to Sena — the export has no separate Sena row, and HR files her as Elif Sena. Unverified."};
 const ACADEMY={"Banu": {"logins": 4, "mins": 1964, "last": "10 Jul 26"}, "İdil": {"logins": 2, "mins": 1, "last": "6 Jul 26"}, "Ceren M.": {"logins": 3, "mins": 8, "last": "19 Jul 26"}, "Betül": {"logins": 2, "mins": 3, "last": "6 Jul 26"}, "Candan": {"logins": 3, "mins": 2, "last": "17 Jul 26"}, "Burçin": {"logins": 3, "mins": 8, "last": "7 Jul 26"}, "Zeynep": {"logins": 2, "mins": 346, "last": "4 Jul 26"}, "Elif": {"logins": 1, "mins": 1, "last": "30 Jun 26"}, "İrem": {"logins": 1, "mins": 1, "last": "30 Jun 26"}, "Biricik": {"logins": 2, "mins": 3, "last": "6 Jul 26"}, "Artun": {"logins": 3, "mins": 5, "last": "20 Jul 26"}, "Beliz": {"logins": 2, "mins": 3, "last": "6 Jul 26"}, "Derin": {"logins": 1, "mins": 2, "last": "20 Jul 26"}};
 // --- Annual leave 2026 (HR leave register, matched to dashboard rep names) ---
-// used/rem/ent = days used, days remaining, entitlement (used+remaining) exactly as filed by HR.
-// state:'new'     -> hired in 2026, no entitlement accrued yet, nothing to report
-// state:'missing' -> rep is absent from the HR leave file (a gap to chase, NOT zero leave taken)
-// state:'invalid' -> HR row is self-contradictory; withheld rather than presented as fact
-const LEAVE_ASOF="1 Sep 26";
+// Source: HR leave file, year-end sheet ("2026 yılından kalan bakiye"), received 1 Jan 27.
+// rem = HR's closing balance (negative = more leave taken than available).
+// ent = days available in 2026 (HR: used + remaining); annual = 2026 right, excluding carry-over.
+// used = ent - rem, so it is derived from the closing balance.
+// state:'new' -> hired in 2026: no right until the first anniversary; used = days taken in advance.
+const LEAVE_ASOF="2026 year-end balance";
 const LEAVE={
-  "Banu":{used:12,rem:14,ent:26,hired:"1 Dec 17"},
-  "İdil":{used:15,rem:3,ent:18,hired:"27 Jun 22"},
-  "Ceren":{used:13,rem:16,ent:29,hired:"7 Jul 22"},
-  "Derin":{used:10,rem:3,ent:13,hired:"16 Sep 24"},
-  "Bener":{used:15,rem:5,ent:20,hired:"1 Feb 24"},
-  "Betül":{used:9,rem:1,ent:10,hired:"7 Nov 22"},
-  "Burçin":{used:16,rem:22,ent:38,hired:"7 Jun 12"},
-  "Zeynep":{used:14,rem:10,ent:24,hired:"3 May 14"},
-  // HR files Sena under her full name "Elif Sena" — this row is hers, not Enterprise Elif's.
-  // Confirmed by Balamir 12 Sep 2026. Enterprise Elif has no row in the HR leave register.
-  "Elif":{state:"missing"},
-  "İrem":{used:10,rem:3,ent:13,hired:"16 Dec 24"},
-  "Artun":{used:7,rem:3,ent:10,hired:"22 May 26"},
-  "Beliz":{used:17,rem:4,ent:21,hired:"25 Nov 21"},
-  "Simge":{used:11,rem:3,ent:14,hired:"8 Jul 24"},
-  "Ceren M.":{used:10,rem:14,ent:24,hired:"25 Mar 23"},
-  "Candan":{state:"new",hired:"4 May 26"},
-  "Zeynep H.":{state:"new",hired:"1 Jul 26"},
-  "Deniz":{state:"new",hired:"24 Aug 26"},
-  "Öykü":{state:"new",hired:"24 Aug 26"},
-  "Sena":{used:13,rem:23,ent:36,carry:true,hired:"1 Nov 22"},
-  "Biricik":{used:21,rem:28,ent:49,annual:20,carry:true,hired:"19 Oct 20"}
+  "Banu":{used:17,rem:9,ent:26,annual:20,hired:"1 Dec 17"},
+  "İdil":{used:18,rem:0,ent:18,annual:14,hired:"27 Jun 22"},
+  "Ceren":{used:17,rem:12,ent:29,annual:14,hired:"4 Jul 22"},
+  "Derin":{used:15,rem:-2,ent:13,annual:14,hired:"16 Sep 24"},
+  "Bener":{used:22,rem:-2,ent:20,annual:20,hired:"1 Feb 24"},
+  "Betül":{used:11,rem:0,ent:11,annual:14,hired:"7 Nov 22"},
+  "Burçin":{used:16,rem:22,ent:38,annual:20,hired:"7 Jun 12"},
+  "Zeynep":{used:23,rem:1,ent:24,annual:20,hired:"3 May 14"},
+  "Elif":{used:13,rem:13,ent:26,annual:14,hired:"16 Oct 23"},
+  "İrem":{used:17,rem:-4,ent:13,annual:14,hired:"16 Dec 24"},
+  "Artun":{used:16,rem:-6,ent:10,annual:14,hired:"22 May 23"},
+  "Simge":{used:12,rem:2,ent:14,annual:14,hired:"8 Jul 24"},
+  "Ceren M.":{used:13,rem:11,ent:24,annual:14,hired:"25 Mar 23"},
+  "Sena":{used:15,rem:21,ent:36,annual:14,hired:"1 Nov 22"},
+  "Biricik":{used:31,rem:18,ent:49,annual:20,hired:"19 Oct 20"},
+  "Candan":{state:"new",used:4,hired:"4 May 26"},
+  "Zeynep H.":{state:"new",used:7,hired:"1 Jul 26"},
+  "Deniz":{state:"new",used:1,hired:"27 Jul 26"},
+  "Öykü":{state:"new",used:0,hired:"24 Aug 26"},
+  "Kübra":{state:"new",used:1,hired:"2 Sep 26"},
+  "Esin":{state:"new",used:12,hired:"2 Feb 26"},
+  // Absent from the year-end file: last known HR row, shown with its own date.
+  "Beliz":{used:17,rem:4,ent:21,hired:"25 Nov 21",asof:"1 Sep 26 (not in the year-end file)"}
 };
 // Joined after the last sales month in DATA, so an empty row is expected, not underperformance
-const NEWHIRE={"Deniz":{joined:"24 Aug 26"},"Öykü":{joined:"24 Aug 26"}};
+const NEWHIRE={"Deniz":{joined:"27 Jul 26"},"Öykü":{joined:"24 Aug 26"}};
 // --- Division (which sales side a rep reports into) + store (where they physically work) ---
 // Confirmed rep by rep with Balamir, 2 Sep 2026. Department lives in DATA.reps[].dept and is a
 // SEPARATE attribute: e.g. Artun sells Lighting, reports into Enterprise, sits in Ortakoy.
@@ -245,30 +247,31 @@ function secToggled(d){ if(d.open && d.querySelector('#repFootChart')) drawFootC
 function leaveSummary(n){
   const L=LEAVE[n];
   if(!L) return DEPARTED[n]?'No record':'Not in register';
-  if(L.state==='new') return 'New hire';
+  if(L.state==='new') return L.used?`New hire · ${L.used} taken in advance`:'New hire';
   if(L.state==='missing') return 'Not recorded';
   if(L.state==='invalid') return 'Withheld';
-  return `${L.used} used · ${L.rem} left`;
+  return L.rem<0?`${L.used} used · ${-L.rem} over`:`${L.used} used · ${L.rem} left`;
 }
 function leaveBlock(n){
   const L=LEAVE[n];
-  const head=`<div class="text-[10px] text-gray-600 mb-2">HR register, ${LEAVE_ASOF}</div>`;
+  const head=`<div class="text-[10px] text-gray-600 mb-2">HR register, ${L&&L.asof||LEAVE_ASOF}</div>`;
   const hx=hiredOf(n).raw;
   if(!L) return `<div>${head}<div class="text-xs text-gray-500">${DEPARTED[n]?'No leave record — inactive team member.':'Not in the HR leave register.'}${hx?` <span class="text-gray-600">Started ${hx}.</span>`:''}</div></div>`;
-  if(L.state==='new') return `<div>${head}<div class="text-xs text-gray-500">New hire (joined ${L.hired}) — no entitlement accrued yet.</div></div>`;
+  if(L.state==='new') return `<div>${head}<div class="text-xs text-gray-500">New hire (joined ${L.hired}) — no entitlement until the first anniversary.${L.used?` ${L.used} day${L.used>1?'s':''} taken in advance.`:''}</div></div>`;
   if(L.state==='missing') return `<div>${head}<div class="text-xs text-amber-400/80">Not recorded — missing from the HR leave register. A data gap, not zero leave taken.</div>${hx?`<div class="text-[10px] text-gray-500 mt-1">Started ${hx}.</div>`:''}</div>`;
   if(L.state==='invalid') return `<div>${head}<div class="text-xs text-amber-400/80">Withheld — the HR row is inconsistent. <span class="text-gray-500">${L.note}</span></div></div>`;
   const pct=L.ent?Math.round(L.used/L.ent*100):0;
+  const cf=L.annual?L.ent-L.annual:0;   // days carried in (+) or owed (-) from earlier years
   const bar=pct>=90?'#f87171':pct>=70?'#fbbf24':'#10b981';
   return `<div>${head}
     <div class="grid grid-cols-3 gap-2 text-center">
       <div class="bg-gray-800/50 p-2 rounded-lg"><div class="text-lg font-bold text-amber-400">${L.used}</div><div class="text-[10px] text-gray-500 uppercase">Days used</div></div>
-      <div class="bg-gray-800/50 p-2 rounded-lg"><div class="text-lg font-bold text-emerald-400">${L.rem}</div><div class="text-[10px] text-gray-500 uppercase">Remaining</div></div>
-      <div class="bg-gray-800/50 p-2 rounded-lg"><div class="text-lg font-bold text-blue-400">${L.ent}</div><div class="text-[10px] text-gray-500 uppercase">${L.carry?'Available':'Entitlement'}</div></div>
+      <div class="bg-gray-800/50 p-2 rounded-lg"><div class="text-lg font-bold ${L.rem<0?'text-red-400':'text-emerald-400'}">${Math.abs(L.rem)}</div><div class="text-[10px] text-gray-500 uppercase">${L.rem<0?'Days over':'Remaining'}</div></div>
+      <div class="bg-gray-800/50 p-2 rounded-lg"><div class="text-lg font-bold text-blue-400">${L.ent}</div><div class="text-[10px] text-gray-500 uppercase">${cf?'Available':'Entitlement'}</div></div>
     </div>
     <div class="mt-2"><div style="height: 6px;background: #18223a;border-radius: 3px;overflow: hidden"><div style="width:${Math.min(pct,100)}%;height: 100%;background:${bar}"></div></div>
-    <div class="text-[10px] text-gray-500 mt-1">${pct}% of ${L.carry?'available days':'entitlement'} used · hired ${L.hired}</div>
-    ${L.carry?`<div class="text-[10px] text-gray-500 mt-1">Includes days carried over from previous years${L.annual?`, so the ${L.ent} is not an annual figure — this year's right is ${L.annual} days`:' — confirmed correct by HR, 12 Sep 26'}.</div>`:''}</div>
+    <div class="text-[10px] text-gray-500 mt-1">${pct}% of ${cf?'available days':'entitlement'} used · hired ${L.hired}</div>
+    ${cf?`<div class="text-[10px] text-gray-500 mt-1">2026 right is ${L.annual} days, ${cf>0?`plus ${cf} carried over from previous years`:`less ${-cf} already owed from previous years`}.</div>`:''}</div>
   </div>`;
 }
 
@@ -379,7 +382,7 @@ function quotaMonths(n,cap){
 }
 // Integrity guard. A ramp is only as good as the start date behind it, and the HR
 // register records contract dates that are sometimes NOT the day the person started
-// selling (Artun: registered 22 May 26 but has revenue from January). Where the sales
+// selling (Artun was filed as 22 May 26 until HR corrected it to 22 May 23). Where the sales
 // data contradicts the recorded date, the date is treated as unusable and the rep keeps
 // a full-year target until Balamir confirms the real one — never a guessed date.
 function hireConflict(n){
