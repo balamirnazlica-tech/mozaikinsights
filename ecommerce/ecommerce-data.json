@@ -3,24 +3,10 @@
     "company": "Mozaik Design",
     "scope": "E-commerce (Metorik)",
     "currency": "TRY",
-    "generated": "2026-12-31",
+    "generated": "2027-01-01",
     "source": "Live via Metorik API"
   },
   "months": [
-    {
-      "month": "2026-01",
-      "revenue": 1872773.26,
-      "net": 1392322.36,
-      "orders": 86,
-      "average_order_value": 21776.4,
-      "unique_customers": 76,
-      "total_refunds": 223766.4,
-      "new_customers": 62,
-      "returning_customers": 9,
-      "returning_customers_rate": 0.4,
-      "lost_revenue": 490711.04,
-      "lost_orders": 22
-    },
     {
       "month": "2026-02",
       "revenue": 1471507.49,
@@ -143,7 +129,7 @@
       "total_refunds": 192281.52,
       "new_customers": 77,
       "returning_customers": 8,
-      "returning_customers_rate": 0.4,
+      "returning_customers_rate": 0.3,
       "lost_revenue": 2207452.11,
       "lost_orders": 34
     },
@@ -163,35 +149,49 @@
     },
     {
       "month": "2026-12",
-      "revenue": 6522047.59,
-      "net": 5332236.57,
-      "orders": 113,
-      "average_order_value": 57717.2,
-      "unique_customers": 96,
+      "revenue": 6573939.25,
+      "net": 5375479.62,
+      "orders": 120,
+      "average_order_value": 54782.8,
+      "unique_customers": 102,
       "total_refunds": 238089,
-      "new_customers": 73,
-      "returning_customers": 10,
-      "returning_customers_rate": 0.4,
-      "lost_revenue": 6729561.25,
-      "lost_orders": 50
+      "new_customers": 74,
+      "returning_customers": 11,
+      "returning_customers_rate": 0.5,
+      "lost_revenue": 6740573.65,
+      "lost_orders": 51
+    },
+    {
+      "month": "2027-01",
+      "revenue": 0,
+      "net": 0,
+      "orders": 0,
+      "average_order_value": 0,
+      "unique_customers": 0,
+      "total_refunds": 0,
+      "new_customers": 0,
+      "returning_customers": 0,
+      "returning_customers_rate": 0,
+      "lost_revenue": 2665.32,
+      "lost_orders": 1
     }
   ],
   "products": [
     {
       "name": "Eames Tekli Koltuk & Puf",
       "sku": "",
-      "net_sales": 2000825.4,
-      "net_orders": 4,
-      "gross_items_sold": 4,
+      "net_sales": 1510682.4,
+      "net_orders": 3,
+      "gross_items_sold": 3,
       "in_stock": true,
       "stock_quantity": 0
     },
     {
       "name": "Panton Sandalye",
       "sku": "",
-      "net_sales": 856026,
-      "net_orders": 23,
-      "gross_items_sold": 41,
+      "net_sales": 698250,
+      "net_orders": 17,
+      "gross_items_sold": 32,
       "in_stock": true,
       "stock_quantity": 0
     },
@@ -232,24 +232,6 @@
       "stock_quantity": 0
     },
     {
-      "name": "Atollo 238 Masa Lambası",
-      "sku": "",
-      "net_sales": 296257.5,
-      "net_orders": 4,
-      "gross_items_sold": 6,
-      "in_stock": false,
-      "stock_quantity": 0
-    },
-    {
-      "name": "Pathos Sehpa",
-      "sku": "",
-      "net_sales": 280725,
-      "net_orders": 1,
-      "gross_items_sold": 1,
-      "in_stock": true,
-      "stock_quantity": 0
-    },
-    {
       "name": "Akari UF3-Q Lambader",
       "sku": "20155701",
       "net_sales": 192090,
@@ -266,6 +248,24 @@
       "gross_items_sold": 1,
       "in_stock": true,
       "stock_quantity": 1
+    },
+    {
+      "name": "Akari 15A Sarkıt",
+      "sku": "20150501",
+      "net_sales": 175560,
+      "net_orders": 2,
+      "gross_items_sold": 2,
+      "in_stock": true,
+      "stock_quantity": 3
+    },
+    {
+      "name": "PH 5 Sarkıt Aydınlatma",
+      "sku": "",
+      "net_sales": 137940,
+      "net_orders": 2,
+      "gross_items_sold": 2,
+      "in_stock": true,
+      "stock_quantity": 0
     }
   ],
   "subscriptions": {
