@@ -26,8 +26,14 @@
     btn.setAttribute('aria-label','Menu');btn.setAttribute('aria-expanded','false');
     btn.innerHTML='<span></span><span></span><span></span>';
     list.parentNode.insertBefore(btn,list);
-    if(!list.querySelector('a[href="/product/"]')){var _lp=document.createElement("li");var _ap=document.createElement("a");_ap.className="link"+(location.pathname.indexOf("/product")===0?" active":"");_ap.href="/product/";_ap.textContent="Product";_lp.appendChild(_ap);list.appendChild(_lp);}
-    if(!list.querySelector('a[href="/analytics/"]')){var _li=document.createElement("li");var _a=document.createElement("a");_a.className="link"+(location.pathname.indexOf("/analytics")===0?" active":"");_a.href="/analytics/";_a.textContent="Analytics";_li.appendChild(_a);list.appendChild(_li);}
+    /* One menu for every page: edit MENU here, not in each HTML file. */
+    var MENU=[['/','Home'],['/sales/','Sales'],['/marketing/','Marketing'],['/operations/','Operations'],['/surveys/','HR'],['/product/','Product'],['/analytics/','Analytics']];
+    list.textContent='';
+    MENU.forEach(function(m){
+      var li=document.createElement('li'),a=document.createElement('a');
+      a.className='link'+((m[0]==='/'?location.pathname==='/':location.pathname.indexOf(m[0])===0)?' active':'');
+      a.href=m[0];a.textContent=m[1];li.appendChild(a);list.appendChild(li);
+    });
     btn.addEventListener('click',function(e){e.stopPropagation();var o=nav.classList.toggle('nav-open');btn.setAttribute('aria-expanded',o?'true':'false');});
     list.addEventListener('click',function(e){if(e.target.closest('a'))nav.classList.remove('nav-open');});
     document.addEventListener('click',function(e){if(!nav.contains(e.target))nav.classList.remove('nav-open');});
@@ -146,6 +152,11 @@
     try{
       var saved=JSON.parse(localStorage.getItem(KEY)||'null');
       if(!Array.isArray(saved))return;
+      /* keep a dragged order, and slot in items that were renamed or added since */
+      saved=saved.map(function(k){ return k==='Surveys'?'HR':k; });
+      Array.prototype.slice.call(ul.children).map(labelOf).forEach(function(k,i,all){
+        if(saved.indexOf(k)<0) saved.splice(i?saved.indexOf(all[i-1])+1:0,0,k);
+      });
       var byKey={};
       Array.prototype.slice.call(ul.children).forEach(function(li){ byKey[labelOf(li)]=li; });
       saved.forEach(function(k){ if(byKey[k]) ul.appendChild(byKey[k]); });
