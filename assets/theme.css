@@ -99,6 +99,27 @@ body{ color:var(--mi-text); }
   transform: translateY(-2px);
 }
 
+/* Mission Control, pinned above the departments on the home page. */
+.card-mission{ --sec:#f472b6; --wash:rgba(244,114,182,.10); border-top:2px solid var(--sec);
+  background-image: linear-gradient(180deg, var(--wash) 0, transparent 160px); margin: 8px 0 28px; }
+.card-mission .tag,.card-mission .arrow{ color: var(--sec); }
+
+/* ---- Card glow ---------------------------------------------------------
+   Any card that is a link lights up in its own section colour on hover or
+   keyboard focus. Cards that are not links (KPI tiles) stay still. */
+a.card[href]{ transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+a.card[href]:hover,a.card[href]:focus-visible{
+  border-color: var(--sec,#4f8cff);
+  box-shadow: 0 0 0 1px var(--sec,#4f8cff),
+    0 0 26px color-mix(in srgb, var(--sec,#4f8cff) 50%, transparent),
+    0 0 70px color-mix(in srgb, var(--sec,#4f8cff) 28%, transparent);
+  transform: translateY(-3px); outline: none;
+}
+@media (prefers-reduced-motion: reduce){
+  a.card[href]{ transition: none; }
+  a.card[href]:hover,a.card[href]:focus-visible{ transform: none; }
+}
+
 
 /* ---- Light gradients on Tailwind CDN pages -----------------------------
    The bg-* remap above only touches background-COLOR. A Tailwind gradient
