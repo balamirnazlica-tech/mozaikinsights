@@ -27,7 +27,7 @@
     btn.innerHTML='<span></span><span></span><span></span>';
     list.parentNode.insertBefore(btn,list);
     /* One menu for every page: edit MENU here, not in each HTML file. */
-    var MENU=[['/','Home'],['/sales/','Sales'],['/marketing/','Marketing'],['/operations/','Operations'],['/surveys/','HR'],['/product/','Product'],['/analytics/','Analytics']];
+    var MENU=[['/','Home'],['/sales/','Sales'],['/marketing/','Marketing'],['/operations/','Operations'],['/product/','Product'],['/surveys/','HR'],['/analytics/','Analytics'],['/projects/','Projects']];
     list.textContent='';
     MENU.forEach(function(m){
       var li=document.createElement('li'),a=document.createElement('a');
