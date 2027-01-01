@@ -104,14 +104,6 @@ async function lostOrderTotalsForRange(start, end) {
   return json.data;
 }
 
-async function customerTotalsForRange(start, end) {
-  const json = await metorikGet("/customers/totals", {
-    order_start_date: start,
-    order_end_date: end,
-  });
-  return json.data;
-}
-
 // True new-customer count for a window: customers whose first-ever order
 // falls inside [start, end]. The order_start_date/order_end_date variant of
 // /customers/totals is NOT period-scoped for `count`, so it can't be used
@@ -201,13 +193,15 @@ async function main() {
   const monthly = [];
 
   for (const m of months) {
-    const [orderTotals, customerTotals, newCustomers, lostTotals] = await Promise.all([
+    const [orderTotals, newCustomers, lostTotals] = await Promise.all([
       orderTotalsForRange(m.start, m.end),
-      customerTotalsForRange(m.start, m.end),
       newCustomersInRange(m.start, m.end),
       lostOrderTotalsForRange(m.start, m.end),
     ]);
-    const returning = customerTotals?.returning_customers ?? null;
+    // /customers/totals is not period-scoped, so its returning count was far too low.
+    // Everyone who ordered this month and did not place their first order this month is returning.
+    const unique = orderTotals?.unique_customers ?? null;
+    const returning = unique === null || newCustomers === null ? null : Math.max(0, unique - newCustomers);
     monthly.push({
       month: m.label,
       revenue: orderTotals?.total ?? 0,
@@ -218,7 +212,7 @@ async function main() {
       total_refunds: orderTotals?.total_refunds ?? 0,
       new_customers: newCustomers,
       returning_customers: returning,
-      returning_customers_rate: customerTotals?.returning_customers_rate ?? null,
+      returning_customers_rate: returning === null ? null : unique ? Math.round((returning / unique) * 1000) / 10 : 0,
       lost_revenue: lostTotals?.total ?? 0,
       lost_orders: lostTotals?.count ?? 0,
     });
