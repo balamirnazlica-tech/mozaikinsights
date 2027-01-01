@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="../assets/style.css?v=11">
 <script src="/assets/auth.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="./data.js?v=20270101a"></script>
+<script src="./data.js?v=20270101b"></script>
 <style>
 :root{--mk-bg: #1c2945;--mk-surface: #243355;--mk-surface-2: #18223a;--mk-line: #233352;--mk-ink: #e8ecf5;--mk-ink-2: #ced5e4;--mk-muted: #bac3d7;
   --mk-accent: #0b1220;--mk-brass: #9A6B1E;--mk-brass-soft: #10192b;--mk-good: #429064;--mk-good-soft: #121c30;--mk-warn: #ae7628;--mk-warn-soft: #121c30;--mk-bad: #c9625a;--mk-bad-soft: #151f35;
@@ -213,7 +213,7 @@ body.col-resizing{cursor: col-resize;user-select: none}
         <p><b>Revenue</b> — total online store revenue from Metorik. The sub-line is the share Meta's pixel claims; the pixel over-credits, so read it as an upper bound.</p>
         <p><b>Sessions</b> — GA4, mozaikdesign.com, Türkiye-only (bot traffic from other countries excluded).</p>
         <p><b>Conversion</b> — online orders ÷ sessions from raw counts, not GA4's own rate, which is void while <code>view_item</code> is flagged as a key event. Showroom closes are not in here.</p>
-        <p><b>Meta ROAS</b> — Meta pixel revenue ÷ Meta spend. The spend beside it is Meta + Google combined, both for the calendar month. The Budget tab counts whole weeks, so its monthly totals differ slightly.</p>
+        <p><b>Meta ROAS</b> — Meta pixel revenue ÷ Meta spend. The spend beside it is Meta + Google combined, both for the calendar month. The Budget tab’s Month view uses the same calendar months.</p>
         <p><b>Where the orders came from</b> — Metorik gives each order one source, so the rows add up to total revenue. Meta’s pixel also claims orders that Metorik files under other sources, which is why Meta’s return is lower here than in the ROAS tile.</p>
 <p><b>Brand reach</b> — Instagram <b>total</b> reach, which includes paid: Meta’s Profile reach counts anyone who saw the account’s content by any route, so the paid line is a subset of it, not a separate audience. True organic reach is read from Meta Business Suite, which is the only place Meta splits it — the data connection returns the combined figure only. It is also a <b>28-day</b> figure, not a calendar month — Meta computes profile reach over 1, 7 or 28 days only and clamps longer requests — so it sits on a different window from the paid line, which is a true calendar month. Read it as a leading indicator of next quarter’s demand, and do not read total minus paid as organic.</p>
         <p>The Pulse is fixed to the last complete month so the number is stable. The date filter drives the other tabs.</p>
@@ -402,7 +402,11 @@ const priorMonths=()=>{const c=months();if(!c.length)return [];const p=[];let x=
 const rangeLabel=a=>!a.length?'—':a.length===1?mLabel(a[0]):monShort(a[0])+'–'+monShort(a[a.length-1])+' '+a[a.length-1].slice(0,4);
 
 /* paid helpers */
-const paid=(ms,f)=>DATA.paid.filter(r=>ms.includes(r.month)&&(!f||f(r)));
+/* calendar-month rows where we have them, else the week-based rows */
+const PM=(M.PAID_MONTHLY||[]).map(r=>({month:r[0],channel:r[1]==='M'?'Meta Ads':'Google Ads',campaign:r[1]==='M'?r[2]:'G: '+r[2],spend:r[3],revenue:r[4]}));
+const PMSET=new Set(PM.map(r=>r.month));
+const MPAID=PM.concat(DATA.paid.filter(r=>!PMSET.has(r.month)));
+const paid=(ms,f)=>MPAID.filter(r=>ms.includes(r.month)&&(!f||f(r)));
 const isMeta=r=>r.channel==='Meta Ads', isGoogle=r=>r.channel==='Google Ads';
 const isTraffic=c=>/traffic|trafik|reach|erişim|engagement|etkileşim|awareness|bilinirlik|consideration|görüntülenme|video/i.test(c);
 /* ---- weekly budget state ---- */
@@ -414,10 +418,8 @@ const weeksSel=()=>{let a=wIdx(bstate.wFrom),b=wIdx(bstate.wTo);if(a<0)a=0;if(b<
 const priorWeeks=()=>{const c=weeksSel();const i=wIdx(c[0]);return CWEEKS.slice(Math.max(0,i-c.length),i);};
 const paidW=(ws,f)=>DATA.paid.filter(r=>ws.indexOf(r.week)>=0&&(!f||f(r)));
 const wRangeLabel=ws=>!ws.length?'—':(ws.length===1?ws[0]:ws[0]+' – '+ws[ws.length-1])+' · '+ws.length+' week'+(ws.length>1?'s':'');
-/* calendar-month ads for Pulse; falls back to the week-based rows */
-const CAL=M.PAID_CAL||{};
-const calSpend=m=>CAL[m]?CAL[m].meta+CAL[m].google:sum(paid([m]),'spend');
-const calMeta=(m,k)=>CAL[m]?(k==='spend'?CAL[m].meta:CAL[m].metaRev):sum(paid([m],isMeta),k);
+const calSpend=m=>sum(paid([m]),'spend');
+const calMeta=(m,k)=>sum(paid([m],isMeta),k);
 const tr=m=>SITE.find(r=>r.month===m)||null;
 const trSum=(ms,k)=>ms.reduce((s,m)=>{const r=tr(m);return s+(r?(r[k]||0):0);},0);
 const trHas=ms=>ms.some(m=>tr(m));
@@ -488,7 +490,7 @@ function renderSources(Mn,P){
   const box=$('#srcCard'), mm=(M.METORIK&&M.METORIK.months)||{}, a=mm[Mn], b=mm[P];
   if(!box) return; box.hidden=!a; if(!a) return;
   const N=[['direct','Direct'],['organic','Google organic'],['google','Google Ads'],['meta','Meta Ads'],['other','Other / unknown']];
-  const tot=N.reduce((s,n)=>s+a.src[n[0]][1],0), ad={google:m=>CAL[m]&&CAL[m].google,meta:m=>CAL[m]&&CAL[m].meta};
+  const tot=N.reduce((s,n)=>s+a.src[n[0]][1],0), ad={google:m=>sum(paid([m],isGoogle),'spend'),meta:m=>calMeta(m,'spend')};
   $('#srcMeta').textContent=mLabel(Mn)+' vs '+mLabel(P)+' · source recorded on each order (Metorik)';
   $('#srcTbl tbody').innerHTML=N.map(n=>{const c=a.src[n[0]], p=b&&b.src[n[0]], d=delta(c[1],p&&p[1]), s=ad[n[0]]&&ad[n[0]](Mn);
     return '<tr><td>'+n[1]+'</td><td class="n">'+num(c[0])+'</td><td class="n">'+TLk(c[1])+'</td><td class="n">'+(c[1]/tot*100).toFixed(0)+'%</td><td class="n"><span class="'+d.cls+'">'+d.txt+'</span></td><td class="n">'+TLk(c[0]?c[1]/c[0]:null)+'</td><td class="n">'+(s?(c[1]/s).toFixed(1)+'x':'—')+'</td></tr>';}).join('');
@@ -523,7 +525,7 @@ function renderBudget(){
   const lastKey=cur[cur.length-1];
   const allKeys=W?CWEEKS:CMONTHS;
   const beforeKeys=allKeys.slice(0,allKeys.indexOf(cur[0]));
-  const ranBefore=new Set(DATA.paid.filter(r=>beforeKeys.indexOf(W?r.week:r.month)>=0&&(r.spend||0)>0).map(r=>r.campaign));
+  const ranBefore=new Set((W?DATA.paid:MPAID).filter(r=>beforeKeys.indexOf(W?r.week:r.month)>=0&&(r.spend||0)>0).map(r=>r.campaign));
   function spark(series){
     if(!series||series.length<2) return '';
     const w=84,h=22,n=series.length,bw=Math.max(2,(w-(n-1)*2)/n);
@@ -592,11 +594,11 @@ function renderBudget(){
   chart('cScatter',{type:'bubble',data:{datasets:[{label:'Meta campaigns',data:pts,backgroundColor:'rgba(37,99,235,.55)',borderColor:C.meta}]},
     options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.name+': '+TLk(c.raw.x/(ccy==='EUR'&&EUR_RATE?EUR_RATE:1))+' spend · '+c.raw.y.toFixed(2)+'x · '+TLk(c.raw.rev)}}},scales:{x:{title:{display:true,text:'Spend'},ticks:{callback:v=>TLk(v/(ccy==='EUR'&&EUR_RATE?EUR_RATE:1))}},y:{title:{display:true,text:'ROAS'},ticks:{callback:v=>v+'x'}}}}});
   /* mix over time */
-  const ms=CMONTHS; const outletSpend=m=>{const r=(OUTLET.spend||[]).find(x=>x.month===m);return r?(r.meta||0)+(r.google||0):0;};
+  const ms=CMONTHS; const isOut=r=>/outlet/i.test(r.campaign)&&!/design ve outlet/i.test(r.campaign); const mix=(m,f)=>conv(sum(paid([m],f),'spend'));
   chart('cMix',{type:'bar',data:{labels:ms.map(monShort),datasets:[
-    {label:'Meta (excl. Outlet)',data:ms.map(m=>conv(sum(paid([m],isMeta),'spend')-((OUTLET.spend||[]).find(x=>x.month===m)||{}).meta||0)),backgroundColor:C.meta,borderRadius:3},
-    {label:'Google (excl. Outlet)',data:ms.map(m=>conv(sum(paid([m],isGoogle),'spend')-((OUTLET.spend||[]).find(x=>x.month===m)||{}).google||0)),backgroundColor:C.google,borderRadius:3},
-    {label:'Outlet',data:ms.map(m=>conv(outletSpend(m))),backgroundColor:C.outlet,borderRadius:3}]},
+    {label:'Meta (excl. Outlet)',data:ms.map(m=>mix(m,r=>isMeta(r)&&!isOut(r))),backgroundColor:C.meta,borderRadius:3},
+    {label:'Google (excl. Outlet)',data:ms.map(m=>mix(m,r=>isGoogle(r)&&!isOut(r))),backgroundColor:C.google,borderRadius:3},
+    {label:'Outlet',data:ms.map(m=>mix(m,isOut)),backgroundColor:C.outlet,borderRadius:3}]},
     options:{scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>TLk(v/(ccy==='EUR'&&EUR_RATE?EUR_RATE:1))}}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+sym()+Math.round(c.parsed.y).toLocaleString('en-US')}}}}});
 }
 
