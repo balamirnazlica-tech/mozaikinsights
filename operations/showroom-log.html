@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Showroom &amp; Phone Log — Mozaik Insights</title>
+<meta name="description" content="Walk-ins and phone enquiries logged in Sinal, by location, outcome and time. Oct–Dec 2026.">
+<link rel="stylesheet" href="/assets/theme.css?v=1">
+<script src="/assets/auth.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+ font-size:14px;line-height:1.6;color:var(--mi-text);background:var(--mi-bg)}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 22px 72px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px;letter-spacing:-.6px;color:#fff}
+.sub{color:var(--mi-muted);margin:0 0 18px;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--mi-muted);
+ border-top:1px solid var(--mi-border);border-bottom:1px solid var(--mi-border);padding:10px 0;margin-bottom:26px}
+h2{font-size:19px;margin:34px 0 4px;color:#fff;font-weight:650}
+.note{color:var(--mi-muted);font-size:13px;margin:0 0 14px}
+.card{background:var(--mi-surface);border:1px solid var(--mi-border);border-radius:var(--mi-radius);padding:18px 20px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:8px}
+.kpi{background:var(--mi-surface);border:1px solid var(--mi-border);border-radius:var(--mi-radius);padding:14px 16px}
+.kpi .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mi-muted)}
+.kpi .v{font-size:27px;font-weight:650;color:#fff;letter-spacing:-.5px;margin-top:2px}
+.kpi .n{font-size:12px;color:var(--mi-muted);margin-top:2px}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mi-muted);
+ font-weight:600;padding:8px 10px;border-bottom:1px solid var(--mi-border);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--mi-border);color:var(--mi-muted)}
+tr:last-child td{border-bottom:none}
+td.nm{color:var(--mi-text);font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mi-text)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.brow{display:grid;grid-template-columns:142px 1fr 62px;align-items:center;gap:10px;margin:7px 0}
+.bl{font-size:12.5px;color:var(--mi-muted)}
+.bt{height:9px;background:var(--mi-surface-2);border-radius:5px;overflow:hidden}
+.bt i{display:block;height:100%;border-radius:5px}
+.bv{font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mi-text)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--mi-muted);margin:2px 0 14px}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.callout{background:rgba(51,140,237,.09);border-left:3px solid #338ced;border-radius:0 10px 10px 0;padding:14px 18px;margin:16px 0;font-size:13.5px}
+.callout b{color:#fff}
+.foot{margin-top:38px;padding-top:14px;border-top:1px solid var(--mi-border);font-size:12px;color:#7b86a3}
+@media (max-width:620px){
+ .wrap{padding:22px 14px 56px} h1{font-size:26px}
+ .brow{grid-template-columns:104px 1fr 54px;gap:8px}
+ .kpi .v{font-size:23px}
+}
+@media print{html,body{background:#fff!important;color:#000!important}.mi-backbar{display:none}}
+</style></head>
+<body>
+<div class="mi-backbar"><span class="mi-mark"></span><a href="/">Mozaik Insights</a><span class="mi-sep">/</span><a href="/operations/">Operations</a></div>
+<div class="wrap">
+<h1>Showroom &amp; phone log</h1>
+<p class="sub">Every walk-in and phone enquiry recorded in Sinal — by location, outcome and time of day.</p>
+<div class="meta"><span>Mozaik Design · Ortaköy · Ankara · Outlet · DesignShop</span><span>October – December 2026</span><span>Source: Sinal Store Log, read 1 Jan 2027</span></div>
+
+<div class="kpis">
+ <div class="kpi"><div class="k">Visits logged</div><div class="v">3,725</div><div class="n">Oct–Dec 2026</div></div>
+ <div class="kpi"><div class="k">Walk-in / phone</div><div class="v">48.2%</div><div class="n">1,797 walk-in · 1,928 phone</div></div>
+ <div class="kpi"><div class="k">Outcome recorded</div><div class="v">73.8%</div><div class="n">976 left blank</div></div>
+ <div class="kpi"><div class="k">Linked to a quote</div><div class="v">16.2%</div><div class="n">603 of 3,725 visits</div></div>
+ <div class="kpi"><div class="k">Became a record</div><div class="v">5.6%</div><div class="n">208 contacts, accounts or leads</div></div>
+</div>
+
+<div class="callout"><b>The quote link is the number that is moving.</b> In October, 8.8% of logged visits ended up attached to a quote. By December it was <b>22.9%</b> — roughly one visit in four. That is the trail from someone walking through the door to something commercial, and it has more than doubled in three months.</div>
+
+<h2>Month by month</h2>
+<p class="note">Sinal went live on 29 October, so October is the first full month of real logging. Earlier rows in the system are an import and carry no outcome.</p>
+<div class="card"><div class="tscroll"><table>
+<thead><tr><th>Month</th><th class="num">Visits</th><th class="num">Walk-in</th><th class="num">Phone</th><th class="num">Outcome recorded</th><th class="num">Linked to quote</th><th class="num">Sales</th></tr></thead>
+<tbody><tr><td class="nm">Oct 26</td><td class="num">1,359</td><td class="num">710</td><td class="num">649</td><td class="num">62.3%</td><td class="num" style="color:#338ced;font-weight:600">8.8%</td><td class="num">73</td></tr><tr><td class="nm">Nov 26</td><td class="num">1,294</td><td class="num">581</td><td class="num">713</td><td class="num">82.8%</td><td class="num" style="color:#338ced;font-weight:600">18.4%</td><td class="num">47</td></tr><tr><td class="nm">Dec 26</td><td class="num">1,072</td><td class="num">506</td><td class="num">566</td><td class="num">77.6%</td><td class="num" style="color:#338ced;font-weight:600">22.9%</td><td class="num">41</td></tr>
+<tr style="background:var(--mi-surface-2)"><td class="nm">Total</td><td class="num">3,725</td><td class="num">1,797</td><td class="num">1,928</td><td class="num">73.8%</td><td class="num">16.2%</td><td class="num">161</td></tr>
+</tbody></table></div></div>
+
+<h2>By location</h2>
+<p class="note">Ortaköy carries 85% of everything logged. DesignShop has closed — its tail is visible in the monthly columns.</p>
+<div class="card"><div class="tscroll"><table>
+<thead><tr><th>Location</th><th class="num">Visits</th><th class="num">Walk-in</th><th class="num">Phone</th><th class="num">Oct</th><th class="num">Nov</th><th class="num">Dec</th><th class="num">Quote-linked</th></tr></thead>
+<tbody><tr><td class="nm"><span class="dot" style="background:#338ced"></span>Ortaköy</td><td class="num">3,153</td><td class="num">1,421</td><td class="num">1,732</td><td class="num">1,086</td><td class="num">1,111</td><td class="num">956</td><td class="num">15.7%</td></tr><tr><td class="nm"><span class="dot" style="background:#e76624"></span>Outlet</td><td class="num">306</td><td class="num">202</td><td class="num">104</td><td class="num">130</td><td class="num">99</td><td class="num">77</td><td class="num">16.7%</td></tr><tr><td class="nm"><span class="dot" style="background:#00a888"></span>Ankara</td><td class="num">113</td><td class="num">61</td><td class="num">52</td><td class="num">39</td><td class="num">39</td><td class="num">35</td><td class="num">28.3%</td></tr><tr><td class="nm"><span class="dot" style="background:#6b7a99"></span>DesignShop <span style="color:#7b86a3;font-weight:400">· closed</span></td><td class="num">153</td><td class="num">105</td><td class="num">48</td><td class="num">104</td><td class="num">45</td><td class="num">4</td><td class="num">17.0%</td></tr>
+</tbody></table></div></div>
+
+<h2>What happened on the visit</h2>
+<p class="note">The 2,749 visits that carry a recorded outcome. Info-only is the single largest result — most traffic is browsing.</p>
+<div class="card"><div class="brow"><span class="bl">Info only</span><span class="bt"><i style="width:100.0%;background:#338ced"></i></span><b class="bv">1,261</b></div><div class="brow"><span class="bl">Quote request</span><span class="bt"><i style="width:49.6%;background:#338ced"></i></span><b class="bv">625</b></div><div class="brow"><span class="bl">Deal discovery</span><span class="bt"><i style="width:19.5%;background:#338ced"></i></span><b class="bv">246</b></div><div class="brow"><span class="bl">Other</span><span class="bt"><i style="width:16.3%;background:#338ced"></i></span><b class="bv">206</b></div><div class="brow"><span class="bl">Sale</span><span class="bt"><i style="width:13.3%;background:#338ced"></i></span><b class="bv">168</b></div><div class="brow"><span class="bl">Service only</span><span class="bt"><i style="width:13.1%;background:#338ced"></i></span><b class="bv">165</b></div><div class="brow"><span class="bl">Appointment set</span><span class="bt"><i style="width:3.6%;background:#338ced"></i></span><b class="bv">45</b></div><div class="brow"><span class="bl">Be-back expected</span><span class="bt"><i style="width:3.1%;background:#338ced"></i></span><b class="bv">39</b></div><div class="brow"><span class="bl">No sale</span><span class="bt"><i style="width:1.7%;background:#338ced"></i></span><b class="bv">22</b></div><div class="brow"><span class="bl">Repair</span><span class="bt"><i style="width:1.1%;background:#338ced"></i></span><b class="bv">14</b></div><div class="brow"><span class="bl">Return</span><span class="bt"><i style="width:0.6%;background:#338ced"></i></span><b class="bv">7</b></div></div>
+
+<h2>When people come in</h2>
+<div class="card">
+<p class="note" style="margin-top:0">By weekday</p>
+<div class="brow"><span class="bl">Mon</span><span class="bt"><i style="width:100.0%;background:#e76624"></i></span><b class="bv">785</b></div><div class="brow"><span class="bl">Tue</span><span class="bt"><i style="width:92.0%;background:#e76624"></i></span><b class="bv">722</b></div><div class="brow"><span class="bl">Wed</span><span class="bt"><i style="width:84.2%;background:#e76624"></i></span><b class="bv">661</b></div><div class="brow"><span class="bl">Thu</span><span class="bt"><i style="width:75.2%;background:#e76624"></i></span><b class="bv">590</b></div><div class="brow"><span class="bl">Fri</span><span class="bt"><i style="width:83.8%;background:#e76624"></i></span><b class="bv">658</b></div><div class="brow"><span class="bl">Sat</span><span class="bt"><i style="width:68.5%;background:#e76624"></i></span><b class="bv">538</b></div><div class="brow"><span class="bl">Sun</span><span class="bt"><i style="width:0.0%;background:#e76624"></i></span><b class="bv">0</b></div>
+<p class="note" style="margin:18px 0 6px">By hour</p>
+<div class="brow"><span class="bl">9:00</span><span class="bt"><i style="width:19.1%;background:#00a888"></i></span><b class="bv">116</b></div><div class="brow"><span class="bl">10:00</span><span class="bt"><i style="width:68.8%;background:#00a888"></i></span><b class="bv">418</b></div><div class="brow"><span class="bl">11:00</span><span class="bt"><i style="width:86.8%;background:#00a888"></i></span><b class="bv">528</b></div><div class="brow"><span class="bl">12:00</span><span class="bt"><i style="width:77.5%;background:#00a888"></i></span><b class="bv">471</b></div><div class="brow"><span class="bl">13:00</span><span class="bt"><i style="width:96.4%;background:#00a888"></i></span><b class="bv">586</b></div><div class="brow"><span class="bl">14:00</span><span class="bt"><i style="width:100.0%;background:#00a888"></i></span><b class="bv">608</b></div><div class="brow"><span class="bl">15:00</span><span class="bt"><i style="width:85.7%;background:#00a888"></i></span><b class="bv">521</b></div><div class="brow"><span class="bl">16:00</span><span class="bt"><i style="width:77.5%;background:#00a888"></i></span><b class="bv">471</b></div><div class="brow"><span class="bl">17:00</span><span class="bt"><i style="width:38.0%;background:#00a888"></i></span><b class="bv">231</b></div><div class="brow"><span class="bl">18:00</span><span class="bt"><i style="width:0.7%;background:#00a888"></i></span><b class="bv">4</b></div>
+</div>
+<p class="note">Monday is the busiest day and Sunday is closed. The floor is at its fullest between 13:00 and 15:00 — worth knowing when rotas are set.</p>
+
+<h2>What to watch</h2>
+<div class="card">
+<p><b style="color:#fff">976 visits have no outcome recorded.</b> That is 26.2% of the log. November was the best month at 82.8%; December slipped to 77.6%. Below about 80% the monthly comparison starts telling you about logging habits rather than about customers.</p>
+<p><b style="color:#fff">785 visits were never claimed by anyone.</b> An unclaimed visit has no one attached to follow it up, and these convert at a fraction of the rate of claimed ones.</p>
+<p style="margin-bottom:0"><b style="color:#fff">Ankara and the Outlet link quotes better than Ortaköy does.</b> Ankara attaches a quote to 28.3% of its visits and the Outlet 16.7%, against Ortaköy's 15.7% — on far smaller volumes, but the gap is worth a question rather than an assumption.</p>
+</div>
+
+<p class="foot">Source: Sinal Store Log (<code>/api/crm/inbound-log</code>), all channels, 1 September – 31 December 2026, read 1 January 2027. Figures above cover October to December; rows before Sinal went live on 29 October are a historical import with no outcome or link data and are excluded. "Linked to a quote" counts visits with at least one quote attached. "Became a record" counts visits that produced a contact, account or lead. Counts are of logged visits, not of door traffic — a visit only appears here if someone recorded it.</p>
+</div></body></html>
