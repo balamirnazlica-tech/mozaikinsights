@@ -164,8 +164,8 @@ const FOOT_MONTHS=["Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "
 const FOOTFALL={"Banu": [44, 45, 32, 17, 10, 16, 7, 14, 8, 8], "İdil": [26, 37, 27, 36, 21, 42, 23, 17, 5, 31], "Sena": [45, 47, 48, 45, 20, 38, 33, 23, 9, 39], "Ceren": [24, 39, 43, 29, 30, 32, 24, 18, 8, 20], "Derin": [46, 46, 48, 44, 35, 48, 45, 35, 14, 28], "Bener": [50, 57, 59, 39, 32, 47, 34, 30, 20, 18], "Aleyna": [22, 23, 37, 53, 45, 32, 0, 0, 0, 0], "Burçin": [10, 14, 5, 9, 7, 2, 10, 1, 1, 6], "Zeynep": [21, 19, 23, 10, 12, 17, 13, 9, 5, 4], "Elif": [26, 23, 19, 20, 12, 10, 13, 9, 12, 13], "İrem": [15, 20, 17, 19, 18, 21, 11, 20, 8, 15], "Biricik": [22, 25, 33, 26, 30, 20, 24, 17, 6, 5], "Artun": [20, 23, 48, 40, 21, 20, 21, 9, 3, 16], "Ecem": [29, 25, 4, 0, 0, 0, 0, 0, 0, 0], "Ceren M.": [2, 4, 5, 1, 7, 2, 5, 3, 1, 2], "Candan": [0, 0, 0, 0, 7, 51, 35, 46, 19, 33], "Betül": [17, 27, 31, 39, 17, 8, 4, 18, 11, 0], "Beliz": [11, 13, 34, 13, 10, 5, 9, 7, 5, 0], "Simge": [39, 30, 41, 22, 37, 51, 37, 52, 21, 0], "Zeynep H.": [0, 0, 0, 0, 0, 0, 11, 20, 9, 28], "Deniz": [0, 0, 0, 0, 0, 0, 0, 0, 0, 37], "Öykü": [0, 0, 0, 0, 0, 0, 0, 0, 0, 33]};
 const FOOT_STORE={"Betül":"Ankara + Ortaköy","Beliz":"Ankara + Ortaköy","Simge":"Outlet"};FOOT_STORE_NOTE={"Betül":" (based at Ankara store)","Beliz":" (based at Ankara store)","Simge":" (based at Outlet)"};
 // Former team members — kept for historical accuracy, flagged as inactive in every view
-const DEPARTED={"Ecem":{joined:"Jan '25 or earlier",left:"Apr '26"},"Aleyna":{joined:"Dec '25",left:"Jul '26"},"Onur":{joined:"Jul '26",left:"Oct '26"}};
-const depTag=n=>DEPARTED[n]?` <span class="dep-tag">Inactive since ${DEPARTED[n].left}</span>`:'';
+const DEPARTED={"Ecem":{joined:"Jan '25 or earlier",left:"Apr '26"},"Aleyna":{joined:"Dec '25",left:"Jul '26"},"Onur":{joined:"Jul '26",left:"Oct '26"},"Beliz":{joined:"Nov '21",left:null}};
+const depTag=n=>DEPARTED[n]?` <span class="dep-tag">Inactive${DEPARTED[n].left?` since ${DEPARTED[n].left}`:''}</span>`:'';
 const depDim=n=>DEPARTED[n]?' departed':'';
 const depLabel=n=>DEPARTED[n]?disp(n)+' (inactive)':disp(n);
 // NOTE: the Academy export has an "Elif" row but no "Sena" row. Since HR files Sena as
@@ -1031,7 +1031,7 @@ function renderReps(){
               return bits.join(' · ');})()}</div>
             ${REP_ORG[sel]&&REP_ORG[sel].note?`<div class="text-[11px] text-gray-600 mt-1">${REP_ORG[sel].note}</div>`:''}
             ${NEWHIRE[sel]?`<div class="text-[11px] text-gray-400 mt-1.5">Joined ${NEWHIRE[sel].joined}</div>`:''}
-            ${DEPARTED[sel]?`<div class="text-[11px] text-gray-400 mt-1.5">Joined ${DEPARTED[sel].joined} · Inactive since ${DEPARTED[sel].left} — no longer with the team</div>`:''}
+            ${DEPARTED[sel]?`<div class="text-[11px] text-gray-400 mt-1.5">Joined ${DEPARTED[sel].joined} · Inactive${DEPARTED[sel].left?` since ${DEPARTED[sel].left}`:''} — no longer with the team</div>`:''}
           </div>
           <button onclick="selectRep(null)" class="text-gray-500 hover:text-white text-xl">×</button>
         </div>
