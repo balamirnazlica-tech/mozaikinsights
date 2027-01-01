@@ -98,3 +98,21 @@ body{ color:var(--mi-text); }
   box-shadow: 0 10px 30px -18px var(--sec), 0 0 0 1px var(--sec) inset;
   transform: translateY(-2px);
 }
+
+
+/* ---- Light gradients on Tailwind CDN pages -----------------------------
+   The bg-* remap above only touches background-COLOR. A Tailwind gradient
+   (bg-gradient-to-r from-blue-50 to-white) paints a background-IMAGE, so it
+   survived untouched while the text above it was recoloured near-white —
+   white-on-white. Any gradient built from a light Tailwind step is flattened
+   to the surface colour; gradients on coloured steps (500+) are left alone,
+   since those are deliberate and carry their own contrast. */
+[class*="bg-gradient-to"][class*="from-white"],
+[class*="bg-gradient-to"][class*="to-white"],
+[class*="bg-gradient-to"][class*="-50"],
+[class*="bg-gradient-to"][class*="-100"]{
+  background-image: none !important;
+  background-color: var(--mi-surface) !important;
+}
+/* Keep the accent edge readable where one of those cards has a left border. */
+[class*="bg-gradient-to"][class*="border-l-4"]{ border-left-width: 3px; }
